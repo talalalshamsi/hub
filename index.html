@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F5E57">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الهب">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -80,7 +82,8 @@ h2{margin:0;font-size:15px;font-weight:600;color:var(--mute)}
 <script>
 'use strict';
 const $app = document.getElementById('app');
-const LS_SALT = 'hub.salt', LS_DATA = 'hub.data';
+const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail';
+function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -158,7 +161,7 @@ function renderLock(){
   $app.innerHTML = `<div class="lock">
     <div class="dot" style="width:64px;height:64px;border-radius:20px">${ICON.lock}</div>
     <h1>${first ? 'أهلاً في الهب' : 'الهب مقفل'}</h1>
-    <p>${first ? 'اختر رقم سري من ٤ إلى ٨ أرقام. كل بياناتك تنحفظ مشفّرة على هذا الجهاز بس، وما تنرفع لأي مكان. إذا نسيت الرقم السري ما في طريقة لاسترجاعها، فخذ نسخة احتياطية من الإعدادات.' : 'اكتب الرقم السري'}</p>
+    <p>${first ? 'اختر رقم سري من ٦ إلى ٨ أرقام. كل بياناتك تنحفظ مشفّرة على هذا الجهاز بس، وما تنرفع لأي مكان. إذا نسيت الرقم السري ما في طريقة لاسترجاعها، فخذ نسخة احتياطية من الإعدادات.' : 'اكتب الرقم السري'}</p>
     <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="الرقم السري">
     ${first ? '<input class="pin" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="أعد كتابة الرقم السري" placeholder="تأكيد">' : ''}
     <div class="err" id="err"></div>
@@ -169,14 +172,24 @@ function renderLock(){
   pin.focus();
   const go = async () => {
     const v = pin.value.trim();
-    if(!/^\d{4,8}$/.test(v)){ err.textContent = 'الرقم السري لازم يكون من ٤ إلى ٨ أرقام'; return; }
+    const wait = lockoutLeft();
+    if(wait > 0){ err.textContent = `محاولات كثيرة غلط. انتظر ${AR(wait)} ثانية`; return; }
+    if(!/^\d{4,8}$/.test(v) || (first && v.length < 6)){ err.textContent = first ? 'الرقم السري لازم يكون من ٦ إلى ٨ أرقام' : 'الرقم السري غلط'; return; }
     try{
       if(first){
         if(v !== document.getElementById('pin2').value.trim()){ err.textContent = 'الرقمين مو متطابقين'; return; }
         await setup(v);
       } else await unlock(v);
+      localStorage.removeItem(LS_FAIL);
       renderHome();
-    }catch(e){ err.textContent = 'الرقم السري غلط'; pin.value=''; pin.focus(); }
+    }catch(e){
+      const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); f.n++;
+      if(f.n >= 5){ f.t = Date.now() + Math.min(30 * Math.pow(2, f.n - 5), 3600) * 1000; }
+      localStorage.setItem(LS_FAIL, JSON.stringify(f));
+      const w = lockoutLeft();
+      err.textContent = w > 0 ? `الرقم السري غلط. انتظر ${AR(w)} ثانية قبل المحاولة الجاية` : 'الرقم السري غلط';
+      pin.value=''; pin.focus();
+    }
   };
   document.getElementById('go').onclick = go;
   $app.querySelectorAll('.pin').forEach(i => i.onkeydown = e => { if(e.key==='Enter') go(); });
@@ -201,7 +214,7 @@ function docStatus(d){
   return {txt:`تنتهي في ${AR(dd)}/${AR(m)}/${AR(y)}`, cls:''};
 }
 function greet(){ const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; }
-function openUrl(u){ window.open(u, '_blank', 'noopener'); }
+function openUrl(u){ if(safeUrl(u)) window.open(u, '_blank', 'noopener,noreferrer'); }
 
 /* ---------- home ---------- */
 function renderHome(){
@@ -286,7 +299,8 @@ function sheet(html){
   return s;
 }
 function closeSheet(){ const s = document.getElementById('sheet'); if(s) s.remove(); }
-function fixUrl(u){ u = u.trim(); if(u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return u; }
+function fixUrl(u){ u = u.trim(); if(u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return safeUrl(u) ? u : ''; }
+function safeUrl(u){ return /^(https?:|mailto:|tel:)/i.test(u); }
 
 function editItem(sec, i){
   const it = i >= 0 ? DATA.sections[sec][i] : {t:'', s:'', u:''};
@@ -346,20 +360,20 @@ function openSettings(){
   s.querySelector('#imp').onclick = () => { if(confirmBox('الاسترجاع بيستبدل البيانات الحالية على هذا الجهاز. تكمل؟')) document.getElementById('importFile').click(); };
   s.querySelector('#lk').onclick = lock;
   s.querySelector('#pinc').onclick = () => {
-    const p = sheet(`<h3>رقم سري جديد</h3><label for="f1">الرقم الجديد (٤ إلى ٨ أرقام)</label><input id="f1" type="password" inputmode="numeric" maxlength="8">
+    const p = sheet(`<h3>رقم سري جديد</h3><label for="f1">الرقم الجديد (٦ إلى ٨ أرقام)</label><input id="f1" type="password" inputmode="numeric" maxlength="8">
       <label for="f2">تأكيد</label><input id="f2" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
       <div class="acts"><button class="btn" id="ok">حفظ</button><button class="btn ghost" id="no">إلغاء</button></div>`);
     p.querySelector('#no').onclick = closeSheet;
     p.querySelector('#ok').onclick = async () => {
       const a = p.querySelector('#f1').value.trim(), b = p.querySelector('#f2').value.trim();
-      if(!/^\d{4,8}$/.test(a)) return p.querySelector('#err').textContent = 'من ٤ إلى ٨ أرقام';
+      if(!/^\d{6,8}$/.test(a)) return p.querySelector('#err').textContent = 'من ٦ إلى ٨ أرقام';
       if(a !== b) return p.querySelector('#err').textContent = 'الرقمين مو متطابقين';
       const salt = crypto.getRandomValues(new Uint8Array(16));
       KEY = await deriveKey(a, salt); localStorage.setItem(LS_SALT, b64(salt)); await save();
       closeSheet(); alertSheet('تم تغيير الرقم السري. لا تنسى تاخذ نسخة احتياطية جديدة.');
     };
   };
-  s.querySelector('#wipe').onclick = () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ localStorage.removeItem(LS_SALT); localStorage.removeItem(LS_DATA); lock(); } };
+  s.querySelector('#wipe').onclick = () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ localStorage.removeItem(LS_SALT); localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_FAIL); lock(); } };
 }
 function alertSheet(msg){ const s = sheet(`<p style="margin:0;line-height:1.7">${esc(msg)}</p><div class="acts"><button class="btn" id="ok">تمام</button></div>`); s.querySelector('#ok').onclick = closeSheet; }
 
