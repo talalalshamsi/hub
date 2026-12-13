@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5E57">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الهب">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>الهب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EC;--ink:#1C1B19;--mute:#5E5A52;--line:#E4DFD3;--line2:#EEEAE0;--card:#fff;--acc:#0F5E57;--warn:#9A4A12;--bad:#B42318}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font-family:inherit;font-size:15px;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top p{margin:0;font-size:13px;color:var(--mute)}
+.top h1{margin:0;font-size:26px;line-height:1.3}
+.icons{display:flex;gap:8px}
+.ibtn{width:44px;height:44px;border-radius:14px;border:1px solid #DDD8CC;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ibtn svg{width:20px;height:20px}
+section{display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font-size:15px;font-weight:600;color:var(--mute)}
+.add{border:1px dashed #B8B2A4;background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;cursor:pointer;text-align:right}
+.card.big{grid-column:span 2;background:var(--acc);border-color:var(--acc);color:#fff}
+.card b{font-size:16px;font-weight:600}
+.card .sub{font-size:12px;color:var(--mute)}
+.card.big .sub{color:rgba(255,255,255,.85)}
+.dot{width:40px;height:40px;border-radius:12px;background:#E3F0EC;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}
+.card.big .dot{background:rgba(255,255,255,.16);color:#fff}
+.list{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line2);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:right;padding:6px 0}
+.row:last-child{border-bottom:0}
+.row .tx{flex-grow:1;display:flex;flex-direction:column}
+.row .tx b{font-size:15px;font-weight:500}
+.row .tx small{font-size:12px;color:var(--mute)}
+.row .chev{color:#8A857A;font-size:18px}
+.empty{padding:16px 0;font-size:13px;color:var(--mute);text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid #DDD8CC;background:#fff;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.alert{background:#FDF0E4;border:1px solid #F0D3B4;color:var(--warn);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:500}
+.soon{color:var(--warn)!important;font-weight:500}
+.exp{color:var(--bad)!important;font-weight:600}
+.note{background:#FFF8E6;border:1px solid #EEDDB0;border-radius:20px;padding:14px}
+.note textarea{width:100%;min-height:110px;border:1px solid #E6D49F;border-radius:12px;padding:10px 12px;background:#fff;resize:vertical;line-height:1.6}
+.hint{margin:0;font-size:12px;color:var(--mute);line-height:1.6}
+.lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.lock h1{margin:0;font-size:24px}
+.lock p{margin:0;color:var(--mute);font-size:14px;line-height:1.7;max-width:320px}
+.pin{width:220px;height:56px;border-radius:16px;border:1px solid #DDD8CC;background:#fff;text-align:center;font-size:26px;letter-spacing:10px}
+.btn{height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-width:160px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #DDD8CC}
+.btn.red{background:#fff;color:var(--bad);border:1px solid #F1C4BF}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.sheet{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.panel{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.panel h3{margin:0 0 4px;font-size:18px}
+.panel label{font-size:13px;color:var(--mute)}
+.panel input{width:100%;height:46px;border:1px solid #DDD8CC;border-radius:12px;padding:0 12px;background:#fff}
+.panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.panel .acts .btn{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+'use strict';
+const $app = document.getElementById('app');
+const LS_SALT = 'hub.salt', LS_DATA = 'hub.data';
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let KEY = null, DATA = null, editMode = false, member = 0, lockTimer = null;
+
+const DEFAULT = {
+  sections: {
+    projects: [
+      {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:''},
+      {t:'جمعيتي', s:'الأعضاء والأسهم والدور', u:''},
+      {t:'إجازات الموظفين', s:'الطلبات والأرصدة', u:''}
+    ],
+    taraf: [
+      {t:'الموقع', s:'taraf.design', u:'https://taraf.design'},
+      {t:'إنستغرام', s:'', u:''},
+      {t:'تيك توك', s:'', u:''},
+      {t:'إعلانات تيك توك', s:'', u:'https://ads.tiktok.com'}
+    ],
+    accounts: [
+      {t:'البنك', s:'', u:''},
+      {t:'UAE PASS', s:'', u:''},
+      {t:'التأمين', s:'', u:''},
+      {t:'الاشتراكات', s:'', u:''}
+    ],
+    quick: [
+      {t:'الإيميل', s:'', u:''},
+      {t:'التقويم', s:'', u:''},
+      {t:'GitHub', s:'', u:'https://github.com'}
+    ]
+  },
+  members: [
+    {name:'أنا', docs:[
+      {t:'الهوية الإماراتية', d:'', u:''},
+      {t:'جواز السفر', d:'', u:''},
+      {t:'رخصة القيادة', d:'', u:''},
+      {t:'الرخصة التجارية · ترف', d:'', u:''}
+    ]}
+  ],
+  notes: ''
+};
+const SECTION_NAMES = {projects:'مشاريعي', taraf:'ترف', accounts:'حساباتي', quick:'روابط سريعة'};
+
+/* ---------- encryption (AES-GCM, key from PIN via PBKDF2) ---------- */
+async function deriveKey(pin, salt){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function save(){
+  if(!KEY) return;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, KEY, enc.encode(JSON.stringify(DATA)));
+  localStorage.setItem(LS_DATA, JSON.stringify({iv:b64(iv), ct:b64(ct)}));
+}
+async function unlock(pin){
+  const salt = unb64(localStorage.getItem(LS_SALT));
+  const key = await deriveKey(pin, salt);
+  const {iv, ct} = JSON.parse(localStorage.getItem(LS_DATA));
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(iv)}, key, unb64(ct));
+  KEY = key; DATA = JSON.parse(dec.decode(plain));
+}
+async function setup(pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  localStorage.setItem(LS_SALT, b64(salt));
+  KEY = await deriveKey(pin, salt);
+  DATA = JSON.parse(JSON.stringify(DEFAULT));
+  await save();
+}
+function lock(){ KEY = null; DATA = null; editMode = false; closeSheet(); renderLock(); }
+
+/* ---------- lock screen ---------- */
+function renderLock(){
+  const first = !localStorage.getItem(LS_DATA);
+  $app.innerHTML = `<div class="lock">
+    <div class="dot" style="width:64px;height:64px;border-radius:20px">${ICON.lock}</div>
+    <h1>${first ? 'أهلاً في الهب' : 'الهب مقفل'}</h1>
+    <p>${first ? 'اختر رقم سري من ٤ إلى ٨ أرقام. كل بياناتك تنحفظ مشفّرة على هذا الجهاز بس، وما تنرفع لأي مكان. إذا نسيت الرقم السري ما في طريقة لاسترجاعها، فخذ نسخة احتياطية من الإعدادات.' : 'اكتب الرقم السري'}</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="الرقم السري">
+    ${first ? '<input class="pin" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="أعد كتابة الرقم السري" placeholder="تأكيد">' : ''}
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">${first ? 'ابدأ' : 'فتح'}</button>
+    ${first ? '<button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>' : ''}
+  </div>`;
+  const pin = document.getElementById('pin'), err = document.getElementById('err');
+  pin.focus();
+  const go = async () => {
+    const v = pin.value.trim();
+    if(!/^\d{4,8}$/.test(v)){ err.textContent = 'الرقم السري لازم يكون من ٤ إلى ٨ أرقام'; return; }
+    try{
+      if(first){
+        if(v !== document.getElementById('pin2').value.trim()){ err.textContent = 'الرقمين مو متطابقين'; return; }
+        await setup(v);
+      } else await unlock(v);
+      renderHome();
+    }catch(e){ err.textContent = 'الرقم السري غلط'; pin.value=''; pin.focus(); }
+  };
+  document.getElementById('go').onclick = go;
+  $app.querySelectorAll('.pin').forEach(i => i.onkeydown = e => { if(e.key==='Enter') go(); });
+  const imp = document.getElementById('imp'); if(imp) imp.onclick = () => document.getElementById('importFile').click();
+}
+
+/* ---------- helpers ---------- */
+const ICON = {
+  lock:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg>',
+  link:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+};
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function docStatus(d){
+  if(!d) return {txt:'بدون تاريخ انتهاء', cls:''};
+  const days = Math.ceil((new Date(d+'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+  const [y,m,dd] = d.split('-');
+  if(days < 0) return {txt:`منتهية من ${AR(-days)} يوم`, cls:'exp', flag:true};
+  if(days <= 60) return {txt:`تنتهي بعد ${AR(days)} يوم · ${AR(dd)}/${AR(m)}/${AR(y)}`, cls:'soon', flag:true};
+  return {txt:`تنتهي في ${AR(dd)}/${AR(m)}/${AR(y)}`, cls:''};
+}
+function greet(){ const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; }
+function openUrl(u){ window.open(u, '_blank', 'noopener'); }
+
+/* ---------- home ---------- */
+function renderHome(){
+  if(member >= DATA.members.length) member = 0;
+  const S = DATA.sections;
+  const date = new Date().toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
+  let flagged = [];
+  DATA.members.forEach(m => m.docs.forEach(d => { if(docStatus(d.d).flag) flagged.push(`${d.t} (${m.name})`); }));
+
+  const addBtn = (sec) => editMode ? `<button class="add" data-add="${sec}">+ إضافة</button>` : '';
+  const listSec = (sec) => `<section><div class="sh"><h2>${SECTION_NAMES[sec]}</h2>${addBtn(sec)}</div>
+    <div class="list">${S[sec].length ? S[sec].map((it,i)=>`<button class="row" data-sec="${sec}" data-i="${i}">${ICON.link}<span class="tx"><b>${esc(it.t)}</b>${it.s?`<small>${esc(it.s)}</small>`:(!it.u?'<small>اضغط لإضافة الرابط</small>':'')}</span><span class="chev">${editMode?'تعديل':'‹'}</span></button>`).join('') : '<div class="empty">فاضي</div>'}</div></section>`;
+
+  const M = DATA.members[member];
+  $app.innerHTML = `<div class="wrap">
+    <div class="top">
+      <div><p>${esc(date)}</p><h1>${greet()}</h1></div>
+      <div class="icons">
+        <button class="ibtn ${editMode?'on':''}" id="editBtn" aria-label="وضع التعديل">${ICON.edit}</button>
+        <button class="ibtn" id="setBtn" aria-label="الإعدادات">${ICON.gear}</button>
+      </div>
+    </div>
+    ${editMode ? '<div class="alert" style="background:#E3F0EC;border-color:#BFDCD3;color:#0F5E57">وضع التعديل: اضغط على أي عنصر عشان تعدّله أو تحذفه</div>' : ''}
+    ${flagged.length && !editMode ? `<div class="alert">تحتاج تجديد: ${flagged.map(esc).join('، ')}</div>` : ''}
+
+    <section><div class="sh"><h2>${SECTION_NAMES.projects}</h2>${addBtn('projects')}</div>
+      <div class="grid">${S.projects.map((it,i)=>`<button class="card ${i===0?'big':''}" data-sec="projects" data-i="${i}"><span class="dot">${esc(it.t.trim().charAt(0))}</span><span style="display:flex;flex-direction:column;gap:2px"><b>${esc(it.t)}</b><span class="sub">${esc(it.s || (!it.u ? 'اضغط لإضافة الرابط' : ''))}</span></span></button>`).join('')}</div>
+    </section>
+
+    ${listSec('taraf')}
+    ${listSec('accounts')}
+
+    <section>
+      <div class="sh"><h2>أوراق العائلة</h2><span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">مشفّرة على جهازك</span></div>
+      <div class="chips">
+        ${DATA.members.map((m,i)=>`<button class="chip ${i===member?'on':''}" data-member="${i}">${esc(m.name)}</button>`).join('')}
+        <button class="chip" id="addMember" style="border-style:dashed;color:var(--mute)">+ فرد</button>
+      </div>
+      ${editMode ? `<div class="chips"><button class="add" id="renameMember">تعديل اسم "${esc(M.name)}"</button>${DATA.members.length>1?`<button class="add" id="delMember" style="color:var(--bad)">حذف "${esc(M.name)}"</button>`:''}</div>` : ''}
+      <div class="list">
+        ${M.docs.length ? M.docs.map((d,i)=>{ const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${ICON.doc}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${st.txt}</small></span><span class="chev">${editMode?'تعديل':'‹'}</span></button>`; }).join('') : '<div class="empty">ما في أوراق لهذا الفرد</div>'}
+      </div>
+      <div class="chips"><button class="add" id="addDoc">+ إضافة ورقة</button></div>
+      <p class="hint">احفظ الملف نفسه في مكان آمن (مثل UAE PASS أو Google Drive) وحط رابطه هنا. الهب يذكّرك بالتجديد ويفتح لك الملف من مكانه.</p>
+    </section>
+
+    ${listSec('quick')}
+
+    <section><h2>ملاحظات</h2>
+      <div class="note"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
+    </section>
+  </div>`;
+
+  document.getElementById('editBtn').onclick = () => { editMode = !editMode; renderHome(); };
+  document.getElementById('setBtn').onclick = openSettings;
+  $app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => editItem(b.dataset.add, -1));
+  $app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
+    const it = S[b.dataset.sec][+b.dataset.i];
+    if(editMode || !it.u) editItem(b.dataset.sec, +b.dataset.i); else openUrl(it.u);
+  });
+  $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member; renderHome(); });
+  document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n, docs:[]}); member = DATA.members.length-1; await save(); renderHome(); });
+  const rn = document.getElementById('renameMember'); if(rn) rn.onclick = () => nameForm(M.name, async n => { M.name = n; await save(); renderHome(); });
+  const dm = document.getElementById('delMember'); if(dm) dm.onclick = async () => { if(confirmBox(`حذف "${M.name}" وكل أوراقه؟`)){ DATA.members.splice(member,1); member = 0; await save(); renderHome(); } };
+  $app.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => {
+    const d = M.docs[+b.dataset.doc];
+    if(editMode || !d.u) editDoc(+b.dataset.doc); else openUrl(d.u);
+  });
+  document.getElementById('addDoc').onclick = () => editDoc(-1);
+  let t; document.getElementById('notes').oninput = e => { clearTimeout(t); t = setTimeout(() => { DATA.notes = e.target.value; save(); }, 400); };
+}
+function confirmBox(msg){ return window.confirm(msg); }
+
+/* ---------- sheets ---------- */
+function sheet(html){
+  closeSheet();
+  const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet';
+  s.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
+  s.onclick = e => { if(e.target === s) closeSheet(); };
+  document.body.appendChild(s);
+  const f = s.querySelector('input'); if(f) setTimeout(()=>f.focus(), 50);
+  return s;
+}
+function closeSheet(){ const s = document.getElementById('sheet'); if(s) s.remove(); }
+function fixUrl(u){ u = u.trim(); if(u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return u; }
+
+function editItem(sec, i){
+  const it = i >= 0 ? DATA.sections[sec][i] : {t:'', s:'', u:''};
+  const s = sheet(`<h3>${i>=0?'تعديل':'إضافة'} · ${SECTION_NAMES[sec]}</h3>
+    <label for="f1">الاسم</label><input id="f1" value="${esc(it.t)}">
+    <label for="f2">وصف قصير (اختياري)</label><input id="f2" value="${esc(it.s)}">
+    <label for="f3">الرابط</label><input id="f3" dir="ltr" inputmode="url" placeholder="https://" value="${esc(it.u)}">
+    <div class="acts"><button class="btn" id="ok">حفظ</button>${i>=0?'<button class="btn red" id="del">حذف</button>':''}<button class="btn ghost" id="no">إلغاء</button></div>`);
+  s.querySelector('#no').onclick = closeSheet;
+  s.querySelector('#ok').onclick = async () => {
+    const n = {t:s.querySelector('#f1').value.trim(), s:s.querySelector('#f2').value.trim(), u:fixUrl(s.querySelector('#f3').value)};
+    if(!n.t) return s.querySelector('#f1').focus();
+    if(i>=0) DATA.sections[sec][i] = n; else DATA.sections[sec].push(n);
+    await save(); closeSheet(); renderHome();
+  };
+  const d = s.querySelector('#del'); if(d) d.onclick = async () => { DATA.sections[sec].splice(i,1); await save(); closeSheet(); renderHome(); };
+}
+function editDoc(i){
+  const M = DATA.members[member];
+  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:''};
+  const s = sheet(`<h3>${i>=0?'تعديل ورقة':'ورقة جديدة'} · ${esc(M.name)}</h3>
+    <label for="f1">اسم الورقة</label><input id="f1" value="${esc(d.t)}" placeholder="مثلاً: جواز السفر">
+    <label for="f2">تاريخ الانتهاء (اختياري)</label><input id="f2" type="date" value="${esc(d.d)}">
+    <label for="f3">رابط الملف (من UAE PASS أو Drive...)</label><input id="f3" dir="ltr" inputmode="url" placeholder="https://" value="${esc(d.u)}">
+    <div class="acts"><button class="btn" id="ok">حفظ</button>${i>=0?'<button class="btn red" id="del">حذف</button>':''}<button class="btn ghost" id="no">إلغاء</button></div>`);
+  s.querySelector('#no').onclick = closeSheet;
+  s.querySelector('#ok').onclick = async () => {
+    const n = {t:s.querySelector('#f1').value.trim(), d:s.querySelector('#f2').value, u:fixUrl(s.querySelector('#f3').value)};
+    if(!n.t) return s.querySelector('#f1').focus();
+    if(i>=0) M.docs[i] = n; else M.docs.push(n);
+    await save(); closeSheet(); renderHome();
+  };
+  const del = s.querySelector('#del'); if(del) del.onclick = async () => { M.docs.splice(i,1); await save(); closeSheet(); renderHome(); };
+}
+function nameForm(val, cb){
+  const s = sheet(`<h3>اسم الفرد</h3><label for="f1">الاسم</label><input id="f1" value="${esc(val)}" placeholder="مثلاً: سارة">
+    <div class="acts"><button class="btn" id="ok">حفظ</button><button class="btn ghost" id="no">إلغاء</button></div>`);
+  s.querySelector('#no').onclick = closeSheet;
+  s.querySelector('#ok').onclick = () => { const n = s.querySelector('#f1').value.trim(); if(n){ closeSheet(); cb(n); } };
+}
+function openSettings(){
+  const s = sheet(`<h3>الإعدادات</h3>
+    <p class="hint">بياناتك محفوظة مشفّرة على هذا الجهاز بس. خذ نسخة احتياطية بين فترة وفترة واحفظها في مكان آمن. النسخة نفسها مشفّرة وتنفتح بنفس الرقم السري.</p>
+    <div class="acts" style="flex-direction:column">
+      <button class="btn" id="exp">تنزيل نسخة احتياطية</button>
+      <button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>
+      <button class="btn ghost" id="pinc">تغيير الرقم السري</button>
+      <button class="btn ghost" id="lk">قفل الحين</button>
+      <button class="btn red" id="wipe">مسح كل البيانات من هذا الجهاز</button>
+    </div>`);
+  s.querySelector('#exp').onclick = () => {
+    const blob = new Blob([JSON.stringify({app:'hub', v:1, salt:localStorage.getItem(LS_SALT), data:JSON.parse(localStorage.getItem(LS_DATA))})], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'hub-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  };
+  s.querySelector('#imp').onclick = () => { if(confirmBox('الاسترجاع بيستبدل البيانات الحالية على هذا الجهاز. تكمل؟')) document.getElementById('importFile').click(); };
+  s.querySelector('#lk').onclick = lock;
+  s.querySelector('#pinc').onclick = () => {
+    const p = sheet(`<h3>رقم سري جديد</h3><label for="f1">الرقم الجديد (٤ إلى ٨ أرقام)</label><input id="f1" type="password" inputmode="numeric" maxlength="8">
+      <label for="f2">تأكيد</label><input id="f2" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
+      <div class="acts"><button class="btn" id="ok">حفظ</button><button class="btn ghost" id="no">إلغاء</button></div>`);
+    p.querySelector('#no').onclick = closeSheet;
+    p.querySelector('#ok').onclick = async () => {
+      const a = p.querySelector('#f1').value.trim(), b = p.querySelector('#f2').value.trim();
+      if(!/^\d{4,8}$/.test(a)) return p.querySelector('#err').textContent = 'من ٤ إلى ٨ أرقام';
+      if(a !== b) return p.querySelector('#err').textContent = 'الرقمين مو متطابقين';
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      KEY = await deriveKey(a, salt); localStorage.setItem(LS_SALT, b64(salt)); await save();
+      closeSheet(); alertSheet('تم تغيير الرقم السري. لا تنسى تاخذ نسخة احتياطية جديدة.');
+    };
+  };
+  s.querySelector('#wipe').onclick = () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ localStorage.removeItem(LS_SALT); localStorage.removeItem(LS_DATA); lock(); } };
+}
+function alertSheet(msg){ const s = sheet(`<p style="margin:0;line-height:1.7">${esc(msg)}</p><div class="acts"><button class="btn" id="ok">تمام</button></div>`); s.querySelector('#ok').onclick = closeSheet; }
+
+document.getElementById('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if(j.app !== 'hub' || !j.salt || !j.data || !j.data.iv || !j.data.ct) throw 0;
+    localStorage.setItem(LS_SALT, j.salt); localStorage.setItem(LS_DATA, JSON.stringify(j.data));
+    lock();
+    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة.');
+  }catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب.'); }
+};
+
+/* auto-lock after 2 minutes in background */
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ lockTimer = setTimeout(() => { if(KEY) lock(); }, 120000); }
+  else clearTimeout(lockTimer);
+});
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderLock();
+</script>
+</body>
+</html>
