@@ -347,6 +347,7 @@ async function renderLock(){
     <div class="err" id="err"></div>
     <button class="btn ${bio?'ghost':''}" id="go">${first ? 'ابدأ' : 'فتح بالرقم'}</button>
     ${first ? '<button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>' : ''}
+    <small style="color:var(--mute);font-size:12px;margin-top:8px">الإصدار ٦</small>
   </div>`;
   const pin = document.getElementById('pin'), err = document.getElementById('err');
   if(!bio) pin.focus();
