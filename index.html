@@ -16,87 +16,148 @@
 <title>الهب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* theme first, to avoid a flash */
+const THEMES = {
+  emerald:{name:'زمردي', c:'#0F5E57', bg:'#F4F2EC'},
+  taraf:{name:'ترف', c:'#7A1E3A', bg:'#FAF6F1'},
+  sand:{name:'رملي', c:'#8A5A2B', bg:'#F6F1E7'},
+  night:{name:'ليلي', c:'#1C1F22', bg:'#121416'}
+};
+function applyTheme(t){
+  if(!THEMES[t]) t = 'emerald';
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', THEMES[t].c);
+  return t;
+}
+applyTheme(localStorage.getItem('hub.theme'));
+</script>
 <style>
-:root{--bg:#F4F2EC;--ink:#1C1B19;--mute:#5E5A52;--line:#E4DFD3;--line2:#EEEAE0;--card:#fff;--acc:#0F5E57;--warn:#9A4A12;--bad:#B42318}
+:root,[data-theme=emerald]{--bg:#F4F2EC;--card:#fff;--ink:#1C1B19;--mute:#5E5A52;--line:#E4DFD3;--line2:#EEEAE0;--field:#DDD8CC;--acc:#0F5E57;--acc2:#0A4540;--onacc:#fff;--soft:#E3F0EC;--gold:#E8A867;--warn:#9A4A12;--bad:#B42318;--alert:#FDF0E4;--alertl:#F0D3B4;--note:#FFF8E6;--notel:#EEDDB0;--shadow:0 1px 2px rgba(30,25,15,.05),0 6px 18px rgba(30,25,15,.05)}
+[data-theme=taraf]{--bg:#FAF6F1;--card:#fff;--ink:#2A1A1F;--mute:#6E5A60;--line:#EBDFD8;--line2:#F3EAE4;--field:#E2D4CC;--acc:#7A1E3A;--acc2:#561227;--onacc:#fff;--soft:#F5E4E9;--gold:#C9A45C}
+[data-theme=sand]{--bg:#F6F1E7;--card:#fff;--ink:#2B2117;--mute:#6B5D4E;--line:#E7DCCB;--line2:#F0E8DA;--field:#DCCFBA;--acc:#8A5A2B;--acc2:#5F3C1A;--onacc:#fff;--soft:#F1E4D3;--gold:#2F5D62}
+[data-theme=night]{color-scheme:dark;--bg:#121416;--card:#1C1F22;--ink:#EDEBE6;--mute:#A19D95;--line:#2C3034;--line2:#24282B;--field:#3A3F44;--acc:#4FB3A5;--acc2:#2E7F74;--onacc:#0B1F1C;--soft:#1E3431;--gold:#E8A867;--warn:#F0B47A;--bad:#FF8A80;--alert:#33261A;--alertl:#5A3F22;--note:#26231A;--notel:#4A4228;--shadow:none}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font-family:inherit;font-size:15px;color:inherit}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:26px}
+.wrap{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top p{margin:0;font-size:13px;color:var(--mute)}
 .top h1{margin:0;font-size:26px;line-height:1.3}
 .icons{display:flex;gap:8px}
-.ibtn{width:44px;height:44px;border-radius:14px;border:1px solid #DDD8CC;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.ibtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ibtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--field);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .ibtn svg{width:20px;height:20px}
 section{display:flex;flex-direction:column;gap:12px}
 .sh{display:flex;justify-content:space-between;align-items:center}
 h2{margin:0;font-size:15px;font-weight:600;color:var(--mute)}
-.add{border:1px dashed #B8B2A4;background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;cursor:pointer;text-align:right}
-.card.big{grid-column:span 2;background:var(--acc);border-color:var(--acc);color:#fff}
-.card b{font-size:16px;font-weight:600}
-.card .sub{font-size:12px;color:var(--mute)}
-.card.big .sub{color:rgba(255,255,255,.85)}
-.dot{width:40px;height:40px;border-radius:12px;background:#E3F0EC;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}
-.card.big .dot{background:rgba(255,255,255,.16);color:#fff}
-.list{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 16px}
+.add{border:1px dashed var(--field);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);cursor:pointer}
+/* summary */
+.hero{border-radius:24px;padding:18px;background:linear-gradient(140deg,var(--acc),var(--acc2));color:var(--onacc);display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.hero .hl{display:flex;align-items:center;gap:12px}
+.hero .hl .ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero .hl b{font-size:17px;display:block;line-height:1.4}
+.hero .hl small{font-size:13px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:rgba(255,255,255,.13);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:2px;border:0;color:inherit;text-align:right;cursor:pointer}
+.stat b{font-size:20px;font-weight:700;line-height:1.3}
+.stat span{font-size:11.5px;opacity:.85;line-height:1.4}
+.stat.warn b{color:var(--gold)}
+[data-theme=night] .stat.warn b{color:#7A2B00}
+[data-theme=night] .hero .hl .ic,[data-theme=night] .stat{background:rgba(0,0,0,.14)}
+/* apps */
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:0;min-width:0}
+.app .ai{width:60px;height:60px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--acc);box-shadow:var(--shadow);position:relative}
+.app:nth-child(4n+1) .ai{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.app .al{font-size:12px;line-height:1.35;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app .ai i{position:absolute;top:-4px;left:-4px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
+.app.plus .ai{background:transparent;border:1.5px dashed var(--field);color:var(--mute);box-shadow:none}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 16px;box-shadow:var(--shadow)}
 .row{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line2);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:right;padding:6px 0}
 .row:last-child{border-bottom:0}
-.row .tx{flex-grow:1;display:flex;flex-direction:column}
+.row>svg{color:var(--acc);flex-shrink:0}
+.row .tx{flex-grow:1;display:flex;flex-direction:column;min-width:0}
 .row .tx b{font-size:15px;font-weight:500}
 .row .tx small{font-size:12px;color:var(--mute)}
-.row .chev{color:#8A857A;font-size:18px}
+.row .chev{color:var(--mute);font-size:18px}
+.pc{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--acc);background:var(--soft);border-radius:999px;padding:2px 8px;font-weight:600}
 .empty{padding:16px 0;font-size:13px;color:var(--mute);text-align:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid #DDD8CC;background:#fff;cursor:pointer;font-size:14px}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.alert{background:#FDF0E4;border:1px solid #F0D3B4;color:var(--warn);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:500}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--field);background:var(--card);cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.alert{background:var(--alert);border:1px solid var(--alertl);color:var(--warn);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:500}
+.alert.info{background:var(--soft);border-color:var(--soft);color:var(--acc)}
 .soon{color:var(--warn)!important;font-weight:500}
 .exp{color:var(--bad)!important;font-weight:600}
-.note{background:#FFF8E6;border:1px solid #EEDDB0;border-radius:20px;padding:14px}
-.note textarea{width:100%;min-height:110px;border:1px solid #E6D49F;border-radius:12px;padding:10px 12px;background:#fff;resize:vertical;line-height:1.6}
+.note{background:var(--note);border:1px solid var(--notel);border-radius:20px;padding:14px}
+.note textarea{width:100%;min-height:110px;border:1px solid var(--notel);border-radius:12px;padding:10px 12px;background:var(--card);resize:vertical;line-height:1.6}
 .hint{margin:0;font-size:12px;color:var(--mute);line-height:1.6}
-.lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.search{height:48px;border:1px solid var(--field);border-radius:14px;padding:0 14px;background:var(--card);width:100%}
+.lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
 .lock h1{margin:0;font-size:24px}
 .lock p{margin:0;color:var(--mute);font-size:14px;line-height:1.7;max-width:320px}
-.pin{width:220px;height:56px;border-radius:16px;border:1px solid #DDD8CC;background:#fff;text-align:center;font-size:26px;letter-spacing:10px}
-.btn{height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-width:160px}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid #DDD8CC}
-.btn.red{background:#fff;color:var(--bad);border:1px solid #F1C4BF}
+.lock .logo{width:68px;height:68px;border-radius:22px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.pin{width:220px;height:56px;border-radius:16px;border:1px solid var(--field);background:var(--card);text-align:center;font-size:26px;letter-spacing:10px}
+.btn{height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:var(--onacc);font-weight:600;cursor:pointer;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--field)}
+.btn.red{background:var(--card);color:var(--bad);border:1px solid var(--alertl)}
+.btn svg{width:20px;height:20px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
-.sheet{position:fixed;inset:0;background:rgba(20,20,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.panel{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.sheet{position:fixed;inset:0;background:rgba(10,10,8,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.panel{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto}
 .panel h3{margin:0 0 4px;font-size:18px}
 .panel label{font-size:13px;color:var(--mute)}
-.panel input{width:100%;height:46px;border:1px solid #DDD8CC;border-radius:12px;padding:0 12px;background:#fff}
+.panel input:not([type=file]){width:100%;height:46px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:var(--card)}
 .panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .panel .acts .btn{flex:1;min-width:0}
+.panel .acts.col{flex-direction:column}
+.panel .acts.col .btn{flex:none;width:100%}
+.panel .grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.th{width:76px;height:76px;border-radius:14px;background:var(--line2);border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .x{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.th.addp{border:1.5px dashed var(--field);background:transparent;cursor:pointer;flex-direction:column;gap:2px}
+.view{display:flex;flex-direction:column;gap:14px}
+.view figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.view img{width:100%;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.view .pdf{height:120px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--acc)}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tbtn{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:12px}
+.tbtn.on{border-color:var(--acc)}
+.tbtn i{width:30px;height:30px;border-radius:10px;display:block}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.switch .tx{display:flex;flex-direction:column}
+.switch small{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
 <script>
 'use strict';
 const $app = document.getElementById('app');
-const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail';
+const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
 const enc = new TextEncoder(), dec = new TextDecoder();
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let KEY = null, DATA = null, editMode = false, member = 0, lockTimer = null, query = '';
+let KEY = null, DEKRAW = null, DATA = null, editMode = false, member = 0, lockTimer = null, query = '', URLS = [];
 
 const DEFAULT = {
   sections: {
     projects: [
       {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:'https://talalalshamsi.github.io/print3d-calc/'},
       {t:'جمعيتي', s:'الأعضاء والأسهم والاستلام', u:'https://talalalshamsi.github.io/jamiya/'},
-      {t:'إجازات الموظفين', s:'الطلبات والأرصدة', u:''}
+      {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'},
+      {t:'إجازات الموظفين', s:'الغياب والإجازات المرضية', u:''},
+      {t:'مصاريف', s:'', u:''},
+      {t:'قهوتي', s:'', u:''}
     ],
     taraf: [
       {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
@@ -127,52 +188,167 @@ const DEFAULT = {
   ],
   notes: ''
 };
-const SECTION_NAMES = {projects:'مشاريعي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
-const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
-function migrate(){ DATA.sections = DATA.sections || {}; for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = []; if(!Array.isArray(DATA.members)) DATA.members = [{name:'أنا', docs:[]}]; }
+const SECTION_NAMES = {projects:'تطبيقاتي ومشاريعي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
+const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
+function migrate(){
+  DATA.sections = DATA.sections || {};
+  for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = [];
+  if(!Array.isArray(DATA.members)) DATA.members = [{name:'أنا', docs:[]}];
+  DATA.members.forEach(m => m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; }));
+  if(!DATA.added2){ // new apps, added once
+    const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
+    DEFAULT.sections.projects.forEach(x => { if(!has(x.t)) P.push({...x}); });
+    DATA.added2 = true;
+  }
+}
 
-/* ---------- encryption (AES-GCM, key from PIN via PBKDF2) ---------- */
+/* ---------- crypto: a random data key, wrapped by the PIN (and optionally Face ID) ---------- */
 async function deriveKey(pin, salt){
   const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
+async function aesEnc(key, bytes){ const iv = crypto.getRandomValues(new Uint8Array(12)); return {iv:b64(iv), ct:b64(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, bytes))}; }
+async function aesDec(key, o){ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(o.iv)}, key, unb64(o.ct))); }
+async function useDek(raw){ DEKRAW = raw; KEY = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']); }
+async function newDek(){ await useDek(crypto.getRandomValues(new Uint8Array(32))); }
+async function wrapWithPin(pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const kek = await deriveKey(pin, salt);
+  localStorage.setItem(LS_SALT, b64(salt));
+  localStorage.setItem(LS_WRAP, JSON.stringify(await aesEnc(kek, DEKRAW)));
+}
 async function save(){
   if(!KEY) return;
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, KEY, enc.encode(JSON.stringify(DATA)));
-  localStorage.setItem(LS_DATA, JSON.stringify({iv:b64(iv), ct:b64(ct)}));
+  localStorage.setItem(LS_DATA, JSON.stringify(await aesEnc(KEY, enc.encode(JSON.stringify(DATA)))));
 }
+async function openData(){ DATA = JSON.parse(dec.decode(await aesDec(KEY, JSON.parse(localStorage.getItem(LS_DATA))))); migrate(); }
 async function unlock(pin){
-  const salt = unb64(localStorage.getItem(LS_SALT));
-  const key = await deriveKey(pin, salt);
-  const {iv, ct} = JSON.parse(localStorage.getItem(LS_DATA));
-  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(iv)}, key, unb64(ct));
-  KEY = key; DATA = JSON.parse(dec.decode(plain)); migrate();
+  const kek = await deriveKey(pin, unb64(localStorage.getItem(LS_SALT)));
+  const w = localStorage.getItem(LS_WRAP);
+  if(w){ await useDek(await aesDec(kek, JSON.parse(w))); await openData(); return; }
+  // old format: data was encrypted straight with the PIN key. Upgrade it.
+  KEY = kek; await openData();
+  await newDek(); await wrapWithPin(pin); await save();
 }
 async function setup(pin){
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  localStorage.setItem(LS_SALT, b64(salt));
-  KEY = await deriveKey(pin, salt);
+  await newDek(); await wrapWithPin(pin);
   DATA = JSON.parse(JSON.stringify(DEFAULT)); migrate();
   await save();
 }
-function lock(){ KEY = null; DATA = null; editMode = false; closeSheet(); renderLock(); }
+function lock(){ if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; closeSheet(); renderLock(); }
+
+/* ---------- Face ID (WebAuthn passkey + PRF) ---------- */
+async function bioAvailable(){
+  try{ return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(_){ return false; }
+}
+async function prfKey(out){
+  const base = await crypto.subtle.importKey('raw', out, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF', hash:'SHA-256', salt:enc.encode('hub-faceid'), info:enc.encode('wrap')}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function bioGet(id, salt){
+  const a = await navigator.credentials.get({publicKey:{
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials: [{type:'public-key', id}],
+    userVerification: 'required', timeout: 60000,
+    extensions: {prf: {eval: {first: salt}}}
+  }});
+  const r = a.getClientExtensionResults().prf;
+  if(!r || !r.results || !r.results.first) throw new Error('noprf');
+  return new Uint8Array(r.results.first);
+}
+async function bioEnable(){
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  const cred = await navigator.credentials.create({publicKey:{
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: {name:'الهب'},
+    user: {id: crypto.getRandomValues(new Uint8Array(16)), name:'الهب', displayName:'الهب'},
+    pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+    authenticatorSelection: {authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred'},
+    timeout: 60000,
+    extensions: {prf: {eval: {first: salt}}}
+  }});
+  const id = new Uint8Array(cred.rawId);
+  const r = cred.getClientExtensionResults().prf;
+  let out = r && r.results && r.results.first ? new Uint8Array(r.results.first) : null;
+  if(!out){
+    if(r && r.enabled === false) throw new Error('noprf');
+    out = await bioGet(id, salt); // some devices only give the secret on sign-in
+  }
+  const w = await aesEnc(await prfKey(out), DEKRAW);
+  localStorage.setItem(LS_BIO, JSON.stringify({id:b64(id), salt:b64(salt), ...w}));
+}
+async function bioUnlock(){
+  const b = JSON.parse(localStorage.getItem(LS_BIO));
+  const out = await bioGet(unb64(b.id), unb64(b.salt));
+  await useDek(await aesDec(await prfKey(out), b));
+  await openData();
+}
+
+/* ---------- encrypted files (IndexedDB) ---------- */
+let _db;
+function db(){
+  return _db || (_db = new Promise((ok, no) => {
+    const r = indexedDB.open('hub', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files', {keyPath:'id'});
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+}
+async function idb(mode, fn){
+  const d = await db();
+  return new Promise((ok, no) => {
+    const tx = d.transaction('files', mode), st = tx.objectStore('files');
+    const req = fn(st); let val;
+    if(req) req.onsuccess = () => { val = req.result; };
+    tx.oncomplete = () => ok(val); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error);
+  });
+}
+async function putFile(bytes, type, name){
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const meta = enc.encode(JSON.stringify({type, name}));
+  const rec = {id, m:await aesEnc(KEY, meta), ...(await aesEnc(KEY, bytes))};
+  await idb('readwrite', st => st.put(rec));
+  return id;
+}
+async function getFile(id){
+  const r = await idb('readonly', st => st.get(id));
+  if(!r) return null;
+  const meta = JSON.parse(dec.decode(await aesDec(KEY, r.m)));
+  return {...meta, blob: new Blob([await aesDec(KEY, r)], {type: meta.type})};
+}
+async function delFiles(ids){ if(ids && ids.length) await idb('readwrite', st => { ids.forEach(id => st.delete(id)); }); }
+async function allFiles(){ return idb('readonly', st => st.getAll()); }
+async function clearFiles(){ await idb('readwrite', st => st.clear()); }
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const max = 2000, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally { URL.revokeObjectURL(url); }
+}
+function blobUrl(blob){ const u = URL.createObjectURL(blob); URLS.push(u); return u; }
+function freeUrls(){ URLS.forEach(u => URL.revokeObjectURL(u)); URLS = []; }
 
 /* ---------- lock screen ---------- */
-function renderLock(){
+async function renderLock(){
   const first = !localStorage.getItem(LS_DATA);
+  const bio = !first && !!localStorage.getItem(LS_BIO);
   $app.innerHTML = `<div class="lock">
-    <div class="dot" style="width:64px;height:64px;border-radius:20px">${ICON.lock}</div>
+    <div class="logo">${ICON.lock}</div>
     <h1>${first ? 'أهلاً في الهب' : 'الهب مقفل'}</h1>
-    <p>${first ? 'اختر رقم سري من ٦ إلى ٨ أرقام. كل بياناتك تنحفظ مشفّرة على هذا الجهاز بس، وما تنرفع لأي مكان. إذا نسيت الرقم السري ما في طريقة لاسترجاعها، فخذ نسخة احتياطية من الإعدادات.' : 'اكتب الرقم السري'}</p>
-    <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="الرقم السري">
+    <p>${first ? 'اختر رقم سري من ٦ إلى ٨ أرقام. كل بياناتك تنحفظ مشفّرة على هذا الجهاز بس، وما تنرفع لأي مكان. إذا نسيت الرقم السري ما في طريقة لاسترجاعها، فخذ نسخة احتياطية من الإعدادات.' : (bio ? 'افتح بـ Face ID أو اكتب الرقم السري' : 'اكتب الرقم السري')}</p>
+    ${bio ? `<button class="btn" id="bio">${ICON.face} فتح بـ Face ID</button>` : ''}
+    <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="الرقم السري" ${bio?'placeholder="الرقم السري"':''}>
     ${first ? '<input class="pin" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="أعد كتابة الرقم السري" placeholder="تأكيد">' : ''}
     <div class="err" id="err"></div>
-    <button class="btn" id="go">${first ? 'ابدأ' : 'فتح'}</button>
+    <button class="btn ${bio?'ghost':''}" id="go">${first ? 'ابدأ' : 'فتح بالرقم'}</button>
     ${first ? '<button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>' : ''}
   </div>`;
   const pin = document.getElementById('pin'), err = document.getElementById('err');
-  pin.focus();
+  if(!bio) pin.focus();
   const go = async () => {
     const v = pin.value.trim();
     const wait = lockoutLeft();
@@ -197,35 +373,73 @@ function renderLock(){
   document.getElementById('go').onclick = go;
   $app.querySelectorAll('.pin').forEach(i => i.onkeydown = e => { if(e.key==='Enter') go(); });
   const imp = document.getElementById('imp'); if(imp) imp.onclick = () => document.getElementById('importFile').click();
+  const bb = document.getElementById('bio');
+  if(bb) bb.onclick = async () => {
+    err.textContent = '';
+    try{ await bioUnlock(); localStorage.removeItem(LS_FAIL); renderHome(); }
+    catch(e){ err.textContent = e && e.name === 'NotAllowedError' ? 'انلغى. جرّب مرة ثانية أو اكتب الرقم السري' : 'Face ID ما اشتغل. افتح بالرقم السري'; }
+  };
 }
 
 /* ---------- helpers ---------- */
 const ICON = {
-  lock:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   doc:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg>',
-  link:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+  link:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  face:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'
 };
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function daysTo(d){ return Math.ceil((new Date(d+'T00:00:00') - new Date(new Date().toDateString())) / 86400000); }
+function arDate(d){ const [y,m,dd] = d.split('-'); return `${AR(+dd)}/${AR(+m)}/${AR(y)}`; }
 function docStatus(d){
   if(!d) return {txt:'بدون تاريخ انتهاء', cls:''};
-  const days = Math.ceil((new Date(d+'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
-  const [y,m,dd] = d.split('-');
+  const days = daysTo(d);
   if(days < 0) return {txt:`منتهية من ${AR(-days)} يوم`, cls:'exp', flag:true};
-  if(days <= 60) return {txt:`تنتهي بعد ${AR(days)} يوم · ${AR(dd)}/${AR(m)}/${AR(y)}`, cls:'soon', flag:true};
-  return {txt:`تنتهي في ${AR(dd)}/${AR(m)}/${AR(y)}`, cls:''};
+  if(days <= 60) return {txt:`تنتهي بعد ${AR(days)} يوم، في ${arDate(d)}`, cls:'soon', flag:true};
+  return {txt:`تنتهي في ${arDate(d)}`, cls:''};
 }
 function greet(){ const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; }
 function openUrl(u){ if(safeUrl(u)) window.open(u, '_blank', 'noopener,noreferrer'); }
 
+/* ---------- summary ---------- */
+function summary(){
+  const all = [];
+  DATA.members.forEach(m => m.docs.forEach(d => all.push({d, m})));
+  const dated = all.filter(x => x.d.d).sort((a,b) => a.d.d.localeCompare(b.d.d));
+  const flagged = dated.filter(x => docStatus(x.d.d).flag);
+  const next = dated.find(x => daysTo(x.d.d) >= 0) || dated[0];
+  const photos = all.reduce((n, x) => n + x.d.p.length, 0);
+  const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
+  let head;
+  if(flagged.length){
+    const f = flagged[0], dd = daysTo(f.d.d);
+    head = {ic:ICON.cal, b:`${f.d.t} · ${f.m.name}`, s: dd < 0 ? `منتهية من ${AR(-dd)} يوم، جدّدها` : `تنتهي بعد ${AR(dd)} يوم`};
+  } else if(next){
+    head = {ic:ICON.check, b:'كل أوراقك سارية', s:`أقرب تجديد: ${next.d.t}، ${arDate(next.d.d)}`};
+  } else {
+    head = {ic:ICON.cal, b:'ضيف تواريخ انتهاء أوراقك', s:'عشان أذكّرك قبل التجديد بوقت'};
+  }
+  return `<div class="hero">
+    <div class="hl"><span class="ic">${head.ic}</span><span><b>${esc(head.b)}</b><small>${esc(head.s)}</small></span></div>
+    <div class="stats">
+      <button class="stat ${flagged.length?'warn':''}" id="stDocs"><b>${AR(flagged.length)}</b><span>تحتاج تجديد</span></button>
+      <button class="stat" id="stAll"><b>${AR(all.length)}</b><span>${photos ? `ورقة، فيها صور ${AR(photos)}` : 'ورقة محفوظة'}</span></button>
+      <button class="stat ${bkDays===null||bkDays>30?'warn':''}" id="stBk"><b>${bkDays===null?'—':(bkDays===0?'اليوم':AR(bkDays))}</b><span>${bkDays===null?'ما في نسخة احتياطية':(bkDays===0?'آخر نسخة احتياطية':'يوم من آخر نسخة')}</span></button>
+    </div>
+  </div>`;
+}
+
 /* ---------- home ---------- */
 function renderHome(){
+  freeUrls();
   if(member >= DATA.members.length) member = 0;
   const S = DATA.sections;
   const date = new Date().toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
-  let flagged = [];
-  DATA.members.forEach(m => m.docs.forEach(d => { if(docStatus(d.d).flag) flagged.push(`${d.t} (${m.name})`); }));
 
   const addBtn = (sec) => editMode ? `<button class="add" data-add="${sec}">+ إضافة</button>` : '';
   const listSec = (sec) => `<section><div class="sh"><h2>${SECTION_NAMES[sec]}</h2>${addBtn(sec)}</div>
@@ -240,35 +454,34 @@ function renderHome(){
         <button class="ibtn" id="setBtn" aria-label="الإعدادات">${ICON.gear}</button>
       </div>
     </div>
-    <input id="q" type="search" placeholder="ابحث: جواز، جمعية، إنستغرام..." aria-label="بحث" value="${esc(query)}" style="height:48px;border:1px solid #DDD8CC;border-radius:14px;padding:0 14px;background:#fff">
+    <input id="q" class="search" type="search" placeholder="ابحث: جواز، جمعية، إنستغرام..." aria-label="بحث" value="${esc(query)}">
     ${query ? searchResults() : ''}
-    ${!query && backupDue() ? '<button class="alert" id="bkNow" style="text-align:right;cursor:pointer;width:100%">صار لك فترة بدون نسخة احتياطية. اضغط هنا وحمّلها الحين</button>' : ''}
-    ${editMode ? '<div class="alert" style="background:#E3F0EC;border-color:#BFDCD3;color:#0F5E57">وضع التعديل: اضغط على أي عنصر عشان تعدّله أو تحذفه</div>' : ''}
-    ${flagged.length && !editMode ? `<div class="alert">تحتاج تجديد: ${flagged.map(esc).join('، ')}</div>` : ''}
 
-    <div id="main" style="display:${query?'none':'flex'};flex-direction:column;gap:26px">
-    <section><div class="sh"><h2>${SECTION_NAMES.projects}</h2>${addBtn('projects')}</div>
-      <div class="grid">${S.projects.map((it,i)=>`<button class="card ${i===0?'big':''}" data-sec="projects" data-i="${i}"><span class="dot">${esc(it.t.trim().charAt(0))}</span><span style="display:flex;flex-direction:column;gap:2px"><b>${esc(it.t)}</b><span class="sub">${esc(it.s || (!it.u ? 'اضغط لإضافة الرابط' : ''))}</span></span></button>`).join('')}</div>
+    <div id="main" style="display:${query?'none':'flex'};flex-direction:column;gap:24px">
+    ${editMode ? '<div class="alert info">وضع التعديل: اضغط على أي عنصر عشان تعدّله أو تحذفه</div>' : summary()}
+
+    <section><div class="sh"><h2>${SECTION_NAMES.projects}</h2></div>
+      <div class="apps">${S.projects.map((it,i)=>`<button class="app" data-sec="projects" data-i="${i}"><span class="ai">${esc(it.t.trim().charAt(0))}${!it.u?'<i title="بدون رابط"></i>':''}</span><span class="al">${esc(it.t)}</span></button>`).join('')}
+      ${editMode ? '<button class="app plus" data-add="projects"><span class="ai">+</span><span class="al">إضافة</span></button>' : ''}</div>
+      ${S.projects.some(x=>!x.u) && !editMode ? '<p class="hint">النقطة الذهبية يعني التطبيق ما له رابط بعد. اضغط عليه وحط رابطه.</p>' : ''}
     </section>
 
-    ${listSec('taraf')}
-    ${listSec('social')}
-    ${listSec('accounts')}
-
-    <section>
-      <div class="sh"><h2>أوراق العائلة</h2><span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">مشفّرة على جهازك</span></div>
+    <section id="docsSec">
+      <div class="sh"><h2>أوراق العائلة</h2><span style="font-size:12px;color:var(--mute)">مشفّرة على جهازك</span></div>
       <div class="chips">
         ${DATA.members.map((m,i)=>`<button class="chip ${i===member?'on':''}" data-member="${i}">${esc(m.name)}</button>`).join('')}
         <button class="chip" id="addMember" style="border-style:dashed;color:var(--mute)">+ فرد</button>
       </div>
       ${editMode ? `<div class="chips"><button class="add" id="renameMember">تعديل اسم "${esc(M.name)}"</button>${DATA.members.length>1?`<button class="add" id="delMember" style="color:var(--bad)">حذف "${esc(M.name)}"</button>`:''}</div>` : ''}
       <div class="list">
-        ${M.docs.length ? M.docs.map((d,i)=>{ const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${ICON.doc}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${st.txt}</small></span><span class="chev">${editMode?'تعديل':'‹'}</span></button>`; }).join('') : '<div class="empty">ما في أوراق لهذا الفرد</div>'}
+        ${M.docs.length ? M.docs.map((d,i)=>{ const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${ICON.doc}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${st.txt}</small></span>${d.p.length?`<span class="pc">${ICON.cam}${AR(d.p.length)}</span>`:''}<span class="chev">${editMode?'تعديل':'‹'}</span></button>`; }).join('') : '<div class="empty">ما في أوراق لهذا الفرد</div>'}
       </div>
       <div class="chips"><button class="add" id="addDoc">+ إضافة ورقة</button><button class="add" id="toCal">إضافة التجديدات للتقويم</button></div>
-      <p class="hint">احفظ الملف نفسه في مكان آمن (مثل UAE PASS أو Google Drive) وحط رابطه هنا. الهب يذكّرك بالتجديد ويفتح لك الملف من مكانه.</p>
     </section>
 
+    ${listSec('taraf')}
+    ${listSec('social')}
+    ${listSec('accounts')}
     ${listSec('quick')}
 
     <section><h2>ملاحظات</h2>
@@ -287,32 +500,47 @@ function renderHome(){
   $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member; renderHome(); });
   document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n, docs:[]}); member = DATA.members.length-1; await save(); renderHome(); });
   const rn = document.getElementById('renameMember'); if(rn) rn.onclick = () => nameForm(M.name, async n => { M.name = n; await save(); renderHome(); });
-  const dm = document.getElementById('delMember'); if(dm) dm.onclick = async () => { if(confirmBox(`حذف "${M.name}" وكل أوراقه؟`)){ DATA.members.splice(member,1); member = 0; await save(); renderHome(); } };
+  const dm = document.getElementById('delMember'); if(dm) dm.onclick = async () => { if(confirmBox(`حذف "${M.name}" وكل أوراقه وصورها؟`)){ await delFiles(M.docs.flatMap(d => d.p)); DATA.members.splice(member,1); member = 0; await save(); renderHome(); } };
   $app.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => {
     const d = M.docs[+b.dataset.doc];
-    if(editMode || !d.u) editDoc(+b.dataset.doc); else openUrl(d.u);
+    if(editMode) editDoc(+b.dataset.doc);
+    else if(d.p.length) viewDoc(+b.dataset.doc);
+    else if(d.u) openUrl(d.u);
+    else editDoc(+b.dataset.doc);
   });
   document.getElementById('addDoc').onclick = () => editDoc(-1);
   document.getElementById('toCal').onclick = exportCalendar;
   const qi = document.getElementById('q');
   qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; renderHome(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
-  $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const u = b.dataset.hit; if(u) openUrl(u); else { query=''; renderHome(); } });
-  const bk = document.getElementById('bkNow'); if(bk) bk.onclick = downloadBackup;
+  $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => {
+    const h = b.dataset;
+    if(h.m !== undefined){ member = +h.m; query = ''; renderHome(); const d = DATA.members[member].docs[+h.d]; if(d.p.length) viewDoc(+h.d); else if(d.u) openUrl(d.u); else editDoc(+h.d); return; }
+    if(h.hit) openUrl(h.hit); else { query=''; renderHome(); }
+  });
+  const goDocs = () => document.getElementById('docsSec').scrollIntoView({behavior:'smooth'});
+  const sd = document.getElementById('stDocs'); if(sd) sd.onclick = goDocs;
+  const sa = document.getElementById('stAll'); if(sa) sa.onclick = goDocs;
+  const sb = document.getElementById('stBk'); if(sb) sb.onclick = downloadBackup;
   let t; document.getElementById('notes').oninput = e => { clearTimeout(t); t = setTimeout(() => { DATA.notes = e.target.value; save(); }, 400); };
 }
 function confirmBox(msg){ return window.confirm(msg); }
 
 /* ---------- sheets ---------- */
+let onSheetClose = null;
 function sheet(html){
   closeSheet();
   const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet';
   s.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
   s.onclick = e => { if(e.target === s) closeSheet(); };
   document.body.appendChild(s);
-  const f = s.querySelector('input'); if(f) setTimeout(()=>f.focus(), 50);
+  const f = s.querySelector('input:not([type=date])'); if(f && !f.value) setTimeout(()=>f.focus(), 50);
   return s;
 }
-function closeSheet(){ const s = document.getElementById('sheet'); if(s) s.remove(); }
+function closeSheet(){
+  const s = document.getElementById('sheet'); if(!s) return;
+  s.remove(); freeUrls();
+  const cb = onSheetClose; onSheetClose = null; if(cb) cb();
+}
 function fixUrl(u){ u = u.trim(); if(u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return safeUrl(u) ? u : ''; }
 function safeUrl(u){ return /^(https?:|mailto:|tel:)/i.test(u); }
 
@@ -332,22 +560,97 @@ function editItem(sec, i){
   };
   const d = s.querySelector('#del'); if(d) d.onclick = async () => { DATA.sections[sec].splice(i,1); await save(); closeSheet(); renderHome(); };
 }
+
+async function fillThumb(el, id){
+  try{
+    const f = await getFile(id);
+    if(!f){ el.textContent = 'مفقودة'; return; }
+    if(f.type === 'application/pdf'){ el.insertAdjacentHTML('afterbegin', '<span>PDF</span>'); return; }
+    const img = document.createElement('img'); img.alt = ''; img.src = blobUrl(f.blob); el.prepend(img);
+  }catch(_){ el.textContent = 'خطأ'; }
+}
 function editDoc(i){
   const M = DATA.members[member];
-  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:''};
+  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:'', p:[]};
+  let photos = d.p.slice();
+  const added = [], removed = [];
+  let saved = false;
   const s = sheet(`<h3>${i>=0?'تعديل ورقة':'ورقة جديدة'} · ${esc(M.name)}</h3>
     <label for="f1">اسم الورقة</label><input id="f1" value="${esc(d.t)}" placeholder="مثلاً: جواز السفر">
     <label for="f2">تاريخ الانتهاء (اختياري)</label><input id="f2" type="date" value="${esc(d.d)}">
-    <label for="f3">رابط الملف (من UAE PASS أو Drive...)</label><input id="f3" dir="ltr" inputmode="url" placeholder="https://" value="${esc(d.u)}">
+    <label>صور الورقة (تنحفظ مشفّرة على جهازك)</label>
+    <div class="thumbs" id="th"></div>
+    <div class="err" id="perr"></div>
+    <label for="f3">رابط الملف (اختياري، من UAE PASS أو Drive...)</label><input id="f3" dir="ltr" inputmode="url" placeholder="https://" value="${esc(d.u)}">
     <div class="acts"><button class="btn" id="ok">حفظ</button>${i>=0?'<button class="btn red" id="del">حذف</button>':''}<button class="btn ghost" id="no">إلغاء</button></div>`);
+  const th = s.querySelector('#th'), perr = s.querySelector('#perr');
+  const drawThumbs = () => {
+    th.innerHTML = photos.map(id => `<div class="th" data-id="${esc(id)}"><button class="x" data-x="${esc(id)}" aria-label="حذف الصورة">×</button></div>`).join('') +
+      `<button class="th addp" id="addP">${ICON.cam}<span>إضافة</span></button>`;
+    th.querySelectorAll('.th[data-id]').forEach(el => fillThumb(el, el.dataset.id));
+    th.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const id = b.dataset.x; photos = photos.filter(x => x !== id); const k = added.indexOf(id); if(k >= 0){ added.splice(k, 1); delFiles([id]); } else removed.push(id); drawThumbs(); });
+    th.querySelector('#addP').onclick = () => {
+      const inp = document.getElementById('photoFile');
+      inp.onchange = async () => {
+        const files = [...inp.files]; inp.value = ''; perr.textContent = '';
+        for(const f of files){
+          try{
+            let bytes, type, name = f.name || 'file';
+            if(f.type === 'application/pdf'){
+              if(f.size > 15e6){ perr.textContent = 'ملف PDF كبير (أكثر من ١٥ ميجا)'; continue; }
+              bytes = new Uint8Array(await f.arrayBuffer()); type = 'application/pdf';
+            } else { bytes = await shrinkImage(f); type = 'image/jpeg'; name = name.replace(/\.\w+$/, '') + '.jpg'; }
+            const id = await putFile(bytes, type, name);
+            added.push(id); photos.push(id);
+          }catch(_){ perr.textContent = 'ما قدرت أضيف واحد من الملفات'; }
+        }
+        drawThumbs();
+        if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+      };
+      inp.click();
+    };
+  };
+  drawThumbs();
+  onSheetClose = () => { if(!saved) delFiles(added); };
   s.querySelector('#no').onclick = closeSheet;
   s.querySelector('#ok').onclick = async () => {
-    const n = {t:s.querySelector('#f1').value.trim(), d:s.querySelector('#f2').value, u:fixUrl(s.querySelector('#f3').value)};
+    const n = {t:s.querySelector('#f1').value.trim(), d:s.querySelector('#f2').value, u:fixUrl(s.querySelector('#f3').value), p:photos};
     if(!n.t) return s.querySelector('#f1').focus();
     if(i>=0) M.docs[i] = n; else M.docs.push(n);
-    await save(); closeSheet(); renderHome();
+    saved = true;
+    await save(); await delFiles(removed); closeSheet(); renderHome();
   };
-  const del = s.querySelector('#del'); if(del) del.onclick = async () => { M.docs.splice(i,1); await save(); closeSheet(); renderHome(); };
+  const del = s.querySelector('#del'); if(del) del.onclick = async () => {
+    if(!confirmBox(`حذف "${d.t}" وصورها؟`)) return;
+    saved = true;
+    await delFiles([...d.p, ...added]); M.docs.splice(i,1); await save(); closeSheet(); renderHome();
+  };
+}
+async function viewDoc(i){
+  const M = DATA.members[member], d = M.docs[i], st = docStatus(d.d);
+  const s = sheet(`<h3>${esc(d.t)} · ${esc(M.name)}</h3>
+    <small class="${st.cls}" style="font-size:13px;color:var(--mute)">${st.txt}</small>
+    <div class="view" id="vw">${d.p.map(id => `<figure data-id="${esc(id)}"><div class="th" style="width:100%;height:180px">...</div></figure>`).join('')}</div>
+    <div class="acts">${d.u?'<button class="btn ghost" id="lnk">فتح الرابط</button>':''}<button class="btn ghost" id="ed">تعديل</button><button class="btn" id="no">إغلاق</button></div>`);
+  s.querySelector('#no').onclick = closeSheet;
+  s.querySelector('#ed').onclick = () => editDoc(i);
+  const l = s.querySelector('#lnk'); if(l) l.onclick = () => openUrl(d.u);
+  for(const fig of s.querySelectorAll('figure')){
+    try{
+      const f = await getFile(fig.dataset.id);
+      if(!document.body.contains(fig)) return;
+      if(!f){ fig.innerHTML = '<div class="empty">الصورة مفقودة</div>'; continue; }
+      const url = blobUrl(f.blob);
+      fig.innerHTML = (f.type === 'application/pdf' ? `<a class="pdf" href="${url}" download="${esc(f.name)}">${ICON.doc} فتح ${esc(f.name)}</a>` : `<img src="${url}" alt="${esc(d.t)}">`) +
+        `<button class="btn ghost" style="min-width:0">مشاركة أو حفظ</button>`;
+      fig.querySelector('button').onclick = () => shareFile(f);
+    }catch(_){ fig.innerHTML = '<div class="empty">ما قدرت أفتح الصورة</div>'; }
+  }
+}
+async function shareFile(f){
+  const file = new File([f.blob], f.name, {type:f.type});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = blobUrl(f.blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
 }
 function nameForm(val, cb){
   const s = sheet(`<h3>اسم الفرد</h3><label for="f1">الاسم</label><input id="f1" value="${esc(val)}" placeholder="مثلاً: سارة">
@@ -355,10 +658,16 @@ function nameForm(val, cb){
   s.querySelector('#no').onclick = closeSheet;
   s.querySelector('#ok').onclick = () => { const n = s.querySelector('#f1').value.trim(); if(n){ closeSheet(); cb(n); } };
 }
-function openSettings(){
+async function openSettings(){
+  const cur = document.documentElement.dataset.theme;
+  const bioOn = !!localStorage.getItem(LS_BIO), canBio = await bioAvailable();
   const s = sheet(`<h3>الإعدادات</h3>
-    <p class="hint">بياناتك محفوظة مشفّرة على هذا الجهاز بس. خذ نسخة احتياطية بين فترة وفترة واحفظها في مكان آمن. النسخة نفسها مشفّرة وتنفتح بنفس الرقم السري.</p>
-    <div class="acts" style="flex-direction:column">
+    <label>الشكل والألوان</label>
+    <div class="themes">${Object.entries(THEMES).map(([k,t]) => `<button class="tbtn ${k===cur?'on':''}" data-th="${k}"><i style="background:linear-gradient(135deg,${t.c} 50%,${t.bg} 50%);border:1px solid rgba(0,0,0,.12)"></i>${t.name}</button>`).join('')}</div>
+    <div class="grp"><div class="switch"><span class="tx"><b>Face ID</b><small>${canBio ? (bioOn ? 'مفعّل. تقدر تفتح الهب بوجهك' : 'افتح الهب بوجهك بدل الرقم السري') : 'غير متاح على هذا الجهاز أو المتصفح'}</small></span>
+      ${canBio ? `<button class="btn ${bioOn?'red':''}" id="bioT" style="min-width:96px;height:40px">${bioOn?'إيقاف':'تفعيل'}</button>` : ''}</div></div>
+    <p class="hint">بياناتك وصور أوراقك محفوظة مشفّرة على هذا الجهاز بس. خذ نسخة احتياطية بين فترة وفترة واحفظها في مكان آمن. النسخة مشفّرة وتنفتح بنفس الرقم السري، وفيها الصور.</p>
+    <div class="acts col">
       <button class="btn" id="exp">تنزيل نسخة احتياطية</button>
       <button class="btn ghost" id="cal">إضافة تجديدات الأوراق للتقويم</button>
       <button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>
@@ -367,6 +676,14 @@ function openSettings(){
       <button class="btn ghost" id="lk">قفل الحين</button>
       <button class="btn red" id="wipe">مسح كل البيانات من هذا الجهاز</button>
     </div>`);
+  s.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { localStorage.setItem('hub.theme', applyTheme(b.dataset.th)); renderHome(); openSettings(); });
+  const bt = s.querySelector('#bioT');
+  if(bt) bt.onclick = async () => {
+    if(bioOn){ localStorage.removeItem(LS_BIO); closeSheet(); alertSheet('أوقفت Face ID. الهب ينفتح بالرقم السري بس.'); return; }
+    try{ bt.disabled = true; await bioEnable(); closeSheet(); alertSheet('تم تفعيل Face ID. المرة الجاية افتح الهب بوجهك. الرقم السري يظل شغّال إذا احتجته.'); }
+    catch(e){ bt.disabled = false; closeSheet();
+      alertSheet(e && e.message === 'noprf' ? 'جهازك أو المتصفح ما يدعم فتح البيانات بـ Face ID. يحتاج iPhone بنظام iOS 18 أو أحدث، ويكون الهب مفتوح من Safari أو من أيقونته في الشاشة الرئيسية.' : (e && e.name === 'NotAllowedError' ? 'انلغى التفعيل.' : 'ما قدرت أفعّل Face ID. جرّب مرة ثانية.')); }
+  };
   s.querySelector('#exp').onclick = downloadBackup;
   s.querySelector('#cal').onclick = exportCalendar;
   s.querySelector('#imp').onclick = () => { if(confirmBox('الاسترجاع بيستبدل البيانات الحالية على هذا الجهاز. تكمل؟')) document.getElementById('importFile').click(); };
@@ -381,17 +698,16 @@ function openSettings(){
       const a = p.querySelector('#f1').value.trim(), b = p.querySelector('#f2').value.trim();
       if(!/^\d{6,8}$/.test(a)) return p.querySelector('#err').textContent = 'من ٦ إلى ٨ أرقام';
       if(a !== b) return p.querySelector('#err').textContent = 'الرقمين مو متطابقين';
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      KEY = await deriveKey(a, salt); localStorage.setItem(LS_SALT, b64(salt)); await save();
+      await wrapWithPin(a);
       closeSheet(); alertSheet('تم تغيير الرقم السري. لا تنسى تاخذ نسخة احتياطية جديدة.');
     };
   };
-  s.querySelector('#wipe').onclick = () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ localStorage.removeItem(LS_SALT); localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_FAIL); lock(); } };
+  s.querySelector('#wipe').onclick = async () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات والصور من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ [LS_SALT, LS_DATA, LS_FAIL, LS_WRAP, LS_BIO].forEach(k => localStorage.removeItem(k)); await clearFiles(); lock(); } };
 }
 function bulkAdd(){
   const s = sheet(`<h3>إضافة روابط بالجملة</h3>
-    <p class="hint">الصق الروابط هنا، كل رابط في سطر بهذا الشكل:<br><span dir="ltr">القسم | الاسم | الرابط</span><br>الأقسام: مشاريعي، ترف، التواصل، حساباتي، روابط. والروابط المكررة ما تنضاف مرتين.</p>
-    <textarea id="bt" dir="auto" style="width:100%;min-height:200px;border:1px solid #DDD8CC;border-radius:12px;padding:10px 12px;background:#fff;line-height:1.7"></textarea>
+    <p class="hint">الصق الروابط هنا، كل رابط في سطر بهذا الشكل:<br><span dir="ltr">القسم | الاسم | الرابط</span><br>الأقسام: تطبيقاتي، ترف، التواصل، حساباتي، روابط. والروابط المكررة ما تنضاف مرتين.</p>
+    <textarea id="bt" dir="auto" style="width:100%;min-height:200px;border:1px solid var(--field);border-radius:12px;padding:10px 12px;background:var(--card);line-height:1.7"></textarea>
     <div class="err" id="err"></div>
     <div class="acts"><button class="btn" id="ok">إضافة</button><button class="btn ghost" id="no">إلغاء</button></div>`);
   s.querySelector('#no').onclick = closeSheet;
@@ -410,7 +726,7 @@ function bulkAdd(){
       list.push({t:parts[1].trim(), s:'', u}); added++;
     });
     await save(); closeSheet(); renderHome();
-    alertSheet(`انضاف ${AR(added)} رابط` + (dup ? ` · ${AR(dup)} موجود من قبل` : '') + (bad ? ` · ${AR(bad)} سطر ما انفهم` : ''));
+    alertSheet(`انضاف ${AR(added)} رابط` + (dup ? `، و${AR(dup)} موجود من قبل` : '') + (bad ? `، و${AR(bad)} سطر ما انفهم` : ''));
   };
 }
 function downloadFile(name, text, type){
@@ -421,13 +737,10 @@ function downloadFile(name, text, type){
 }
 async function downloadBackup(){
   DATA.lastBackup = Date.now(); await save();
+  const files = await allFiles();
   downloadFile('hub-backup-' + new Date().toISOString().slice(0,10) + '.json',
-    JSON.stringify({app:'hub', v:1, salt:localStorage.getItem(LS_SALT), data:JSON.parse(localStorage.getItem(LS_DATA))}), 'application/json');
+    JSON.stringify({app:'hub', v:2, salt:localStorage.getItem(LS_SALT), wrap:JSON.parse(localStorage.getItem(LS_WRAP)), data:JSON.parse(localStorage.getItem(LS_DATA)), files}), 'application/json');
   closeSheet(); renderHome();
-}
-function backupDue(){
-  const hasStuff = DATA.members.some(m => m.docs.some(d => d.d || d.u));
-  return hasStuff && (!DATA.lastBackup || Date.now() - DATA.lastBackup > 30 * 86400000);
 }
 function exportCalendar(){
   const ev = [];
@@ -454,10 +767,10 @@ function exportCalendar(){
 function searchResults(){
   const q = query.trim().toLowerCase(); if(!q) return '';
   const hits = [];
-  for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push({t:it.t, sub:SECTION_NAMES[k], u:it.u}); });
-  DATA.members.forEach(m => m.docs.forEach(d => { if((d.t + ' ' + m.name).toLowerCase().includes(q)) hits.push({t:d.t + ' · ' + m.name, sub:docStatus(d.d).txt, u:d.u}); }));
+  for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}">${ICON.link}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':' · بدون رابط'}</small></span><span class="chev">‹</span></button>`); });
+  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${ICON.doc}<span class="tx"><b>${esc(d.t + ' · ' + m.name)}</b><small>${esc(docStatus(d.d).txt)}</small></span>${d.p.length?`<span class="pc">${ICON.cam}${AR(d.p.length)}</span>`:''}<span class="chev">‹</span></button>`); }));
   if(!hits.length) return '<div class="list"><div class="empty">ما لقيت شي</div></div>';
-  return '<div class="list">' + hits.map(h => `<button class="row" data-hit="${esc(h.u)}">${ICON.link}<span class="tx"><b>${esc(h.t)}</b><small>${esc(h.sub)}${h.u?'':' · بدون رابط'}</small></span><span class="chev">‹</span></button>`).join('') + '</div>';
+  return '<div class="list">' + hits.join('') + '</div>';
 }
 function alertSheet(msg){ const s = sheet(`<p style="margin:0;line-height:1.7">${esc(msg)}</p><div class="acts"><button class="btn" id="ok">تمام</button></div>`); s.querySelector('#ok').onclick = closeSheet; }
 
@@ -466,9 +779,13 @@ document.getElementById('importFile').onchange = async e => {
   try{
     const j = JSON.parse(await f.text());
     if(j.app !== 'hub' || !j.salt || !j.data || !j.data.iv || !j.data.ct) throw 0;
+    [LS_WRAP, LS_BIO].forEach(k => localStorage.removeItem(k));
     localStorage.setItem(LS_SALT, j.salt); localStorage.setItem(LS_DATA, JSON.stringify(j.data));
+    if(j.wrap) localStorage.setItem(LS_WRAP, JSON.stringify(j.wrap));
+    await clearFiles();
+    if(Array.isArray(j.files) && j.files.length) await idb('readwrite', st => { j.files.forEach(r => st.put(r)); });
     lock();
-    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة.');
+    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
   }catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب.'); }
 };
 
