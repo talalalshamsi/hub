@@ -94,16 +94,17 @@ let KEY = null, DATA = null, editMode = false, member = 0, lockTimer = null;
 const DEFAULT = {
   sections: {
     projects: [
-      {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:''},
-      {t:'جمعيتي', s:'الأعضاء والأسهم والدور', u:''},
+      {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:'https://talalalshamsi.github.io/print3d-calc/'},
+      {t:'جمعيتي', s:'الأعضاء والأسهم والاستلام', u:'https://talalalshamsi.github.io/jamiya/'},
       {t:'إجازات الموظفين', s:'الطلبات والأرصدة', u:''}
     ],
     taraf: [
-      {t:'الموقع', s:'taraf.design', u:'https://taraf.design'},
-      {t:'إنستغرام', s:'', u:''},
-      {t:'تيك توك', s:'', u:''},
+      {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
+      {t:'إنستغرام', s:'@tarafdesign9', u:'https://www.instagram.com/tarafdesign9/'},
+      {t:'تيك توك', s:'@tarafdesign9', u:'https://www.tiktok.com/@tarafdesign9'},
       {t:'إعلانات تيك توك', s:'', u:'https://ads.tiktok.com'}
     ],
+    social: [],
     accounts: [
       {t:'البنك', s:'', u:''},
       {t:'UAE PASS', s:'', u:''},
@@ -126,7 +127,9 @@ const DEFAULT = {
   ],
   notes: ''
 };
-const SECTION_NAMES = {projects:'مشاريعي', taraf:'ترف', accounts:'حساباتي', quick:'روابط سريعة'};
+const SECTION_NAMES = {projects:'مشاريعي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
+const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
+function migrate(){ DATA.sections = DATA.sections || {}; for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = []; if(!Array.isArray(DATA.members)) DATA.members = [{name:'أنا', docs:[]}]; }
 
 /* ---------- encryption (AES-GCM, key from PIN via PBKDF2) ---------- */
 async function deriveKey(pin, salt){
@@ -144,13 +147,13 @@ async function unlock(pin){
   const key = await deriveKey(pin, salt);
   const {iv, ct} = JSON.parse(localStorage.getItem(LS_DATA));
   const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(iv)}, key, unb64(ct));
-  KEY = key; DATA = JSON.parse(dec.decode(plain));
+  KEY = key; DATA = JSON.parse(dec.decode(plain)); migrate();
 }
 async function setup(pin){
   const salt = crypto.getRandomValues(new Uint8Array(16));
   localStorage.setItem(LS_SALT, b64(salt));
   KEY = await deriveKey(pin, salt);
-  DATA = JSON.parse(JSON.stringify(DEFAULT));
+  DATA = JSON.parse(JSON.stringify(DEFAULT)); migrate();
   await save();
 }
 function lock(){ KEY = null; DATA = null; editMode = false; closeSheet(); renderLock(); }
@@ -245,6 +248,7 @@ function renderHome(){
     </section>
 
     ${listSec('taraf')}
+    ${listSec('social')}
     ${listSec('accounts')}
 
     <section>
@@ -347,6 +351,7 @@ function openSettings(){
     <div class="acts" style="flex-direction:column">
       <button class="btn" id="exp">تنزيل نسخة احتياطية</button>
       <button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>
+      <button class="btn ghost" id="bulk">إضافة روابط بالجملة</button>
       <button class="btn ghost" id="pinc">تغيير الرقم السري</button>
       <button class="btn ghost" id="lk">قفل الحين</button>
       <button class="btn red" id="wipe">مسح كل البيانات من هذا الجهاز</button>
@@ -359,6 +364,7 @@ function openSettings(){
   };
   s.querySelector('#imp').onclick = () => { if(confirmBox('الاسترجاع بيستبدل البيانات الحالية على هذا الجهاز. تكمل؟')) document.getElementById('importFile').click(); };
   s.querySelector('#lk').onclick = lock;
+  s.querySelector('#bulk').onclick = bulkAdd;
   s.querySelector('#pinc').onclick = () => {
     const p = sheet(`<h3>رقم سري جديد</h3><label for="f1">الرقم الجديد (٦ إلى ٨ أرقام)</label><input id="f1" type="password" inputmode="numeric" maxlength="8">
       <label for="f2">تأكيد</label><input id="f2" type="password" inputmode="numeric" maxlength="8"><div class="err" id="err"></div>
@@ -374,6 +380,31 @@ function openSettings(){
     };
   };
   s.querySelector('#wipe').onclick = () => { if(confirmBox('متأكد؟ بتنمسح كل البيانات من هذا الجهاز وما تقدر ترجعها إلا من نسخة احتياطية.')){ localStorage.removeItem(LS_SALT); localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_FAIL); lock(); } };
+}
+function bulkAdd(){
+  const s = sheet(`<h3>إضافة روابط بالجملة</h3>
+    <p class="hint">الصق الروابط هنا، كل رابط في سطر بهذا الشكل:<br><span dir="ltr">القسم | الاسم | الرابط</span><br>الأقسام: مشاريعي، ترف، التواصل، حساباتي، روابط. والروابط المكررة ما تنضاف مرتين.</p>
+    <textarea id="bt" dir="auto" style="width:100%;min-height:200px;border:1px solid #DDD8CC;border-radius:12px;padding:10px 12px;background:#fff;line-height:1.7"></textarea>
+    <div class="err" id="err"></div>
+    <div class="acts"><button class="btn" id="ok">إضافة</button><button class="btn ghost" id="no">إلغاء</button></div>`);
+  s.querySelector('#no').onclick = closeSheet;
+  s.querySelector('#ok').onclick = async () => {
+    let added = 0, bad = 0, dup = 0;
+    s.querySelector('#bt').value.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(line => {
+      const parts = line.split(/\s*[|｜]\s*/);
+      if(parts.length < 3){ bad++; return; }
+      const sec = SECTION_WORDS[parts[0].trim()];
+      const u = fixUrl(parts.slice(2).join('|'));
+      if(!sec || !parts[1] || !u){ bad++; return; }
+      const list = DATA.sections[sec];
+      const same = list.find(x => x.u === u || (x.t === parts[1].trim() && !x.u));
+      if(same && same.u === u){ dup++; return; }
+      if(same){ same.u = u; added++; return; }
+      list.push({t:parts[1].trim(), s:'', u}); added++;
+    });
+    await save(); closeSheet(); renderHome();
+    alertSheet(`انضاف ${AR(added)} رابط` + (dup ? ` · ${AR(dup)} موجود من قبل` : '') + (bad ? ` · ${AR(bad)} سطر ما انفهم` : ''));
+  };
 }
 function alertSheet(msg){ const s = sheet(`<p style="margin:0;line-height:1.7">${esc(msg)}</p><div class="acts"><button class="btn" id="ok">تمام</button></div>`); s.querySelector('#ok').onclick = closeSheet; }
 
