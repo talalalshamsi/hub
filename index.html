@@ -194,7 +194,8 @@ function migrate(){
   DATA.sections = DATA.sections || {};
   for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = [];
   if(!Array.isArray(DATA.members)) DATA.members = [{name:'أنا', docs:[]}];
-  DATA.members.forEach(m => m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; }));
+  DATA.members.forEach(m => { if(!Array.isArray(m.docs)) m.docs = []; m.name = String(m.name ?? ''); m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; d.t = String(d.t ?? ''); d.d = typeof d.d === 'string' ? d.d : ''; d.u = String(d.u ?? ''); }); });
+  for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { it.t = String(it.t ?? ''); it.s = String(it.s ?? ''); it.u = String(it.u ?? ''); });
   if(!DATA.added2){ // new apps, added once
     const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
     DEFAULT.sections.projects.forEach(x => { if(!has(x.t)) P.push({...x}); });
@@ -359,16 +360,18 @@ async function renderLock(){
         if(v !== document.getElementById('pin2').value.trim()){ err.textContent = 'الرقمين مو متطابقين'; return; }
         await setup(v);
       } else await unlock(v);
-      localStorage.removeItem(LS_FAIL);
-      renderHome();
     }catch(e){
+      if(e && e.name !== 'OperationError'){ err.textContent = 'خطأ: ' + (e.message || e.name || e); return; }
       const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); f.n++;
       if(f.n >= 5){ f.t = Date.now() + Math.min(30 * Math.pow(2, f.n - 5), 3600) * 1000; }
       localStorage.setItem(LS_FAIL, JSON.stringify(f));
       const w = lockoutLeft();
       err.textContent = w > 0 ? `الرقم السري غلط. انتظر ${AR(w)} ثانية قبل المحاولة الجاية` : 'الرقم السري غلط';
       pin.value=''; pin.focus();
+      return;
     }
+    localStorage.removeItem(LS_FAIL);
+    try{ renderHome(); }catch(e){ console.error(e); err.textContent = 'الرقم صح بس صار خطأ في العرض: ' + (e.message || e); }
   };
   document.getElementById('go').onclick = go;
   $app.querySelectorAll('.pin').forEach(i => i.onkeydown = e => { if(e.key==='Enter') go(); });
