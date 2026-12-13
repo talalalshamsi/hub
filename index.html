@@ -89,7 +89,7 @@ const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let KEY = null, DATA = null, editMode = false, member = 0, lockTimer = null;
+let KEY = null, DATA = null, editMode = false, member = 0, lockTimer = null, query = '';
 
 const DEFAULT = {
   sections: {
@@ -240,9 +240,13 @@ function renderHome(){
         <button class="ibtn" id="setBtn" aria-label="الإعدادات">${ICON.gear}</button>
       </div>
     </div>
+    <input id="q" type="search" placeholder="ابحث: جواز، جمعية، إنستغرام..." aria-label="بحث" value="${esc(query)}" style="height:48px;border:1px solid #DDD8CC;border-radius:14px;padding:0 14px;background:#fff">
+    ${query ? searchResults() : ''}
+    ${!query && backupDue() ? '<button class="alert" id="bkNow" style="text-align:right;cursor:pointer;width:100%">صار لك فترة بدون نسخة احتياطية. اضغط هنا وحمّلها الحين</button>' : ''}
     ${editMode ? '<div class="alert" style="background:#E3F0EC;border-color:#BFDCD3;color:#0F5E57">وضع التعديل: اضغط على أي عنصر عشان تعدّله أو تحذفه</div>' : ''}
     ${flagged.length && !editMode ? `<div class="alert">تحتاج تجديد: ${flagged.map(esc).join('، ')}</div>` : ''}
 
+    <div id="main" style="display:${query?'none':'flex'};flex-direction:column;gap:26px">
     <section><div class="sh"><h2>${SECTION_NAMES.projects}</h2>${addBtn('projects')}</div>
       <div class="grid">${S.projects.map((it,i)=>`<button class="card ${i===0?'big':''}" data-sec="projects" data-i="${i}"><span class="dot">${esc(it.t.trim().charAt(0))}</span><span style="display:flex;flex-direction:column;gap:2px"><b>${esc(it.t)}</b><span class="sub">${esc(it.s || (!it.u ? 'اضغط لإضافة الرابط' : ''))}</span></span></button>`).join('')}</div>
     </section>
@@ -261,7 +265,7 @@ function renderHome(){
       <div class="list">
         ${M.docs.length ? M.docs.map((d,i)=>{ const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${ICON.doc}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${st.txt}</small></span><span class="chev">${editMode?'تعديل':'‹'}</span></button>`; }).join('') : '<div class="empty">ما في أوراق لهذا الفرد</div>'}
       </div>
-      <div class="chips"><button class="add" id="addDoc">+ إضافة ورقة</button></div>
+      <div class="chips"><button class="add" id="addDoc">+ إضافة ورقة</button><button class="add" id="toCal">إضافة التجديدات للتقويم</button></div>
       <p class="hint">احفظ الملف نفسه في مكان آمن (مثل UAE PASS أو Google Drive) وحط رابطه هنا. الهب يذكّرك بالتجديد ويفتح لك الملف من مكانه.</p>
     </section>
 
@@ -270,6 +274,7 @@ function renderHome(){
     <section><h2>ملاحظات</h2>
       <div class="note"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
     </section>
+    </div>
   </div>`;
 
   document.getElementById('editBtn').onclick = () => { editMode = !editMode; renderHome(); };
@@ -288,6 +293,11 @@ function renderHome(){
     if(editMode || !d.u) editDoc(+b.dataset.doc); else openUrl(d.u);
   });
   document.getElementById('addDoc').onclick = () => editDoc(-1);
+  document.getElementById('toCal').onclick = exportCalendar;
+  const qi = document.getElementById('q');
+  qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; renderHome(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
+  $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const u = b.dataset.hit; if(u) openUrl(u); else { query=''; renderHome(); } });
+  const bk = document.getElementById('bkNow'); if(bk) bk.onclick = downloadBackup;
   let t; document.getElementById('notes').oninput = e => { clearTimeout(t); t = setTimeout(() => { DATA.notes = e.target.value; save(); }, 400); };
 }
 function confirmBox(msg){ return window.confirm(msg); }
@@ -350,18 +360,15 @@ function openSettings(){
     <p class="hint">بياناتك محفوظة مشفّرة على هذا الجهاز بس. خذ نسخة احتياطية بين فترة وفترة واحفظها في مكان آمن. النسخة نفسها مشفّرة وتنفتح بنفس الرقم السري.</p>
     <div class="acts" style="flex-direction:column">
       <button class="btn" id="exp">تنزيل نسخة احتياطية</button>
+      <button class="btn ghost" id="cal">إضافة تجديدات الأوراق للتقويم</button>
       <button class="btn ghost" id="imp">استرجاع نسخة احتياطية</button>
       <button class="btn ghost" id="bulk">إضافة روابط بالجملة</button>
       <button class="btn ghost" id="pinc">تغيير الرقم السري</button>
       <button class="btn ghost" id="lk">قفل الحين</button>
       <button class="btn red" id="wipe">مسح كل البيانات من هذا الجهاز</button>
     </div>`);
-  s.querySelector('#exp').onclick = () => {
-    const blob = new Blob([JSON.stringify({app:'hub', v:1, salt:localStorage.getItem(LS_SALT), data:JSON.parse(localStorage.getItem(LS_DATA))})], {type:'application/json'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'hub-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
-  };
+  s.querySelector('#exp').onclick = downloadBackup;
+  s.querySelector('#cal').onclick = exportCalendar;
   s.querySelector('#imp').onclick = () => { if(confirmBox('الاسترجاع بيستبدل البيانات الحالية على هذا الجهاز. تكمل؟')) document.getElementById('importFile').click(); };
   s.querySelector('#lk').onclick = lock;
   s.querySelector('#bulk').onclick = bulkAdd;
@@ -405,6 +412,52 @@ function bulkAdd(){
     await save(); closeSheet(); renderHome();
     alertSheet(`انضاف ${AR(added)} رابط` + (dup ? ` · ${AR(dup)} موجود من قبل` : '') + (bad ? ` · ${AR(bad)} سطر ما انفهم` : ''));
   };
+}
+function downloadFile(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function downloadBackup(){
+  DATA.lastBackup = Date.now(); await save();
+  downloadFile('hub-backup-' + new Date().toISOString().slice(0,10) + '.json',
+    JSON.stringify({app:'hub', v:1, salt:localStorage.getItem(LS_SALT), data:JSON.parse(localStorage.getItem(LS_DATA))}), 'application/json');
+  closeSheet(); renderHome();
+}
+function backupDue(){
+  const hasStuff = DATA.members.some(m => m.docs.some(d => d.d || d.u));
+  return hasStuff && (!DATA.lastBackup || Date.now() - DATA.lastBackup > 30 * 86400000);
+}
+function exportCalendar(){
+  const ev = [];
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
+  const icsEsc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g,' ');
+  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => {
+    if(!d.d) return;
+    const day = d.d.replace(/-/g,'');
+    const next = new Date(d.d + 'T00:00:00'); next.setDate(next.getDate() + 1);
+    const end = next.getFullYear() + String(next.getMonth()+1).padStart(2,'0') + String(next.getDate()).padStart(2,'0');
+    const title = icsEsc(`انتهاء ${d.t} · ${m.name}`);
+    ev.push(['BEGIN:VEVENT', `UID:hub-${day}-${mi}-${di}-${encodeURIComponent(d.t).slice(0,40)}@hub`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${title}`, `DESCRIPTION:${icsEsc('جدّد ' + d.t + ' قبل هذا التاريخ')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title} بعد شهر`, 'TRIGGER:-P30D', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title} بعد أسبوع`, 'TRIGGER:-P7D', 'END:VALARM',
+      'END:VEVENT'].join('\r\n'));
+  }));
+  if(!ev.length){ alertSheet('ما في أوراق عليها تاريخ انتهاء. ضيف التواريخ أول من زر القلم.'); return; }
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//hub//ar','CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
+  downloadFile('tajdeed.ics', ics, 'text/calendar');
+  closeSheet();
+  alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل" للتقويم. إذا غيّرت تاريخ، سوّ هالخطوة مرة ثانية وبيتحدّث الموعد.`);
+}
+function searchResults(){
+  const q = query.trim().toLowerCase(); if(!q) return '';
+  const hits = [];
+  for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push({t:it.t, sub:SECTION_NAMES[k], u:it.u}); });
+  DATA.members.forEach(m => m.docs.forEach(d => { if((d.t + ' ' + m.name).toLowerCase().includes(q)) hits.push({t:d.t + ' · ' + m.name, sub:docStatus(d.d).txt, u:d.u}); }));
+  if(!hits.length) return '<div class="list"><div class="empty">ما لقيت شي</div></div>';
+  return '<div class="list">' + hits.map(h => `<button class="row" data-hit="${esc(h.u)}">${ICON.link}<span class="tx"><b>${esc(h.t)}</b><small>${esc(h.sub)}${h.u?'':' · بدون رابط'}</small></span><span class="chev">‹</span></button>`).join('') + '</div>';
 }
 function alertSheet(msg){ const s = sheet(`<p style="margin:0;line-height:1.7">${esc(msg)}</p><div class="acts"><button class="btn" id="ok">تمام</button></div>`); s.querySelector('#ok').onclick = closeSheet; }
 
