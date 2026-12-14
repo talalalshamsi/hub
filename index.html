@@ -179,6 +179,64 @@ button{cursor:pointer}
 .banner .tx{flex:1;display:flex;flex-direction:column}
 .banner b{font-size:15px;font-weight:600}
 .banner small{font-size:13px;color:var(--ink2)}
+/* office floor (home) */
+.hq{border-radius:20px;overflow:hidden;background:var(--bg2);box-shadow:var(--shadow)}
+.hqbar{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#6b2d5c,#4a1f40);color:#fff;padding:10px 14px}
+.hqclock{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
+.hqclock b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.hqclock small{font-size:11.5px;opacity:.8}
+.hqtick{flex:1;min-width:0;font-size:14px;border-right:1px solid rgba(255,255,255,.3);padding-right:12px;min-height:20px;overflow:hidden}
+.hqtick div{animation:tin .45s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:repeating-linear-gradient(90deg,transparent 0 63px,var(--sep) 63px 64px),var(--bg)}
+.rm{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--sep);border-radius:16px;padding:12px 8px 10px;text-align:center;transition:transform .18s,border-color .18s;min-width:0}
+.rm:active{transform:scale(.96)}
+.rm .art{position:relative;width:86px;height:56px;margin-bottom:2px}
+.rm b{font-size:15px;font-weight:600}
+.rm small{font-size:12px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rm .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.rm .st i{width:8px;height:8px;border-radius:50%;background:var(--gray)}
+.rm.ok .st{color:var(--green)}.rm.ok .st i{background:var(--green)}
+.rm.warn .st{color:var(--orange)}.rm.warn .st i{background:var(--orange)}
+.rm.alert .st{color:var(--red)}.rm.alert .st i{background:var(--red);animation:pulse 1.4s ease-out infinite}
+.rm.alert{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+/* safe */
+.safe{position:absolute;left:50%;top:2px;width:52px;height:50px;margin-left:-26px;border-radius:8px;background:linear-gradient(160deg,#8e8e93,#5b5b60);box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+.safe::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #e5e5ea;border-top-color:#ffcc00;animation:dial 4s ease-in-out infinite}
+.rm.alert .safe::before{border-top-color:#ff453a}
+@keyframes dial{50%{transform:rotate(200deg)}}
+/* cards stack */
+.ids{position:absolute;inset:0}
+.ids i{position:absolute;left:50%;width:50px;height:32px;margin-left:-25px;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.ids i:nth-child(1){top:16px;background:#5856D6;transform:rotate(-10deg)}
+.ids i:nth-child(2){top:12px;background:#FF2D55;transform:rotate(6deg)}
+.ids i:nth-child(3){top:8px;background:#007AFF;animation:lift 3s ease-in-out infinite}
+@keyframes lift{50%{transform:translateY(-4px) rotate(-2deg)}}
+/* mini office */
+.mini{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.mini span{position:relative;width:24px;height:30px}
+.mini span::before{content:"";position:absolute;inset:0 0 8px;border-radius:3px;background:#2b2530;border:2px solid #3d3542}
+.mini span::after{content:"";position:absolute;left:5px;top:6px;height:3px;width:30%;border-radius:2px;background:var(--c);animation:type 1.6s steps(5) infinite}
+.mini span:nth-child(2)::after{animation-delay:.5s}.mini span:nth-child(3)::after{animation-delay:1s}
+@keyframes type{to{width:55%}}
+/* apps */
+.tiles{position:absolute;left:50%;top:4px;margin-left:-26px;display:grid;grid-template-columns:repeat(3,14px);gap:5px}
+.tiles i{width:14px;height:14px;border-radius:4px;animation:pop 2.4s ease-in-out infinite}
+.tiles i:nth-child(odd){animation-delay:.6s}
+@keyframes pop{50%{transform:scale(.8)}}
+/* notebook */
+.book{position:absolute;left:50%;top:4px;width:46px;height:48px;margin-left:-23px;border-radius:4px 8px 8px 4px;background:#FFCC00;box-shadow:inset 6px 0 0 #e0a800}
+.book::after{content:"";position:absolute;left:14px;right:8px;top:12px;height:3px;background:rgba(0,0,0,.25);box-shadow:0 8px 0 rgba(0,0,0,.25),0 16px 0 rgba(0,0,0,.25)}
+.pen{position:absolute;left:58px;top:8px;width:5px;height:34px;border-radius:2px;background:#5856D6;transform:rotate(25deg);animation:write 1.8s ease-in-out infinite}
+@keyframes write{50%{transform:rotate(35deg) translateY(4px)}}
+/* cloud */
+.cl{position:absolute;left:50%;top:10px;width:56px;height:30px;margin-left:-28px;border-radius:20px;background:#007AFF}
+.cl::before{content:"";position:absolute;left:12px;top:-12px;width:28px;height:28px;border-radius:50%;background:#007AFF}
+.cl::after{content:"↑";position:absolute;inset:0;color:#fff;font-weight:700;display:grid;place-items:center;animation:up2 1.6s ease-in-out infinite}
+@keyframes up2{50%{transform:translateY(-4px)}}
+.rm.warn .cl,.rm.warn .cl::before{background:#FF9500}
+@media (prefers-reduced-motion: reduce){.rooms *,.hqtick div{animation:none!important}}
 </style>
 </head>
 <body>
@@ -188,7 +246,7 @@ button{cursor:pointer}
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
 <script>
 'use strict';
-const VERSION = '٧';
+const VERSION = '٨';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -621,11 +679,18 @@ function pageHome(){
     <div class="big"><small>${esc(date)}</small><h1>${greet()}</h1></div>
     <label class="search">${svg('search', 2.2)}<input id="q" type="search" placeholder="ابحث في الهب" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
-    <div class="widgets">
-      <button class="wd" id="wRenew"><span class="wt" style="color:${wRenew.c}">${svg(wRenew.ic, 2.2)}${wRenew.t}</span><b>${esc(wRenew.b)}</b><span>${esc(wRenew.s)}</span></button>
-      <button class="wd" id="wBk"><span class="wt" style="color:${wBk.c}">${svg('cloud', 2.2)}النسخة الاحتياطية</span><b>${esc(wBk.b)}</b><span>${esc(wBk.s)}</span></button>
+    <div class="hq">
+      <div class="hqbar"><span class="hqclock"><b id="hqClock"></b><small id="hqDay"></small></span><div class="hqtick" aria-live="polite"><div id="hqTick">${esc(greet())} طلال، الهب جاهز.</div></div></div>
+      <div class="rooms">
+        <button class="rm ${fl.length?'alert':(dated.length?'ok':'warn')}" id="wRenew"><span class="art"><span class="safe"></span></span><b>خزنة الأوراق</b><span class="st"><i></i>${fl.length?`${AR(fl.length)} تحتاج تجديد`:(dated.length?'كلها سارية':`${AR(docsN)} ورقة`)}</span><small>${esc(wRenew.s)}</small></button>
+        <button class="rm ok" id="rOffice"><span class="art"><span class="mini"><span style="--c:#d48cc0"></span><span style="--c:#6fd39d"></span><span style="--c:#e0b252"></span></span></span><b>مكتبي الشخصي</b><span class="st"><i></i>٨ موظفين</span><small>المصاريف والديون والتقارير اليومية</small></button>
+        <button class="rm ok" id="rAcc"><span class="art"><span class="ids"><i></i><i></i><i></i></span></span><b>الحسابات</b><span class="st"><i></i>${AR(S.taraf.length + S.social.length + S.accounts.length)} حساب</span><small>ترف والتواصل والحسابات الشخصية</small></button>
+        <button class="rm ${S.projects.some(x=>!x.u)?'warn':'ok'}" id="rApps"><span class="art"><span class="tiles">${['#007AFF','#FF9500','#34C759','#AF52DE','#FF2D55','#30B0C7'].map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>المشاريع</b><span class="st"><i></i>${AR(S.projects.length)} تطبيق</span><small>${S.projects.some(x=>!x.u)?'فيه تطبيق بدون رابط':'كلها بروابطها'}</small></button>
+        <button class="rm ${DATA.notes?'ok':'warn'}" id="rNotes"><span class="art"><span class="book"></span><span class="pen"></span></span><b>الملاحظات</b><span class="st"><i></i>${DATA.notes?'فيها كلام':'فاضية'}</span><small>${esc((DATA.notes||'اكتب أي شي تبي تتذكره').split('\n')[0].slice(0,40))}</small></button>
+        <button class="rm ${bkDays===null||bkDays>30?'warn':'ok'}" id="wBk"><span class="art"><span class="cl"></span></span><b>النسخة الاحتياطية</b><span class="st"><i></i>${esc(wBk.b)}</span><small>${esc(wBk.s)}</small></button>
+      </div>
     </div>
-    <div class="grp"><div class="gh lg"><h2>${SECTION_NAMES.projects}</h2></div>
+    <div class="grp" id="appsGrp"><div class="gh lg"><h2>${SECTION_NAMES.projects}</h2></div>
       <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
       ${editMode ? `<button class="app plus" data-add="projects"><span class="ai">${svg('plus', 2.2)}</span><span class="al">إضافة</span></button>` : ''}</div>
       ${S.projects.some(x => !x.u) && !editMode ? '<p class="foot">العلامة الحمراء يعني التطبيق ما له رابط. اضغط عليه وحط رابطه.</p>' : ''}
@@ -644,7 +709,33 @@ function pageHome(){
   });
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
+  const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  go('rOffice', () => openUrl(OFFICE_URL));
+  go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
+  go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
+  go('rApps', () => { const g = document.getElementById('appsGrp'); if(g) g.scrollIntoView({behavior:'smooth', block:'start'}); });
+  const news = [];
+  if(fl.length) news.push(`🔴 ${fl[0].d.t} (${fl[0].m.name}) تحتاج تجديد`);
+  else if(dated.length) news.push(`🟢 أقرب تجديد: ${dated[0].d.t}، ${arDate(dated[0].d.d)}`);
+  news.push(bkDays === null ? '☁️ ما أخذت نسخة احتياطية للحين' : `☁️ آخر نسخة احتياطية: ${bkDays === 0 ? 'اليوم' : 'قبل ' + AR(bkDays) + ' يوم'}`);
+  news.push(`📁 عندك ${AR(S.projects.length)} مشاريع و${AR(docsN)} ورقة محفوظة`);
+  news.push('🏢 تقارير موظفينك اليومية في مكتبي الشخصي');
+  HQ_NEWS = news; hqClock();
 }
+const OFFICE_URL = 'https://claude.ai/artifact/RaT2fZJ1nrKtj7vZrqx9Qf';
+let HQ_NEWS = [], hqI = 0;
+function hqClock(){
+  const c = document.getElementById('hqClock'); if(!c) return;
+  const now = new Date();
+  c.textContent = now.toLocaleTimeString('ar-AE', {hour:'numeric', minute:'2-digit'});
+  document.getElementById('hqDay').textContent = now.toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
+}
+setInterval(hqClock, 20000);
+setInterval(() => {
+  const t = document.getElementById('hqTick'); if(!t || !HQ_NEWS.length) return;
+  hqI = (hqI + 1) % HQ_NEWS.length;
+  const d = document.createElement('div'); d.id = 'hqTick'; d.textContent = HQ_NEWS[hqI]; t.replaceWith(d);
+}, 4500);
 function searchResults(){
   const q = query.trim().toLowerCase(); if(!q) return '';
   const hits = [];
