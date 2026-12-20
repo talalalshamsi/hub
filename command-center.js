@@ -94,7 +94,7 @@ function ccRender(){
   if(!DATA?.commandCenter)return '';
   const items=CC_PROJECTS.flatMap(d=>ccGroupItems(d)),s=ccStats(items);
   const def=CC_WORKSPACES.find(d=>d.id===ccView.project);
-  return `<section class="cc" id="commandCenter" aria-label="TALAL PRO"><div class="cc-head"><div><h2>TALAL PRO</h2><p>مركز القيادة · المشاريع المعتمدة</p></div><span class="cc-lock">تخزين محلي مشفّر</span></div><div class="cc-metrics">${ccMetric(CC_PROJECTS.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div><div class="cc-projects">${CC_PROJECTS.map(ccCard).join('')}</div>${ccAttention()}<div id="cc-detail">${ccView.project==='incira'?ccInciraOverview():def?ccDetail(def):'<p class="cc-label">اختر مشروعاً لمتابعة المهام والاختبارات والقرارات. الأرقام من سجلاتك المحلية وليست قياساً آلياً للمشروع.</p>'}</div></section>`;
+  return `<section class="cc" id="commandCenter" aria-label="TALAL PRO"><div class="cc-head"><div><h2>TALAL PRO</h2><p>مركز القيادة · المشاريع المعتمدة</p></div><span class="cc-lock">تخزين محلي مشفّر</span></div><div class="cc-metrics">${ccMetric(CC_PROJECTS.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div><div class="cc-projects">${CC_PROJECTS.map(ccCard).join('')}</div>${ghPanel()}${ccAttention()}<div id="cc-detail">${ccView.project==='incira'?ccInciraOverview():def?ccDetail(def):'<p class="cc-label">اختر مشروعاً لمتابعة المهام والاختبارات والقرارات. الأرقام من سجلاتك المحلية وليست قياساً آلياً للمشروع.</p>'}</div></section>`;
 }
 function ccDetail(def){
   const p=ccProject(def.id), s=ccStats(p.items);
@@ -113,7 +113,7 @@ function ccItems(items){
 }
 function ccRefresh(){
   const old=document.getElementById('commandCenter');if(!old||!DATA)return;
-  old.outerHTML=ccRender();ccBind();
+  old.outerHTML=ccRender();ccBind();ghMount();
 }
 async function ccPersist(p,change,message){
   if(ccBusy||!KEY||!DATA)return;
