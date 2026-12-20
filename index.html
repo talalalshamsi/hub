@@ -15,7 +15,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>الهب</title>
+<title>TALAL PRO | الهب</title>
+<link rel="stylesheet" href="command-center.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -244,9 +245,10 @@ button{cursor:pointer}
 <div class="tabs" id="tabs" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
+<script src="command-center.js"></script>
 <script>
 'use strict';
-const VERSION = '٨';
+const VERSION = '٩';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -263,7 +265,6 @@ const DEFAULT = {
       {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:'https://talalalshamsi.github.io/print3d-calc/'},
       {t:'جمعيتي', s:'الأعضاء والأسهم والاستلام', u:'https://talalalshamsi.github.io/jamiya/'},
       {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'},
-      {t:'إجازات الموظفين', s:'الغياب والإجازات المرضية', u:''},
       {t:'مصاريف', s:'', u:''},
       {t:'قهوتي', s:'', u:''}
     ],
@@ -305,6 +306,7 @@ function migrate(){
   DATA.members.forEach(m => { if(!Array.isArray(m.docs)) m.docs = []; m.name = String(m.name ?? ''); m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; d.t = String(d.t ?? ''); d.d = typeof d.d === 'string' ? d.d : ''; d.u = String(d.u ?? ''); }); });
   for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { it.t = String(it.t ?? ''); it.s = String(it.s ?? ''); it.u = String(it.u ?? ''); });
   if(typeof DATA.notes !== 'string') DATA.notes = '';
+  ccMigrate(DATA);
   if(!DATA.added2){
     const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
     DEFAULT.sections.projects.forEach(x => { if(!has(x.t)) P.push({...x}); });
@@ -676,22 +678,23 @@ function pageHome(){
     : {c: bkDays > 30 ? 'var(--orange)' : 'var(--blue)', b: bkDays === 0 ? 'اليوم' : `${AR(bkDays)} يوم`, s: bkDays > 30 ? 'من آخر نسخة. اضغط وخذ وحدة' : 'من آخر نسخة احتياطية'};
   $app.innerHTML = `<div class="page">
     ${navBar(true)}
-    <div class="big"><small>${esc(date)}</small><h1>${greet()}</h1></div>
+    <div class="big"><small>${esc(date)}</small><h1>${greet()} طلال</h1></div>
     <label class="search">${svg('search', 2.2)}<input id="q" type="search" placeholder="ابحث في الهب" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
+    ${ccRender()}
     <div class="hq">
       <div class="hqbar"><span class="hqclock"><b id="hqClock"></b><small id="hqDay"></small></span><div class="hqtick" aria-live="polite"><div id="hqTick">${esc(greet())} طلال، الهب جاهز.</div></div></div>
       <div class="rooms">
         <button class="rm ${fl.length?'alert':(dated.length?'ok':'warn')}" id="wRenew"><span class="art"><span class="safe"></span></span><b>خزنة الأوراق</b><span class="st"><i></i>${fl.length?`${AR(fl.length)} تحتاج تجديد`:(dated.length?'كلها سارية':`${AR(docsN)} ورقة`)}</span><small>${esc(wRenew.s)}</small></button>
-        <button class="rm ok" id="rOffice"><span class="art"><span class="mini"><span style="--c:#d48cc0"></span><span style="--c:#6fd39d"></span><span style="--c:#e0b252"></span></span></span><b>مكتبي الشخصي</b><span class="st"><i></i>٨ موظفين</span><small>المصاريف والديون والتقارير اليومية</small></button>
+        <button class="rm ok" id="rOffice"><span class="art"><span class="mini"><span style="--c:#d48cc0"></span><span style="--c:#6fd39d"></span><span style="--c:#e0b252"></span></span></span><b>مكتبي الشخصي</b><span class="st"><i></i>رابط خارجي</span><small>المصاريف والديون والتقارير</small></button>
         <button class="rm ok" id="rAcc"><span class="art"><span class="ids"><i></i><i></i><i></i></span></span><b>الحسابات</b><span class="st"><i></i>${AR(S.taraf.length + S.social.length + S.accounts.length)} حساب</span><small>ترف والتواصل والحسابات الشخصية</small></button>
-        <button class="rm ${S.projects.some(x=>!x.u)?'warn':'ok'}" id="rApps"><span class="art"><span class="tiles">${['#007AFF','#FF9500','#34C759','#AF52DE','#FF2D55','#30B0C7'].map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>المشاريع</b><span class="st"><i></i>${AR(S.projects.length)} تطبيق</span><small>${S.projects.some(x=>!x.u)?'فيه تطبيق بدون رابط':'كلها بروابطها'}</small></button>
+        <button class="rm ${S.projects.some(x=>!ccIsExcluded(x)&&!x.u)?'warn':'ok'}" id="rApps"><span class="art"><span class="tiles">${['#007AFF','#FF9500','#34C759','#AF52DE','#FF2D55','#30B0C7'].map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>الأدوات والروابط</b><span class="st"><i></i>${AR(S.projects.filter(x=>!ccIsExcluded(x)).length)} رابط</span><small>${S.projects.some(x=>!ccIsExcluded(x)&&!x.u)?'فيه تطبيق بدون رابط':'كلها بروابطها'}</small></button>
         <button class="rm ${DATA.notes?'ok':'warn'}" id="rNotes"><span class="art"><span class="book"></span><span class="pen"></span></span><b>الملاحظات</b><span class="st"><i></i>${DATA.notes?'فيها كلام':'فاضية'}</span><small>${esc((DATA.notes||'اكتب أي شي تبي تتذكره').split('\n')[0].slice(0,40))}</small></button>
         <button class="rm ${bkDays===null||bkDays>30?'warn':'ok'}" id="wBk"><span class="art"><span class="cl"></span></span><b>النسخة الاحتياطية</b><span class="st"><i></i>${esc(wBk.b)}</span><small>${esc(wBk.s)}</small></button>
       </div>
     </div>
-    <div class="grp" id="appsGrp"><div class="gh lg"><h2>${SECTION_NAMES.projects}</h2></div>
-      <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
+    <div class="grp" id="appsGrp"><div class="gh lg"><h2>أدوات وروابط شخصية</h2></div>
+      <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { if(ccIsExcluded(it))return ''; const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
       ${editMode ? `<button class="app plus" data-add="projects"><span class="ai">${svg('plus', 2.2)}</span><span class="al">إضافة</span></button>` : ''}</div>
       ${S.projects.some(x => !x.u) && !editMode ? '<p class="foot">العلامة الحمراء يعني التطبيق ما له رابط. اضغط عليه وحط رابطه.</p>' : ''}
     </div>
@@ -699,7 +702,7 @@ function pageHome(){
       <div class="card">${S.quick.map((it,i) => rowItem('quick', it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي</div>')}${addRow('quick')}</div>
     </div>`}
   </div>`;
-  bindEdit(); bindRows();
+  bindEdit(); bindRows(); ccBind();
   const qi = document.getElementById('q');
   qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; render(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
   $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => {
@@ -718,8 +721,8 @@ function pageHome(){
   if(fl.length) news.push(`🔴 ${fl[0].d.t} (${fl[0].m.name}) تحتاج تجديد`);
   else if(dated.length) news.push(`🟢 أقرب تجديد: ${dated[0].d.t}، ${arDate(dated[0].d.d)}`);
   news.push(bkDays === null ? '☁️ ما أخذت نسخة احتياطية للحين' : `☁️ آخر نسخة احتياطية: ${bkDays === 0 ? 'اليوم' : 'قبل ' + AR(bkDays) + ' يوم'}`);
-  news.push(`📁 عندك ${AR(S.projects.length)} مشاريع و${AR(docsN)} ورقة محفوظة`);
-  news.push('🏢 تقارير موظفينك اليومية في مكتبي الشخصي');
+  news.push(`📁 عندك ${AR(CC_PROJECTS.length)} مشاريع معتمدة و${AR(docsN)} ورقة محفوظة`);
+
   HQ_NEWS = news; hqClock();
 }
 const OFFICE_URL = 'https://claude.ai/artifact/RaT2fZJ1nrKtj7vZrqx9Qf';
@@ -739,7 +742,7 @@ setInterval(() => {
 function searchResults(){
   const q = query.trim().toLowerCase(); if(!q) return '';
   const hits = [];
-  for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
+  for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if(k==='projects'&&ccIsExcluded(it))return; if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
   DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
   return `<div class="grp"><div class="gh"><h2>النتائج</h2></div><div class="card">${hits.join('') || '<div class="empty">ما لقيت شي</div>'}</div></div>`;
 }
@@ -1050,7 +1053,7 @@ function exportCalendar(){
   downloadFile('tajdeed.ics', ics, 'text/calendar');
   alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل". إذا غيّرت تاريخ، سوّها مرة ثانية.`);
 }
-function lock(){ if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
+function lock(){ ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
 
 document.getElementById('importFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
