@@ -29,7 +29,7 @@ function pageSubscriptions(){
     const d=from.slice(0,8)+String(day).padStart(2,'0'),es=events.filter(e=>e.date===d), unpaid=es.filter(e=>!e.paid).length;
     return '<button class="sub-day '+(d===today?'today ':'')+(d===subDay?'picked':'')+'" data-subday="'+d+'" aria-pressed="'+(d===subDay)+'" aria-label="'+esc(arDate(d)+(es.length?'، '+es.length+' مواعيد':'')+(unpaid?'، '+unpaid+' غير مدفوعة':''))+'"><b>'+AR(day)+'</b>'+(es.length?'<span class="sub-dot '+(unpaid?'':'paid')+'">'+AR(es.length)+'</span>':'')+'</button>';
   }).join('');
-  const eventRow=e=>'<div class="sub-event"><button class="sub-event-main" data-subedit="'+esc(e.sub.id)+'"><b>'+esc(e.sub.name)+'</b><small>'+esc(arDate(e.date))+' · '+esc(SUB_GROUPS[e.sub.group])+(e.sub.status==='trial'?' · تجربة':'')+'</small><strong>'+subFmt(e.sub.amount,e.sub.currency)+'</strong></button><button class="sub-pay '+(e.paid?'done':'')+'" data-subpay="'+esc(e.sub.id)+'" data-occurrence="'+e.date+'" aria-label="'+(e.paid?'التراجع عن تأكيد الدفع: ':'تأكيد الدفع: ')+esc(e.sub.name)+'">'+(e.paid?'✓ مدفوع':'تم الدفع')+'</button></div>';
+  const eventRow=e=>'<div class="sub-event"><button class="sub-event-main" data-subedit="'+esc(e.sub.id)+'"><b>'+esc(e.sub.name)+'</b><small>'+esc(arDate(e.date))+' · '+esc(SUB_GROUPS[e.sub.group])+(e.sub.status==='trial'?' · تجربة':'')+'</small><strong>'+subFmt(e.amount,e.currency)+'</strong></button><button class="sub-pay '+(e.paid?'done':'')+'" data-subpay="'+esc(e.sub.id)+'" data-occurrence="'+e.date+'" aria-label="'+(e.paid?'التراجع عن تأكيد الدفع: ':'تأكيد الدفع: ')+esc(e.sub.name)+'">'+(e.paid?'✓ مدفوع':'تم الدفع')+'</button></div>';
   $app.innerHTML=`<div class="page subs-page">
     <div class="nav"><button class="link" id="subBack">‹ الحسابات</button><button class="link b" id="subAdd">+ اشتراك</button></div>
     <div class="big"><small>TALAL SUBSCRIPTIONS</small><h1>اشتراكاتي</h1><p class="sub-caption">كل تجديداتك في تقويم واحد</p></div>
@@ -42,7 +42,7 @@ function pageSubscriptions(){
       <button class="link sub-all" id="subAll">عرض كل مواعيد الشهر</button>
     </div>
     <div class="grp"><div class="gh lg"><h2>${subDay?esc(arDate(subDay)):'مواعيد الشهر'}</h2></div><div class="card">${selected.map(eventRow).join('')||'<div class="empty">ما في تجديدات مسجلة</div>'}</div></div>
-    <div class="grp"><div class="gh lg"><h2>التجديدات القادمة</h2></div><div class="card">${future.map(e=>'<button class="row" data-subedit="'+esc(e.sub.id)+'">'+tile({k:'repeat',c:'var(--purple)'})+'<span class="tx"><b>'+esc(e.sub.name)+'</b><small>'+esc(arDate(e.date))+' · '+subFmt(e.sub.amount,e.sub.currency)+'</small></span><span class="end">'+svg('chev',2.2)+'</span></button>').join('')||'<div class="empty">لا توجد تجديدات قادمة</div>'}</div></div>
+    <div class="grp"><div class="gh lg"><h2>التجديدات القادمة</h2></div><div class="card">${future.map(e=>'<button class="row" data-subedit="'+esc(e.sub.id)+'">'+tile({k:'repeat',c:'var(--purple)'})+'<span class="tx"><b>'+esc(e.sub.name)+'</b><small>'+esc(arDate(e.date))+' · '+subFmt(e.amount,e.currency)+'</small></span><span class="end">'+svg('chev',2.2)+'</span></button>').join('')||'<div class="empty">لا توجد تجديدات قادمة</div>'}</div></div>
     <div class="grp"><div class="gh lg"><h2>جميع الاشتراكات</h2></div><div class="card">${list.map(s=>'<button class="row" data-subedit="'+esc(s.id)+'">'+tile({k:'repeat',c:s.status==='stopped'?'var(--gray)':'var(--purple)'})+'<span class="tx"><b>'+esc(s.name)+'</b><small>'+esc(SUB_CYCLES[s.cycle])+' · '+esc(SUB_STATUSES[s.status])+' · '+esc(SUB_GROUPS[s.group])+'</small></span><span class="end">'+subFmt(s.amount,s.currency)+'</span></button>').join('')||'<div class="empty">ضيف أول اشتراك عشان تبدأ</div>'}</div></div>
     <div class="card"><button class="row" id="subExport">${tile({k:'cal',c:'var(--blue)'})}<span class="tx"><b>تصدير تجديدات 12 شهر للآيفون</b><small>تنبيه قبل أسبوع وقبل يوم</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
     <p class="foot">الحفظ مشفّر ضمن الهب. المبالغ المتوقعة تقديرية حسب بياناتك، وليست خصماً من حسابك. لا يتم تنفيذ أي دفع أو إلغاء فعلي للخدمة.</p>
@@ -65,7 +65,7 @@ function pageSubscriptions(){
     const x=subValid().find(s=>s.id===b.dataset.subpay);if(!x)return;
     const d=b.dataset.occurrence, paid=x.paid.includes(d);
     if(!paid&&d>today&&!confirmBox('الموعد في المستقبل. هل تم دفعه فعلاً؟'))return;
-    b.disabled=true;const next={...x,paid:paid?x.paid.filter(v=>v!==d):[...x.paid,d]};
+    b.disabled=true;const next=SUB.markPaid(x,d,!paid);
     if(await subSave(next))render();else b.disabled=false;
   });
 }

@@ -270,7 +270,7 @@ button{cursor:pointer}
 <script src="subscriptions-ui.js"></script>
 <script>
 'use strict';
-const VERSION = '٨٫١';
+const VERSION = '٨٫١٫١';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
