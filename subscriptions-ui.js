@@ -4,7 +4,7 @@ const SUB_GROUPS={personal:'شخصي',incira:'INCIRA',other:'مشاريع أخر
 const SUB_CYCLES={weekly:'أسبوعي',monthly:'شهري',yearly:'سنوي'};
 const SUB_STATUSES={active:'نشط',trial:'تجربة مجانية',stopped:'متوقف'};
 let subMonth=null,subDay='',subGroup='all',subBusy=false;
-const subFmt=(n,c)=>esc(SUB.money(n,c));
+const subFmt=(n,c)=>n===null||c===null?'مبلغ غير مسجل':esc(SUB.money(n,c));
 const subList=()=>DATA.subscriptions;
 const subValid=()=>subList().flatMap(x=>{try{return [SUB.validate(x)]}catch{return []}});
 function openSubscriptions(){
@@ -20,7 +20,9 @@ function pageSubscriptions(){
   const [y,m]=subMonth,[from,to]=SUB.monthBounds(y,m);
   const all=subValid(), list=all.filter(s=>subGroup==='all'||s.group===subGroup);
   const events=SUB.occurrences(list,from,to), totals=SUB.totals(events);
-  const yearTotals=SUB.totals(SUB.occurrences(list,y+'-01-01',y+'-12-31'));
+  const yearEvents=SUB.occurrences(list,y+'-01-01',y+'-12-31');
+  const yearTotals=SUB.totals(yearEvents);
+  const unknownPayments=yearEvents.filter(e=>e.paid&&e.amount===null).length;
   const first=SUB.date(from).getUTCDay(),n=SUB.date(to).getUTCDate();
   const selected=subDay?events.filter(e=>e.date===subDay):events;
   const future=SUB.occurrences(list,today,SUB.addDays(today,366)).filter(e=>!e.paid).slice(0,3);
@@ -35,6 +37,7 @@ function pageSubscriptions(){
     <div class="big"><small>TALAL SUBSCRIPTIONS</small><h1>اشتراكاتي</h1><p class="sub-caption">كل تجديداتك في تقويم واحد</p></div>
     <div class="seg"><button class="${subGroup==='all'?'on':''}" data-subgroup="all">الكل</button>${Object.entries(SUB_GROUPS).map(([k,v])=>'<button class="'+(subGroup===k?'on':'')+'" data-subgroup="'+k+'">'+v+'</button>').join('')}</div>
     <div class="sub-stats">${subSummaryBlock('متوقع خلال الشهر',totals,'planned')}${subSummaryBlock('متبقي غير مؤكد الدفع',totals,'remaining')}${subSummaryBlock('دفعات مؤكدة',totals,'paid')}${subSummaryBlock('متوقع خلال السنة',yearTotals,'planned')}</div>
+    ${unknownPayments?'<p class="foot">في '+AR(unknownPayments)+' دفعات سابقة خلال السنة بدون مبلغ مسجل، ما حسبنا قيمتها في الإجماليات.</p>':''}
     <div class="card sub-calendar">
       <div class="sub-month"><button id="subPrev" aria-label="الشهر السابق">‹</button><strong>${esc(new Intl.DateTimeFormat('ar-AE',{month:'long',year:'numeric',timeZone:'UTC'}).format(SUB.date(from)))}</strong><button id="subNext" aria-label="الشهر التالي">›</button></div>
       <div class="sub-week">${['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'].map(d=>'<span>'+d+'</span>').join('')}</div>

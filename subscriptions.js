@@ -34,14 +34,12 @@
     if(!currencies.includes(x.currency)||!groups.includes(x.group)||!cycles.includes(x.cycle)||!statuses.includes(x.status))throw Error('اختيار غير صحيح');
     if(typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(x.id))throw Error('معرّف غير صحيح');
     if(x.url){let u;try{u=new URL(x.url)}catch{throw Error('رابط غير صحيح')};if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('استخدم رابط موقع آمن بدون بيانات دخول');}
-    // Snapshot legacy date-only payments before applying subsequent plan edits.
-    // Earlier versions did not record the historical amount: the current plan is
-    // the only available fallback for those records.
+    // Preserve legacy date-only payments without inventing an amount or currency.
     x.paymentDetails=Object.fromEntries(x.paid.map(d=>{
       const saved=input.paymentDetails?.[d];
       const payment=saved&&validAmount(saved.amount)&&currencies.includes(saved.currency)
         ? {amount:saved.amount,currency:saved.currency}
-        : {amount:x.amount,currency:x.currency};
+        : {amount:null,currency:null};
       return [d,payment];
     }));
     return x;
@@ -91,7 +89,7 @@
   }
   function totals(events){
     const acc={};
-    for(const e of events){const v=acc[e.currency]??={planned:0,paid:0,remaining:0};v.planned+=Math.round(e.amount*1000);v[e.paid?'paid':'remaining']+=Math.round(e.amount*1000);}
+    for(const e of events){if(e.amount===null||e.currency===null)continue;const v=acc[e.currency]??={planned:0,paid:0,remaining:0};v.planned+=Math.round(e.amount*1000);v[e.paid?'paid':'remaining']+=Math.round(e.amount*1000);}
     for(const v of Object.values(acc))for(const k of Object.keys(v))v[k]/=1000;
     return acc;
   }
