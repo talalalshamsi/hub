@@ -32,3 +32,4 @@ jobs:
           curl --fail --silent http://127.0.0.1:8765/ >/dev/null
           node tests/command-center-backup.browser.cjs
           node tests/backup-restore.browser.cjs
+          node tests/hub-organization.browser.cjs

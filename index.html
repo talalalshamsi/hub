@@ -291,6 +291,35 @@ button{cursor:pointer}
 .tabs button.on{font-weight:700}
 @media(min-width:800px){.hub-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.page,.jig .app .ai{animation:none}}
+/* V9.7 compact workspace layout */
+.organized-page{gap:14px;padding-top:calc(14px + env(safe-area-inset-top))}
+.organized-page .nav{min-height:0}
+.organized-page .nav:has(>span:only-child){display:none}
+.organized-page .big{margin:0}
+.organized-page .big h1{font-size:29px}
+.organized-page .row{min-height:54px;padding:0 12px;gap:10px}
+.organized-page .row .tx b{font-size:16px}
+.organized-page .row .tx small{font-size:13px}
+.organized-page .row .end{margin-right:-10px;padding-right:10px}
+.org-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.org-title h1{font-size:29px;margin:0;line-height:1.2}
+.org-action{border:0;border-radius:11px;background:#17675e;color:white;padding:10px 15px;min-height:44px;font-size:15px;font-weight:600;white-space:nowrap}
+.org-controls{display:grid;gap:8px}
+.org-filter{display:flex;gap:8px;flex-wrap:wrap}
+.org-filter select,.field select{font:inherit;max-width:100%;min-width:0;color:var(--ink);background:var(--bg2);border:1px solid var(--sep);border-radius:9px;padding:8px;font-size:15px;min-height:44px;flex:1}
+.org-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.org-stat{background:var(--bg2);border-radius:12px;border:1px solid var(--sep);padding:9px 5px;text-align:center;min-width:0}
+.org-stat b{display:block;font-size:20px;line-height:1.25}
+.org-stat small{color:var(--ink2);font-size:12px;overflow-wrap:anywhere}
+.org-list .row .tx b,.org-list .row .tx small{white-space:normal;overflow-wrap:anywhere}
+.org-note-row .tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notes textarea{min-height:110px;max-height:40vh;resize:vertical}
+.org-editor textarea{box-sizing:border-box;width:100%;min-height:160px;border:0;border-radius:12px;background:var(--bg2);padding:12px;font:inherit;resize:vertical;outline-color:var(--blue)}
+.org-note-caption{font-size:13px;color:var(--ink2);margin:0}
+.org-danger{border:1px solid var(--sep);border-radius:14px;padding:0 12px;background:var(--bg2)}
+.org-danger summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--ink2);font-size:14px}
+.org-danger[open]{padding-bottom:8px}
+@media(min-width:800px){.organized-page{max-width:760px}}
 </style>
 </head>
 <body>
@@ -303,9 +332,10 @@ button{cursor:pointer}
 <script src="command-center.js"></script>
 <script src="subscriptions.js"></script>
 <script src="subscriptions-ui.js"></script>
+<script src="hub-organization.js"></script>
 <script>
 'use strict';
-const VERSION = '٩.٦';
+const VERSION = '٩.٧';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -315,6 +345,8 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let KEY = null, DEKRAW = null, DATA = null, editMode = false, member = 0, lockTimer = null, query = '', URLS = [], TAB = 'home';
+let docQuery='',docCategory='all',docState='all',accountQuery='',noteQuery='',noteCategory='all';
+const orgOptions=(categories,current,all=true)=>(all?'<option value="all">كل التصنيفات</option>':'')+Object.entries(categories).map(([k,v])=>`<option value="${k}"${k===current?' selected':''}>${esc(v)}</option>`).join('');
 
 const DEFAULT = {
   sections: {
@@ -324,12 +356,9 @@ const DEFAULT = {
       {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'}
     ],
     taraf: [
-      {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
-      {t:'إنستغرام', s:'@tarafdesign9', u:'https://www.instagram.com/tarafdesign9/'},
-      {t:'تيك توك', s:'@tarafdesign9', u:'https://www.tiktok.com/@tarafdesign9'},
-      {t:'إعلانات تيك توك', s:'', u:'https://ads.tiktok.com'}
+      ...HubOrganization.INCIRA_DEFAULTS.map(x=>({...x}))
     ],
-    social: [],
+    social: HubOrganization.SOCIAL_DEFAULTS.map(x=>({...x})),
     accounts: [
       {t:'البنك', s:'', u:''},
       {t:'UAE PASS', s:'', u:''},
@@ -350,10 +379,10 @@ const DEFAULT = {
       {t:'الرخصة التجارية · ترف', d:'', u:''}
     ]}
   ],
-  notes: ''
+  notes: '', noteCards: []
 };
 const SECTION_NAMES = {projects:'روابط التطبيقات', taraf:'INCIRA', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
-const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
+const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','انسيرا':'taraf','إنسيرا':'taraf','incira':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
 function migrate(){
   if(!Array.isArray(DATA.subscriptions)) DATA.subscriptions = [];
   DATA.sections = DATA.sections || {};
@@ -362,6 +391,7 @@ function migrate(){
   DATA.members.forEach(m => { if(!Array.isArray(m.docs)) m.docs = []; m.name = String(m.name ?? ''); m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; d.t = String(d.t ?? ''); d.d = typeof d.d === 'string' ? d.d : ''; d.u = String(d.u ?? ''); }); });
   for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { it.t = String(it.t ?? ''); it.s = String(it.s ?? ''); it.u = String(it.u ?? ''); });
   if(typeof DATA.notes !== 'string') DATA.notes = '';
+  HubOrganization.migrate(DATA);
   ccMigrate(DATA);
   if(!DATA.added2){
     const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
@@ -617,6 +647,7 @@ function daysTo(d){ return Math.ceil((new Date(d+'T00:00:00') - new Date(new Dat
 function arDate(d){ const [y,m,dd] = d.split('-'); return `${AR(+dd)}/${AR(+m)}/${AR(y)}`; }
 function docStatus(d){
   if(!d) return {txt:'بدون تاريخ انتهاء', cls:''};
+  if(!HubOrganization.dateValid(d)) return {txt:'تاريخ غير صالح — راجعه', cls:'', flag:false};
   const days = daysTo(d);
   if(days < 0) return {txt:`منتهية من ${AR(-days)} يوم`, cls:'exp', flag:true};
   if(days <= 60) return {txt:`تنتهي بعد ${AR(days)} يوم، في ${arDate(d)}`, cls:'soon', flag:true};
@@ -767,7 +798,7 @@ function pageHome(){
         ${quick('wRenew','docsF','الأوراق',fl.length?`${AR(fl.length)} تحتاج تجديد`:`${AR(docsN)} ورقة`)}
         ${quick('rAcc','at','الحسابات',`${AR(S.taraf.length+S.social.length+S.accounts.length)} حساب`)}
         ${quick('subHome','repeat','الاشتراكات','التجديدات والمصاريف')}
-        ${quick('rNotes','note','الملاحظات',DATA.notes?'ملاحظة محفوظة':'إضافة ملاحظة')}
+        ${quick('rNotes','note','الملاحظات',DATA.noteCards.length||DATA.notes?AR(HubOrganization.notes(DATA).length+(DATA.notes?1:0))+' ملاحظات':'إضافة ملاحظة')}
         ${quick('rOffice','wallet','مكتبي الشخصي','المصاريف والتقارير')}
         ${quick('wBk','cloud','النسخة الاحتياطية',wBk.s)}
       </div>
@@ -789,7 +820,8 @@ function pageHome(){
       if(h.record){ccView.edit=h.record;ccView.form='item';}
       query='';render();document.getElementById('cc-detail')?.scrollIntoView({block:'start'});return;
     }
-    if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; render(); openDoc(+h.d); return; }
+    if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; docQuery='';docCategory='all';docState='all';render(); openDoc(+h.d); return; }
+    if(h.note !== undefined){query='';TAB='notes';noteQuery='';noteCategory='all';render();editNote(h.note);return;}
     if(h.hit) openUrl(h.hit); else { const [sec, i] = h.si.split(':'); query = ''; render(); editItem(sec, +i); }
   });
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
@@ -811,38 +843,47 @@ function searchResults(){
     for(const i of ccGroupItems(group)){if([i.title,i.details,i.evidence].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(i.project)}" data-record="${esc(i.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_STATUS[i.status]||'غير محدد')}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
   }
   for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if(k==='projects'&&ccIsExcluded(it))return; if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
-  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
+  for(const n of HubOrganization.notes(DATA,q))hits.push(`<button class="row" data-hit="" data-note="${esc(n.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(n.title)}</b><small>${esc(HubOrganization.NOTE_CATEGORIES[n.category])}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);
+  if(DATA.notes&&HubOrganization.match(q,DATA.notes))hits.push(`<button class="row" data-hit="" data-note="legacy">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>ملاحظة سريعة</b></span><span class="end">${svg('chev',2.2)}</span></button>`);
+  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if(HubOrganization.match(q,d.t,m.name,HubOrganization.DOC_CATEGORIES[d.category])){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
   return `<div class="grp"><div class="gh"><h2>النتائج</h2></div><div class="card">${hits.join('') || '<div class="empty">ما لقيت شي</div>'}</div></div>`;
 }
 
 /* ---------- docs ---------- */
 function pageDocs(){
   const M = DATA.members[member];
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><h1>الأوراق</h1></div>
+  const all=M.docs;
+  const due=all.filter(d=>docStatus(d.d).flag).length;
+  const undated=all.filter(d=>!HubOrganization.dateValid(d.d)).length;
+  $app.innerHTML = `<div class="page organized-page">
+    <div class="org-title"><h1>الأوراق</h1><button class="org-action" id="addDoc">+ ورقة</button></div>
     <div class="seg">${DATA.members.map((m,i) => `<button class="${i===member?'on':''}" data-member="${i}">${esc(m.name)}</button>`).join('')}<button class="add" id="addMember">+ فرد</button></div>
-    <div class="grp">
-      <div class="card">
-        ${M.docs.map((d,i) => { const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${tile(docIcon(d.t, i), true)}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${editMode?'<span class="val">تعديل</span>':''}${svg('chev', 2.2)}</span></button>`; }).join('')}
-        <button class="row act" id="addDoc"><span class="ico lg" style="background:var(--fill);color:var(--blue)">${svg('plus', 2.4)}</span><span class="tx"><b>إضافة ورقة</b></span></button>
-      </div>
-      <p class="foot">صور الأوراق والتواريخ محفوظة مشفّرة على جهازك. الهب ينبّهك قبل الانتهاء بشهرين.</p>
+    <div class="org-summary"><div class="org-stat"><b>${AR(all.length)}</b><small>الأوراق</small></div><div class="org-stat"><b class="${due?'soon':''}">${AR(due)}</b><small>تحتاج تجديد</small></div><div class="org-stat"><b>${AR(undated)}</b><small>بدون تاريخ صالح</small></div></div>
+    <div class="org-controls">
+      <label class="search">${svg('search',2)}<input id="docsQuery" type="search" aria-label="بحث في الأوراق" placeholder="بحث في الأوراق" value="${esc(docQuery)}"></label>
+      <div class="org-filter"><select id="docsCategory" aria-label="تصنيف الأوراق">${orgOptions(HubOrganization.DOC_CATEGORIES,docCategory)}</select><select id="docsState" aria-label="حالة التجديد"><option value="all">كل الحالات</option><option value="due">تحتاج تجديد</option><option value="undated">بدون تاريخ صالح</option></select></div>
     </div>
+    <div class="grp"><div class="gh"><h2>${esc(M.name)}</h2><button id="editBtn" class="link">${editMode?'تم':'تعديل'}</button></div><div class="card org-list" id="docsList"></div><p class="foot">الأوراق مشفّرة على جهازك. تظهر تنبيهات التجديد هنا قبل الانتهاء بستين يومًا.</p></div>
     <div class="grp"><div class="card">
-      <button class="row" id="toCal">${tile({k:'cal', c:'#FF3B30'})}<span class="tx"><b>إضافة التجديدات للتقويم</b><small>تنبيه قبل شهر وقبل أسبوع</small></span><span class="end">${svg('chev', 2.2)}</span></button>
-      ${editMode ? `<button class="row" id="renameMember">${tile({k:'users', c:'#8E8E93'})}<span class="tx"><b>تعديل اسم "${esc(M.name)}"</b></span></button>
-      ${DATA.members.length > 1 ? `<button class="row danger" id="delMember">${tile({k:'trash', c:'#FF3B30'})}<span class="tx"><b>حذف "${esc(M.name)}" وأوراقه</b></span></button>` : ''}` : ''}
+      <button class="row" id="toCal">${tile({k:'cal', c:'#FF3B30'})}<span class="tx"><b>تصدير مواعيد التجديد</b><small>ملف تقويم · تنبيه قبل شهر وأسبوع</small></span><span class="end">${svg('chev',2.2)}</span></button>
+      ${editMode ? `<button class="row" id="renameMember">${tile({k:'users',c:'#8E8E93'})}<span class="tx"><b>تعديل اسم "${esc(M.name)}"</b></span></button>
+      ${DATA.members.length>1?`<button class="row danger" id="delMember">${tile({k:'trash',c:'#FF3B30'})}<span class="tx"><b>حذف "${esc(M.name)}" وأوراقه</b></span></button>`:''}`:''}
     </div></div>
   </div>`;
-  bindEdit();
-  $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member; render(); });
-  document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n, docs:[]}); member = DATA.members.length-1; await save(); render(); });
-  const rn = document.getElementById('renameMember'); if(rn) rn.onclick = () => nameForm(M.name, async n => { M.name = n; await save(); render(); });
-  const dm = document.getElementById('delMember'); if(dm) dm.onclick = async () => { if(confirmBox(`حذف "${M.name}" وكل أوراقه وصورها؟`)){ await delFiles(M.docs.flatMap(d => d.p)); DATA.members.splice(member,1); member = 0; await save(); render(); } };
-  $app.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => openDoc(+b.dataset.doc));
-  document.getElementById('addDoc').onclick = () => editDoc(-1);
-  document.getElementById('toCal').onclick = exportCalendar;
+  const draw=()=>{
+    const rows=HubOrganization.documents(M,docQuery,docCategory,docState,docStatus);
+    document.getElementById('docsList').innerHTML=rows.map(({d,i,st})=>`<button class="row" data-doc="${i}">${tile(docIcon(d.t,i),true)}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${esc(HubOrganization.DOC_CATEGORIES[d.category])} · ${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam',2)}${AR(d.p.length)}</span>`:''}${editMode?'<span class="val">تعديل</span>':''}${svg('chev',2.2)}</span></button>`).join('')||'<div class="empty">لا توجد أوراق مطابقة.</div>';
+    $app.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>openDoc(+b.dataset.doc));
+  };
+  bindEdit();draw();
+  const dq=document.getElementById('docsQuery'),dc=document.getElementById('docsCategory'),ds=document.getElementById('docsState');
+  dc.value=docCategory;ds.value=docState;dq.oninput=()=>{docQuery=dq.value;draw()};dc.onchange=()=>{docCategory=dc.value;draw()};ds.onchange=()=>{docState=ds.value;draw()};
+  $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member;docQuery='';docCategory='all';docState='all';render(); });
+  document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n,docs:[]});member=DATA.members.length-1;docCategory='all';docQuery='';docState='all';await save();render(); });
+  const rn=document.getElementById('renameMember');if(rn)rn.onclick=()=>nameForm(M.name,async n=>{M.name=n;await save();render()});
+  const dm=document.getElementById('delMember');if(dm)dm.onclick=async()=>{if(confirmBox(`حذف "${M.name}" وكل أوراقه وصورها؟`)){await delFiles(M.docs.flatMap(d=>d.p));DATA.members.splice(member,1);member=0;await save();render()}};
+  document.getElementById('addDoc').onclick=()=>editDoc(-1);
+  document.getElementById('toCal').onclick=exportCalendar;
 }
 function openDoc(i){
   const d = DATA.members[member].docs[i];
@@ -854,29 +895,72 @@ function openDoc(i){
 
 /* ---------- accounts ---------- */
 function pageAccounts(){
-  const S = DATA.sections;
-  const grp = (sec) => `<div class="grp"><div class="gh"><h2>${SECTION_NAMES[sec]}</h2></div>
-    <div class="card">${S[sec].map((it,i) => rowItem(sec, it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي. اضغط تعديل وضيف</div>')}${addRow(sec)}</div></div>`;
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><h1>الحسابات</h1></div>
+  const S=DATA.sections;
+  const sections=['taraf','social','accounts'];
+  const renderGroups=()=>sections.map(sec=>{
+    const rows=S[sec].map((it,i)=>({it,i})).filter(({it})=>HubOrganization.match(accountQuery,it.t,it.s,it.u,SECTION_NAMES[sec])&&
+      (editMode||!(sec==='accounts'&&it.t==='الاشتراكات'&&!it.u)));
+    if(accountQuery&&!rows.length)return '';
+    return `<div class="grp"><div class="gh"><h2>${SECTION_NAMES[sec]}</h2></div><div class="card org-list">${rows.map(({it,i})=>rowItem(sec,it,i)).join('')||(editMode?'':'<div class="empty">لا توجد حسابات</div>')}${addRow(sec)}</div></div>`;
+  }).join('');
+  $app.innerHTML=`<div class="page organized-page">
+    <div class="org-title"><h1>الحسابات</h1><button id="editBtn" class="org-action">${editMode?'تم':'تعديل'}</button></div>
+    <label class="search">${svg('search',2)}<input id="accountQuery" type="search" aria-label="بحث في الحسابات" placeholder="بحث في الحسابات والروابط" value="${esc(accountQuery)}"></label>
     <div class="card"><button class="row" id="subEntry">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>التقويم والتجديدات والمصاريف</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
-    ${grp('taraf')}${grp('social')}${grp('accounts')}
-    ${!editMode ? '<p class="foot">عندك روابط كثيرة؟ من الإعدادات اختر "إضافة روابط بالجملة".</p>' : ''}
-  </div>`;
-  bindEdit(); bindRows();
-  document.getElementById("subEntry").onclick=openSubscriptions;
+    <div id="accountGroups" class="org-controls"></div>
+    ${!editMode?'<p class="foot">للروابط فقط، لا تحفظ كلمات المرور في الهب.</p>':''}
+    </div>`;
+  const draw=()=>{document.getElementById('accountGroups').innerHTML=renderGroups()||'<div class="card empty">لا توجد حسابات مطابقة.</div>';bindRows()};
+  draw();bindEdit();document.getElementById('subEntry').onclick=openSubscriptions;
+  const aq=document.getElementById('accountQuery');aq.oninput=()=>{accountQuery=aq.value;draw()};
 }
 
 /* ---------- notes ---------- */
 function pageNotes(){
-  $app.innerHTML = `<div class="page">
-    ${navBar(false)}
-    <div class="big"><h1>الملاحظات</h1></div>
-    <div class="notes"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
-    <p class="foot">تنحفظ تلقائياً ومشفّرة.</p>
+  $app.innerHTML=`<div class="page organized-page">
+    <div class="org-title"><h1>الملاحظات</h1><button id="newNote" class="org-action">+ ملاحظة</button></div>
+    <label class="search">${svg('search',2)}<input id="noteQuery" type="search" aria-label="بحث في الملاحظات" placeholder="بحث في الملاحظات" value="${esc(noteQuery)}"></label>
+    <div class="org-filter"><select id="noteCategory" aria-label="تصنيف الملاحظات">${orgOptions(HubOrganization.NOTE_CATEGORIES,noteCategory)}</select></div>
+    <div class="card org-list" id="noteList"></div>
+    <div class="grp"><div class="gh"><h2>ملاحظة سريعة</h2></div><div class="notes"><textarea id="notes" aria-label="ملاحظة سريعة" placeholder="اكتب هنا تذكيرًا سريعًا">${esc(DATA.notes)}</textarea></div><p class="foot">تحفظ تلقائيًا في الخزنة المشفّرة.</p></div>
   </div>`;
-  let t; const owner=DATA; document.getElementById('notes').oninput = e => { clearTimeout(t); const value=e.target.value; t = setTimeout(() => { if(DATA===owner && !vaultQuiescing){ DATA.notes = value; save().catch(()=>alertSheet('تعذّر حفظ الملاحظة.')); } }, 400); };
+  const draw=()=>{const notes=HubOrganization.notes(DATA,noteQuery,noteCategory);
+    document.getElementById('noteList').innerHTML=notes.map(n=>`<button class="row org-note-row" data-note-id="${esc(n.id)}">${tile({k:'note',c:'#17776a'})}<span class="tx"><b>${esc(n.title)}</b><small>${esc(HubOrganization.NOTE_CATEGORIES[n.category])}${n.body?' · '+esc(n.body):''}</small></span><span class="end">${svg('chev',2.2)}</span></button>`).join('')||'<div class="empty">لا توجد ملاحظات مطابقة.</div>';
+    $app.querySelectorAll('[data-note-id]').forEach(b=>b.onclick=()=>editNote(b.dataset.noteId));
+  };
+  const nq=document.getElementById('noteQuery'),nc=document.getElementById('noteCategory');nc.value=noteCategory;nq.oninput=()=>{noteQuery=nq.value;draw()};nc.onchange=()=>{noteCategory=nc.value;draw()};draw();
+  document.getElementById('newNote').onclick=()=>editNote('');
+  let t;const owner=DATA;const quick=document.getElementById('notes');
+  const persist=()=>{clearTimeout(t);if(DATA===owner&&!vaultQuiescing)save().catch(()=>{if(DATA===owner)alertSheet('تعذّر حفظ الملاحظة.')})};
+  quick.oninput=e=>{if(DATA!==owner||vaultQuiescing)return;owner.notes=e.target.value;clearTimeout(t);t=setTimeout(persist,350)};
+  quick.onchange=persist;
+}
+function editNote(id){
+  if(id==='legacy'){document.getElementById('notes')?.focus();return;}
+  const owner=DATA;
+  const prior=id?owner.noteCards.find(n=>n.id===id&&HubOrganization.validNote(n)):null;
+  if(id&&!prior)return;
+  const s=sheet(sbar('إلغاء',prior?'تعديل الملاحظة':'ملاحظة جديدة','حفظ')+
+    `<div class="card"><div class="field"><label for="noteTitle">العنوان</label><input id="noteTitle" maxlength="120" value="${esc(prior?.title||'')}" placeholder="عنوان الملاحظة"></div><div class="field"><label for="noteType">التصنيف</label><select id="noteType">${orgOptions(HubOrganization.NOTE_CATEGORIES,prior?.category||'personal',false)}</select></div></div>
+      <div class="org-editor"><textarea id="noteBody" aria-label="نص الملاحظة" placeholder="اكتب الملاحظة…" maxlength="20000">${esc(prior?.body||'')}</textarea></div><p id="noteError" class="err" role="status"></p>
+      ${prior?'<button class="row danger center card" id="deleteNote"><span class="tx"><b>حذف الملاحظة</b></span></button>':''}`);
+  s.querySelector('#sNo').onclick=closeSheet;
+  let busy=false;
+  const commit=async next=>{
+    if(busy||DATA!==owner||vaultQuiescing)return;
+    busy=true;s.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const old=owner.noteCards;owner.noteCards=next;
+    try{await save();if(DATA===owner){closeSheet();render()}}
+    catch(_){if(DATA===owner){owner.noteCards=old;s.querySelector('#noteError').textContent='تعذّر الحفظ؛ الملاحظات السابقة محفوظة.';s.querySelectorAll('button').forEach(b=>b.disabled=false);busy=false}}
+  };
+  s.querySelector('#sOk').onclick=()=>{
+    const title=s.querySelector('#noteTitle').value.trim(),body=s.querySelector('#noteBody').value,category=s.querySelector('#noteType').value;
+    if(!title){s.querySelector('#noteError').textContent='اكتب عنوان الملاحظة.';s.querySelector('#noteTitle').focus();return;}
+    const n={id:prior?.id||crypto.randomUUID(),title,body,category,updatedAt:Date.now()};
+    if(!HubOrganization.validNote(n))return;
+    commit(prior?owner.noteCards.map(x=>x===prior?n:x):[...owner.noteCards,n]);
+  };
+  const del=s.querySelector('#deleteNote');if(del)del.onclick=()=>{if(confirmBox('حذف هذه الملاحظة؟'))commit(owner.noteCards.filter(n=>n!==prior))};
 }
 
 /* ---------- settings ---------- */
@@ -884,9 +968,8 @@ async function pageSettings(){
   const bioOn = !!localStorage.getItem(LS_BIO);
   const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
   const r = (id, ic, c, t, sub, cls = '') => `<button class="row ${cls}" id="${id}">${tile({k:ic, c})}<span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${cls?'':`<span class="end">${svg('chev', 2.2)}</span>`}</button>`;
-  $app.innerHTML = `<div class="page">
-    ${navBar(false)}
-    <div class="big"><h1>الإعدادات</h1></div>
+  $app.innerHTML = `<div class="page organized-page">
+    <div class="org-title"><h1>الإعدادات</h1></div>
     <div class="grp"><div class="gh"><h2>الأمان</h2></div><div class="card">
       <div class="row" style="cursor:default">${tile({k:'face', c:'#34C759'})}<span class="tx"><b>Face ID</b><small id="bioSub">${bioOn ? 'مفعّل' : 'افتح الهب بوجهك'}</small></span><span class="end" style="margin-right:0;padding-right:0"><button class="switch ${bioOn?'on':''}" id="bioT" role="switch" aria-checked="${bioOn}" aria-label="Face ID"></button></span></div>
       ${r('pinc', 'key', '#8E8E93', 'تغيير الرقم السري')}
@@ -900,9 +983,7 @@ async function pageSettings(){
       ${r('cal', 'cal', '#FF3B30', 'إضافة التجديدات للتقويم')}
       ${r('bulk', 'list', '#FF9500', 'إضافة روابط بالجملة')}
     </div></div>
-    <div class="grp"><div class="card">
-      <button class="row danger center" id="wipe"><span class="tx"><b>مسح كل البيانات من هذا الجهاز</b></span></button>
-    </div><p class="foot" style="text-align:center">الهب، الإصدار ${VERSION}. بياناتك على هذا الجهاز بس، وما تنرفع لأي مكان.</p></div>
+    <details class="org-danger"><summary>إدارة بيانات الجهاز</summary><div class="card"><button class="row danger center" id="wipe"><span class="tx"><b>مسح كل البيانات من هذا الجهاز</b></span></button></div></details><p class="foot" style="text-align:center">TALAL HUB · الإصدار ${VERSION}. بيانات الخزنة على جهازك.</p>
   </div>`;
   const bt = document.getElementById('bioT');
   bt.onclick = async () => {
@@ -979,13 +1060,13 @@ async function fillThumb(el, id){
 }
 function editDoc(i){
   const M = DATA.members[member];
-  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:'', p:[]};
+  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:'', p:[],category:docCategory==='all'?(member===0?'personal':'family'):docCategory};
   let photos = d.p.slice();
   const added = [], removed = [];
   let saved = false;
   const s = sheet(sbar('إلغاء', i>=0 ? 'تعديل ورقة' : `ورقة جديدة: ${esc(M.name)}`, 'حفظ') + `<div class="card">
     <div class="field"><label for="f1">الاسم</label><input id="f1" value="${esc(d.t)}" placeholder="مثلاً: جواز السفر"></div>
-    <div class="field"><label for="f2">تنتهي في</label><input id="f2" type="date" value="${esc(d.d)}"></div></div>
+    <div class="field"><label for="f2">تنتهي في</label><input id="f2" type="date" value="${esc(d.d)}"></div><div class="field"><label for="docCategoryEdit">التصنيف</label><select id="docCategoryEdit">${orgOptions(HubOrganization.DOC_CATEGORIES,d.category,false)}</select></div></div>
     <div class="grp"><div class="gh"><h2>الصور والملفات</h2></div><div class="card"><div class="thumbs" id="th"></div></div><div class="err" id="perr" style="padding:0 16px;min-height:0"></div></div>
     <div class="grp"><div class="gh"><h2>رابط (اختياري)</h2></div><div class="card"><div class="field"><input id="f3" dir="ltr" inputmode="url" autocapitalize="off" placeholder="https:// من UAE PASS أو Drive" value="${esc(d.u)}"></div></div></div>
     ${i>=0 ? '<div class="card"><button class="row danger center" id="del"><span class="tx"><b>حذف الورقة</b></span></button></div>' : ''}`);
@@ -1022,7 +1103,7 @@ function editDoc(i){
   onSheetClose = () => { if(!saved) delFiles(added); };
   s.querySelector('#sNo').onclick = closeSheet;
   s.querySelector('#sOk').onclick = async () => {
-    const n = {t:s.querySelector('#f1').value.trim(), d:s.querySelector('#f2').value, u:fixUrl(s.querySelector('#f3').value), p:photos};
+    const n = {...d,t:s.querySelector('#f1').value.trim(),d:s.querySelector('#f2').value,u:fixUrl(s.querySelector('#f3').value),p:photos,category:s.querySelector('#docCategoryEdit').value};
     if(!n.t) return s.querySelector('#f1').focus();
     if(i>=0) M.docs[i] = n; else M.docs.push(n);
     saved = true;
@@ -1105,9 +1186,9 @@ async function downloadBackup(){
 function exportCalendar(){
   const ev = [];
   const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
-  const icsEsc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g,' ');
+  const icsEsc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]/g,' ');
   DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => {
-    if(!d.d) return;
+    if(!HubOrganization.dateValid(d.d)) return;
     const day = d.d.replace(/-/g,'');
     const next = new Date(d.d + 'T00:00:00'); next.setDate(next.getDate() + 1);
     const end = next.getFullYear() + String(next.getMonth()+1).padStart(2,'0') + String(next.getDate()).padStart(2,'0');
@@ -1123,7 +1204,7 @@ function exportCalendar(){
   downloadFile('tajdeed.ics', ics, 'text/calendar');
   alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل". إذا غيّرت تاريخ، سوّها مرة ثانية.`);
 }
-function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
+function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; docQuery=accountQuery=noteQuery=''; docCategory=docState=noteCategory='all'; TAB = 'home'; closeSheet(); renderLock(); }
 
 /* ---------- authenticated backup restore (validate before any mutation) ---------- */
 const RESTORE_MARKER = '__hub_restore_transaction__';
@@ -1156,6 +1237,7 @@ async function verifyBackup(j, pin){
     if(!backupObject(plain) || !backupObject(plain.sections) ||
       !Array.isArray(plain.members) || !plain.members.every(m => backupObject(m) &&
         Array.isArray(m.docs) && m.docs.every(d => backupObject(d)))) throw new Error('invalid data');
+    if(plain.noteCards!==undefined&&(!Array.isArray(plain.noteCards)||!plain.noteCards.every(HubOrganization.validNote)||new Set(plain.noteCards.map(n=>n.id)).size!==plain.noteCards.length))throw new Error('invalid notes');
     for(const section of Object.values(plain.sections)){
       if(!Array.isArray(section) || !section.every(backupObject)) throw new Error('invalid section');
     }

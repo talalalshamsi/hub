@@ -10,7 +10,7 @@ const gate=html.slice(html.indexOf('let vaultQuiescing'),html.indexOf('/* ------
 function harness({failStorage=false,failFiles=false,syncPut=false,failCleanup=false}={}){
   const saved=new Map([['salt','old salt'],['data','old ciphertext'],['wrap','old key'],['bio','old biometric'],['fail','old counter']]);
   const old=JSON.stringify([...saved]);let files=[{id:'old'}], writes=0, aborted=false, blocked=false;
-  const ctx={crypto, enc:new TextEncoder(),dec:new TextDecoder(),b64:x=>Buffer.from(x).toString('base64'),unb64:x=>new Uint8Array(Buffer.from(x,'base64')),
+  const ctx={HubOrganization:require("../hub-organization.js"),crypto, enc:new TextEncoder(),dec:new TextDecoder(),b64:x=>Buffer.from(x).toString('base64'),unb64:x=>new Uint8Array(Buffer.from(x,'base64')),
     LS_SALT:'salt',LS_DATA:'data',LS_WRAP:'wrap',LS_BIO:'bio',LS_FAIL:'fail',
     localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>{if(failStorage&&k==='data'&&v!=='old ciphertext')throw Error('quota');saved.set(k,v);},removeItem:k=>saved.delete(k)},
     lock:()=>{},showVaultUnavailable:()=>{blocked=true;},
@@ -25,11 +25,11 @@ function harness({failStorage=false,failFiles=false,syncPut=false,failCleanup=fa
   vm.createContext(ctx);vm.runInContext(gate+'\n'+cryptoSource+'\n'+restore+'\nvaultLeaseHeld=true;vaultReady=true;',ctx);
   return {ctx,saved,old,get files(){return files},get writes(){return writes},get aborted(){return aborted},get blocked(){return blocked},setFiles:x=>{files=x}};
 }
-async function fixture(h,{legacy=false,reference=true}={}){
+async function fixture(h,{legacy=false,reference=true,noteCards}={}){
   const pin='123456', salt=crypto.getRandomValues(new Uint8Array(16)), kek=await h.ctx.deriveKey(pin,salt);
   const raw=crypto.getRandomValues(new Uint8Array(32)), key=legacy?kek:await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
   const json=x=>new TextEncoder().encode(JSON.stringify(x));
-  const data=await h.ctx.aesEnc(key,json({sections:{projects:[]},members:[{name:'Synthetic',docs:[{t:'Test',p:reference?['one']:[]}]}],notes:'Synthetic note'}));
+  const data=await h.ctx.aesEnc(key,json({sections:{projects:[]},members:[{name:'Synthetic',docs:[{t:'Test',p:reference?['one']:[]}]}],notes:'Synthetic note',...(noteCards===undefined?{}:{noteCards})}));
   const file={id:'one',m:await h.ctx.aesEnc(key,json({type:'image/png',name:'synthetic.png'})),...await h.ctx.aesEnc(key,new Uint8Array([1,2,3]))};
   const j={app:'hub',v:legacy?1:2,salt:Buffer.from(salt).toString('base64'),data,files:[file]};
   if(!legacy)j.wrap=await h.ctx.aesEnc(kek,raw);
@@ -100,4 +100,14 @@ test('restore drains writes already running and rejects new mutations during res
 test('reserved recovery marker ID cannot enter a user backup',async()=>{
   const h=harness(),j=await fixture(h,{reference:false});j.files[0].id=markerId;
   await assert.rejects(h.ctx.verifyBackup(j,'123456'));unchanged(h);
+});
+
+test('structured notes are authenticated and duplicate or malformed note IDs reject before mutation',async()=>{
+  const h=harness();
+  const n={id:'fixture-note',title:'Synthetic',body:'Body',category:'work',updatedAt:42};
+  const good=await fixture(h,{noteCards:[n]});assert.equal(await h.ctx.verifyBackup(good,'123456'),good);
+  for(const noteCards of [[n,n],[{...n,category:'bogus'}],{not:'array'}]){
+    const bad=await fixture(h,{noteCards});await assert.rejects(h.ctx.verifyBackup(bad,'123456'),/invalid notes/);unchanged(h);
+  }
+  assert.equal(h.writes,0);
 });
