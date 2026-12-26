@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الهب">
@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TALAL PRO | الهب</title>
 <link rel="stylesheet" href="command-center.css">
+<link rel="stylesheet" href="github-live.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -245,10 +246,11 @@ button{cursor:pointer}
 <div class="tabs" id="tabs" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
+<script src="github-live.js"></script>
 <script src="command-center.js"></script>
 <script>
 'use strict';
-const VERSION = '٩.١';
+const VERSION = '٩.٢';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -641,6 +643,7 @@ function renderTabs(){
   });
 }
 function render(){
+  if(TAB!=='home'||query)ghSuspend();
   freeUrls();
   if(member >= DATA.members.length) member = 0;
   ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings})[TAB]();
@@ -702,7 +705,7 @@ function pageHome(){
       <div class="card">${S.quick.map((it,i) => rowItem('quick', it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي</div>')}${addRow('quick')}</div>
     </div>`}
   </div>`;
-  bindEdit(); bindRows(); ccBind();
+  bindEdit(); bindRows(); ccBind(); ghMount();
   const qi = document.getElementById('q');
   qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; render(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
   $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => {
@@ -1053,7 +1056,7 @@ function exportCalendar(){
   downloadFile('tajdeed.ics', ics, 'text/calendar');
   alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل". إذا غيّرت تاريخ، سوّها مرة ثانية.`);
 }
-function lock(){ ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
+function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
 
 document.getElementById('importFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
