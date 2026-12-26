@@ -930,9 +930,9 @@ function pageNotes(){
   };
   const nq=document.getElementById('noteQuery'),nc=document.getElementById('noteCategory');nc.value=noteCategory;nq.oninput=()=>{noteQuery=nq.value;draw()};nc.onchange=()=>{noteCategory=nc.value;draw()};draw();
   document.getElementById('newNote').onclick=()=>editNote('');
-  let t;const owner=DATA;const quick=document.getElementById('notes');
-  const persist=()=>{clearTimeout(t);if(DATA===owner&&!vaultQuiescing)save().catch(()=>{if(DATA===owner)alertSheet('تعذّر حفظ الملاحظة.')})};
-  quick.oninput=e=>{if(DATA!==owner||vaultQuiescing)return;owner.notes=e.target.value;clearTimeout(t);t=setTimeout(persist,350)};
+  let t=null,pending=false;const owner=DATA;const quick=document.getElementById('notes');
+  const persist=()=>{clearTimeout(t);t=null;if(!pending)return;pending=false;if(DATA===owner&&!vaultQuiescing)save().catch(()=>{if(DATA===owner)alertSheet('تعذّر حفظ الملاحظة.')})};
+  quick.oninput=e=>{if(DATA!==owner||vaultQuiescing||owner.notes===e.target.value)return;owner.notes=e.target.value;pending=true;clearTimeout(t);t=setTimeout(persist,350)};
   quick.onchange=persist;
 }
 function editNote(id){
