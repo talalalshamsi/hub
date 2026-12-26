@@ -237,6 +237,28 @@ button{cursor:pointer}
 @keyframes up2{50%{transform:translateY(-4px)}}
 .rm.warn .cl,.rm.warn .cl::before{background:#FF9500}
 @media (prefers-reduced-motion: reduce){.rooms *,.hqtick div{animation:none!important}}
+
+/* subscription calendar */
+.sub-caption{margin:0;color:var(--ink2);font-size:14px}
+.sub-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sub-stat{background:var(--bg2);border-radius:14px;padding:14px;min-width:0}
+.sub-stat small{color:var(--ink2);font-size:12px}
+.sub-stat strong{display:grid;gap:3px;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+.sub-calendar{padding:12px}
+.sub-month{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.sub-month button{border:none;background:var(--fill);color:var(--blue);border-radius:10px;width:44px;height:44px;font-size:26px}
+.sub-week,.sub-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;direction:rtl}
+.sub-week{font-size:11px;color:var(--ink2);margin-bottom:7px}
+.sub-day,.sub-blank{min-width:0;min-height:48px;border:0;border-radius:10px;background:transparent;position:relative;display:grid;place-items:center;align-content:center;gap:2px}
+.sub-day b{font-size:14px;font-weight:500}.sub-day.today{outline:1px solid var(--blue)}.sub-day.picked{background:var(--blue);color:white}
+.sub-dot{font-size:10px;line-height:1.2;min-width:18px;padding:2px 4px;border-radius:8px;background:var(--purple);color:#fff}.sub-dot.paid{background:var(--green)}
+.sub-all{margin-top:12px;border:0;background:none;color:var(--blue);font-size:13px;min-height:44px;width:100%}
+.sub-event{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:.5px solid var(--sep)}.sub-event:last-child{border:0}
+.sub-event-main{min-width:0;flex:1;display:grid;gap:3px;text-align:right;border:0;background:transparent;overflow-wrap:anywhere}.sub-event-main small{color:var(--ink2);font-size:12px}
+.sub-pay{min-height:44px;flex-shrink:0;border:0;border-radius:10px;padding:6px 9px;background:var(--fill);color:var(--blue);font-size:12px}.sub-pay.done{color:var(--green)}
+.sub-form select{flex:1;min-width:0;border:0;background:var(--bg2);color:var(--ink);font:inherit;height:46px}
+.sub-error{color:var(--red);font-size:14px;padding:0 16px}
+
 </style>
 </head>
 <body>
@@ -244,9 +266,11 @@ button{cursor:pointer}
 <div class="tabs" id="tabs" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
+<script src="subscriptions.js"></script>
+<script src="subscriptions-ui.js"></script>
 <script>
 'use strict';
-const VERSION = '٨';
+const VERSION = '٨٫١٫١';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -299,6 +323,7 @@ const DEFAULT = {
 const SECTION_NAMES = {projects:'تطبيقاتي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
 const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
 function migrate(){
+  if(!Array.isArray(DATA.subscriptions)) DATA.subscriptions = [];
   DATA.sections = DATA.sections || {};
   for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = [];
   if(!Array.isArray(DATA.members) || !DATA.members.length) DATA.members = [{name:'أنا', docs:[]}];
@@ -632,7 +657,7 @@ const TABS = [
 function renderTabs(){
   const fl = flaggedDocs().length;
   $tabs.hidden = false;
-  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${k===TAB?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
+  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
   $tabs.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     if(TAB === b.dataset.tab){ window.scrollTo({top:0, behavior:'smooth'}); return; }
     TAB = b.dataset.tab; editMode = false; query = ''; render(); window.scrollTo(0, 0);
@@ -641,7 +666,7 @@ function renderTabs(){
 function render(){
   freeUrls();
   if(member >= DATA.members.length) member = 0;
-  ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings})[TAB]();
+  ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings, subscriptions:pageSubscriptions})[TAB]();
   renderTabs();
 }
 const navBar = (editable) => `<div class="nav"><span></span>${editable ? `<button class="link ${editMode?'b':''}" id="editBtn">${editMode ? 'تم' : 'تعديل'}</button>` : ''}</div>`;
@@ -655,6 +680,7 @@ function bindRows(){
   $app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => editItem(b.dataset.add, -1));
   $app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
     const it = DATA.sections[b.dataset.sec][+b.dataset.i];
+    if(!editMode && b.dataset.sec==='accounts' && it.t==='الاشتراكات' && !it.u) return openSubscriptions();
     if(editMode || !it.u) editItem(b.dataset.sec, +b.dataset.i); else openUrl(it.u);
   });
 }
@@ -690,6 +716,7 @@ function pageHome(){
         <button class="rm ${bkDays===null||bkDays>30?'warn':'ok'}" id="wBk"><span class="art"><span class="cl"></span></span><b>النسخة الاحتياطية</b><span class="st"><i></i>${esc(wBk.b)}</span><small>${esc(wBk.s)}</small></button>
       </div>
     </div>
+    <div class="card"><button class="row" id="subHome">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>شوف تجديدات الشهر ومصاريفك المتكررة</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
     <div class="grp" id="appsGrp"><div class="gh lg"><h2>${SECTION_NAMES.projects}</h2></div>
       <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
       ${editMode ? `<button class="app plus" data-add="projects"><span class="ai">${svg('plus', 2.2)}</span><span class="al">إضافة</span></button>` : ''}</div>
@@ -710,6 +737,7 @@ function pageHome(){
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
   const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  go('subHome', openSubscriptions);
   go('rOffice', () => openUrl(OFFICE_URL));
   go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
   go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
@@ -789,10 +817,12 @@ function pageAccounts(){
   $app.innerHTML = `<div class="page">
     ${navBar(true)}
     <div class="big"><h1>الحسابات</h1></div>
+    <div class="card"><button class="row" id="subEntry">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>التقويم والتجديدات والمصاريف</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
     ${grp('taraf')}${grp('social')}${grp('accounts')}
     ${!editMode ? '<p class="foot">عندك روابط كثيرة؟ من الإعدادات اختر "إضافة روابط بالجملة".</p>' : ''}
   </div>`;
   bindEdit(); bindRows();
+  document.getElementById("subEntry").onclick=openSubscriptions;
 }
 
 /* ---------- notes ---------- */
