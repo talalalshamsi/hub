@@ -1,11 +1,17 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium,webkit}=require('playwright');
 const wk=process.env.HUB_BROWSER==='webkit';
+const root=path.resolve(__dirname,'..');
+const assets=new Set(['index.html','command-center.css','command-center.js','github-live.css','github-live.js','hub-owner-links.js','hub-organization.js','subscriptions.js','subscriptions-ui.js','manifest.json','sw.js','icon-192.png','icon-512.png']);
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
+const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';if(!assets.has(name)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(name)]});res.end(fs.readFileSync(path.join(root,name)))});
+const stopServer=()=>new Promise(resolve=>{if(!server.listening)return resolve();server.close(resolve);server.closeAllConnections?.()});
 (async()=>{
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await(wk?webkit:chromium).launch(wk?{headless:true}:{executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});
 try{
 const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true}),page=await ctx.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));await ctx.route('https://api.github.com/**',r=>r.abort());await ctx.route('https://fonts.googleapis.com/**',r=>r.abort());
-const base=process.env.HUB_TEST_URL||'http://127.0.0.1:8765';let passes=0;
+const base='http://127.0.0.1:'+server.address().port;let passes=0;
 const pass=t=>{console.log('PASS '+t);passes++};
 const pin=async()=>{for(const n of '123456')await page.locator('[data-k="'+n+'"]').click();await page.locator('#go').click()};
 const tab=async k=>{await page.locator('[data-tab="'+k+'"]').click()};
@@ -32,7 +38,7 @@ await tab('notes');await page.getByText('Synthetic second',{exact:true}).click()
 await page.locator('#importFile').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:backup});await page.locator('#backupPIN').fill('123456');page.once('dialog',d=>d.accept());await page.locator('#sOk').click();await page.getByText('تم استرجاع النسخة.',{exact:false}).waitFor();await page.locator('#sOk').click();await pin();await tab('notes');assert.equal(await page.locator('#noteList .row').count(),2);assert.equal(await page.locator('#notes').inputValue(),'Synthetic legacy quick');pass('restore roundtrip recovers structured and legacy notes');
 await tab('docs');await page.locator('#docsState').selectOption('due');assert.equal(await page.locator('#docsList [data-doc]').count(),1);pass('restore retains document category/date');
 for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});for(const name of ['docs','accounts','notes','settings','home']){await tab(name);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' at '+width)}}pass('no horizontal overflow across five tabs at three widths');
-await page.evaluate(()=>navigator.serviceWorker.ready);await ctx.setOffline(true);await page.reload();await page.locator('#go').waitFor();await pin();await tab('notes');assert.equal(await page.locator('#noteList .row').count(),2);pass('offline unlock and structured notes from versioned cache');
+await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await stopServer();await assert.rejects(fetch(base));await page.reload({waitUntil:'domcontentloaded'});await page.locator('#go').waitFor();await pin();await tab('notes');assert.equal(await page.locator('#noteList .row').count(),2);pass('offline unlock and structured notes from versioned cache');
 assert.deepEqual(errors,[]);pass('no uncaught browser errors');console.log('Organization checks: '+passes+'/'+passes);
-}finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exit(1)});
+}finally{await browser.close();await stopServer()}
+})().catch(async e=>{console.error(e);await stopServer();process.exit(1)});
