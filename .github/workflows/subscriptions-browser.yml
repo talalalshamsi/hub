@@ -1,0 +1,26 @@
+name: Subscriptions browser checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - subscriptions.js
+      - subscriptions-ui.js
+      - tests/browser-smoke.cjs
+      - .github/workflows/subscriptions-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-smoke.cjs
