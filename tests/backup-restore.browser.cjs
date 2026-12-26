@@ -57,6 +57,20 @@ async function submit(page,pin){await page.locator('#backupPIN').fill(pin);await
     assert.equal(await second.locator('textarea').inputValue(),'Synthetic backup note');
     assert.equal(await second.evaluate(async()=>Boolean(await restoreMarker())),false);
     console.log('PASS startup recovers an interrupted journal and releases the second tab');
+    // A pre-existing v1 vault upgrades its attachments with the same transaction as its metadata.
+    await second.evaluate(async()=>{
+      const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey('123456',salt);
+      const old={sections:{projects:[]},members:[{name:'Synthetic',docs:[{t:'Test',p:['legacy-file']}]}],notes:'Synthetic pre-existing v1 note'};
+      const f={id:'legacy-file',m:await aesEnc(key,enc.encode(JSON.stringify({type:'text/plain',name:'legacy.txt'}))),...await aesEnc(key,enc.encode('Legacy file bytes'))};
+      await replaceFileStore([f],null);
+      localStorage.setItem(LS_SALT,b64(salt));localStorage.setItem(LS_DATA,JSON.stringify(await aesEnc(key,enc.encode(JSON.stringify(old)))));
+      localStorage.removeItem(LS_WRAP);
+    });
+    await second.close();const migrated=await context.newPage();await migrated.goto(base);await pin(migrated,'123456');
+    await migrated.locator('[data-tab=notes]').click();assert.equal(await migrated.locator('textarea').inputValue(),'Synthetic pre-existing v1 note');
+    assert.equal(await migrated.evaluate(async()=>await (await getFile('legacy-file')).blob.text()),'Legacy file bytes');
+    assert.ok(await migrated.evaluate(()=>Boolean(localStorage.getItem(LS_WRAP))));
+    console.log('PASS pre-existing legacy vault upgrade preserves encrypted attachments');
     await context.close();
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

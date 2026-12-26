@@ -37,7 +37,17 @@ async function fixture(h,{legacy=false,reference=true}={}){
 }
 function unchanged(h){assert.deepEqual(Object.fromEntries(h.saved),Object.fromEntries(JSON.parse(h.old)));assert.deepEqual(h.files,[{id:'old'}]);}
 test('current encrypted backup verifies without changing existing vault',async()=>{const h=harness(),j=await fixture(h);assert.equal(await h.ctx.verifyBackup(j,'123456'),j);unchanged(h);assert.equal(h.writes,0);});
-test('legacy direct-PIN encrypted backup verifies without migration or writes',async()=>{const h=harness(),j=await fixture(h,{legacy:true});assert.equal(await h.ctx.verifyBackup(j,'123456'),j);unchanged(h);});
+test('legacy direct-PIN backup is converted in memory, including every encrypted attachment',async()=>{
+  const h=harness(),j=await fixture(h,{legacy:true}),upgraded=await h.ctx.verifyBackup(j,'123456');
+  assert.equal(upgraded.v,2);assert.ok(upgraded.wrap);assert.notEqual(upgraded.files[0].ct,j.files[0].ct);unchanged(h);
+  const kek=await h.ctx.deriveKey('123456',h.ctx.unb64(upgraded.salt));
+  const raw=await h.ctx.aesDec(kek,upgraded.wrap);
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  assert.deepEqual([...await h.ctx.aesDec(key,upgraded.files[0])],[1,2,3]);
+  assert.equal(JSON.parse(new TextDecoder().decode(await h.ctx.aesDec(key,upgraded.files[0].m))).name,'synthetic.png');
+  assert.equal(JSON.parse(new TextDecoder().decode(await h.ctx.aesDec(key,upgraded.data))).notes,'Synthetic note');
+  await h.ctx.verifyBackup(upgraded,'123456');
+});
 test('wrong PIN and invalid ciphertext never mutate vault',async()=>{const h=harness(),j=await fixture(h);await assert.rejects(h.ctx.verifyBackup(j,'654321'));j.data.ct=Buffer.alloc(32).toString('base64');await assert.rejects(h.ctx.verifyBackup(j,'123456'));unchanged(h);assert.equal(h.writes,0);});
 test('malformed fake backup matching the former superficial shape is rejected',async()=>{const h=harness();await assert.rejects(h.ctx.verifyBackup({app:'hub',salt:'invalid',data:{iv:'invalid',ct:'invalid'}},'123456'));unchanged(h);});
 test('tampered attachment and missing reference are rejected',async()=>{const h=harness(),j=await fixture(h);const bad=structuredClone(j);bad.files[0].ct=Buffer.alloc(32).toString('base64');await assert.rejects(h.ctx.verifyBackup(bad,'123456'));j.files=[];await assert.rejects(h.ctx.verifyBackup(j,'123456'));unchanged(h);});
