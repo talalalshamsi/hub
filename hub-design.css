@@ -191,3 +191,21 @@ button:disabled { opacity:.55; }
   .cc-branches > article { padding:16px; }
   .cc-branches .cc-open { min-height:100px; }
 }
+
+/* WebKit can otherwise retain intrinsic native select/input widths when
+   returning to an open project after a viewport change. Constrain the actual
+   controls rather than hiding overflow. */
+.cc-tree,.cc-root,.cc-branches,.cc-detail,.cc-detail > *, .cc-head,.cc-head > div,
+.cc-toolbar,.cc-toolbar > *, .cc-fields,.cc-fields > *, .cc-item,.cc-log,
+.cc-fold,.cc-follow,.gh-live,.gh-live-card,.gh-live-head,.gh-live-head > div {
+  min-width:0; max-width:100%; overflow-wrap:anywhere;
+}
+.cc-detail { width:100%; }
+.cc-head > div { flex:1 1 auto; }
+.cc-toolbar .cc-btn { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.cc-toolbar input[type=search] { width:100%; flex:1 1 100%; }
+.cc-toolbar select { flex:1 1 120px; width:120px; min-width:0; max-width:100%; }
+.cc-detail > details summary { white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:390px) {
+  .cc-toolbar select { flex:1 1 calc(50% - 8px); width:calc(50% - 8px); }
+}

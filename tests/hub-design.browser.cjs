@@ -16,7 +16,10 @@ const log=x=>console.log('PASS '+x);
    await ctx.route('https://fonts.googleapis.com/**',r=>r.abort());
    const page=await ctx.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base);const pin=async()=>{for(const n of '123456')await page.locator('[data-k="'+n+'"]').click();await page.locator('#go').click()};
-   const checkOverflow=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label);
+   const checkOverflow=async(label)=>{
+    const measure=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className:'',id:e.id,left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)})).filter(e=>e.width>0&&(e.left< -1||e.right>innerWidth+1)).slice(0,20)}));
+    assert.ok(measure.scroll<=measure.width+1,label+' '+JSON.stringify(measure));
+   };
    await checkOverflow('lock');await pin();await pin();await page.locator('#commandCenter').waitFor();
    assert.equal(await page.locator('.cc-tree .cc-root [data-cc-project=talal-hub]').count(),1);
    assert.equal(await page.locator('.cc-branches > article').count(),6);
@@ -27,6 +30,7 @@ const log=x=>console.log('PASS '+x);
    await page.locator('[data-cc-project=talal-hub]').click();assert.equal(await page.locator('#cc-detail h3').first().innerText(),'TALAL HUB');
    await page.locator('[data-cc-project=incira]').click();assert.equal(await page.locator('.cc-incira-areas > article').count(),4);
    for(const id of projects.slice(1)){await page.locator('[data-cc-project="'+id+'"]').click();assert.equal(await page.locator('#cc-detail h3').count(),1)}
+   await page.setViewportSize({width:320,height:844});await checkOverflow(colorScheme+' selected project at 320');await page.setViewportSize({width:390,height:844});
    await page.locator('#subHome').click();assert.equal(await page.locator('.hub-page-head h1').innerText(),'اشتراكاتي');
    assert.equal(await page.locator('[data-tab=accounts]').getAttribute('aria-current'),'page');
    await page.locator('#subAdd').click();assert.equal(await page.locator('.panel').isVisible(),true);await page.locator('#sNo').click();
