@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الهب">
@@ -15,7 +15,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>الهب</title>
+<title>TALAL PRO | الهب</title>
+<link rel="stylesheet" href="command-center.css">
+<link rel="stylesheet" href="github-live.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -237,6 +239,58 @@ button{cursor:pointer}
 @keyframes up2{50%{transform:translateY(-4px)}}
 .rm.warn .cl,.rm.warn .cl::before{background:#FF9500}
 @media (prefers-reduced-motion: reduce){.rooms *,.hqtick div{animation:none!important}}
+
+/* subscription calendar */
+.sub-caption{margin:0;color:var(--ink2);font-size:14px}
+.sub-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sub-stat{background:var(--bg2);border-radius:14px;padding:14px;min-width:0}
+.sub-stat small{color:var(--ink2);font-size:12px}
+.sub-stat strong{display:grid;gap:3px;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+.sub-calendar{padding:12px}
+.sub-month{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.sub-month button{border:none;background:var(--fill);color:var(--blue);border-radius:10px;width:44px;height:44px;font-size:26px}
+.sub-week,.sub-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;direction:rtl}
+.sub-week{font-size:11px;color:var(--ink2);margin-bottom:7px}
+.sub-day,.sub-blank{min-width:0;min-height:48px;border:0;border-radius:10px;background:transparent;position:relative;display:grid;place-items:center;align-content:center;gap:2px}
+.sub-day b{font-size:14px;font-weight:500}.sub-day.today{outline:1px solid var(--blue)}.sub-day.picked{background:var(--blue);color:white}
+.sub-dot{font-size:10px;line-height:1.2;min-width:18px;padding:2px 4px;border-radius:8px;background:var(--purple);color:#fff}.sub-dot.paid{background:var(--green)}
+.sub-all{margin-top:12px;border:0;background:none;color:var(--blue);font-size:13px;min-height:44px;width:100%}
+.sub-event{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:.5px solid var(--sep)}.sub-event:last-child{border:0}
+.sub-event-main{min-width:0;flex:1;display:grid;gap:3px;text-align:right;border:0;background:transparent;overflow-wrap:anywhere}.sub-event-main small{color:var(--ink2);font-size:12px}
+.sub-pay{min-height:44px;flex-shrink:0;border:0;border-radius:10px;padding:6px 9px;background:var(--fill);color:var(--blue);font-size:12px}.sub-pay.done{color:var(--green)}
+.sub-form select{flex:1;min-width:0;border:0;background:var(--bg2);color:var(--ink);font:inherit;height:46px}
+.sub-error{color:var(--red);font-size:14px;padding:0 16px}
+
+
+/* V9.4 project-first shell. Existing vault and business functions are unchanged. */
+.hub-home{max-width:1060px;gap:16px;padding-top:calc(18px + env(safe-area-inset-top))}
+.hub-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hub-brand{font-size:12px;font-weight:750;letter-spacing:.14em;color:var(--ink2);direction:ltr;display:inline-block}
+.hub-header h1{font-size:30px;line-height:1.15;margin:5px 0 3px;letter-spacing:-.5px}
+.hub-header p{margin:0;font-size:14px;color:var(--ink2)}
+.hub-header-lock{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--sep);border-radius:15px;background:var(--bg2);color:var(--ink)}
+.hub-header-lock svg{width:21px;height:21px}
+.hub-search{height:46px;background:var(--bg2);border:1px solid var(--sep);border-radius:15px;padding:0 13px}
+.hub-search input{font-size:16px}
+.hub-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.hub-section-heading h2{font-size:20px;margin:0;font-weight:700}
+.hub-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hub-quick{background:var(--bg2);color:var(--ink);border:1px solid var(--sep);border-radius:14px;display:flex;align-items:center;gap:9px;padding:11px 9px;text-align:right;min-height:72px;min-width:0}
+.hub-quick>span:last-child{min-width:0;display:grid;gap:3px}
+.hub-quick b{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.hub-quick small{font-size:13px;color:var(--ink2);line-height:1.3;overflow-wrap:anywhere}
+.hub-quick-icon{display:grid;place-items:center;color:#13776d;background:#e1f1ec;border-radius:10px;flex:none;width:33px;height:33px}
+.hub-quick-icon svg{width:19px;height:19px}
+.hub-extra{background:var(--bg2);border:1px solid var(--sep);border-radius:14px;padding:0 12px}
+.hub-extra>summary{padding:13px 2px;min-height:46px;font-weight:600;font-size:15px;cursor:pointer}
+.hub-extra[open]{padding-bottom:12px}
+.hub-extra .hub-section-heading{margin-top:8px}
+.hub-extra .link{border:0;background:none;color:var(--blue);padding:8px;min-height:44px;font-size:15px}
+.tabs[hidden]{display:none!important}
+.tabs button{min-height:48px;font-size:11.5px}
+.tabs button.on{font-weight:700}
+@media(min-width:800px){.hub-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.page,.jig .app .ai{animation:none}}
 </style>
 </head>
 <body>
@@ -244,9 +298,13 @@ button{cursor:pointer}
 <div class="tabs" id="tabs" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
+<script src="github-live.js"></script>
+<script src="command-center.js"></script>
+<script src="subscriptions.js"></script>
+<script src="subscriptions-ui.js"></script>
 <script>
 'use strict';
-const VERSION = '٨';
+const VERSION = '٩.٥';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -262,10 +320,7 @@ const DEFAULT = {
     projects: [
       {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:'https://talalalshamsi.github.io/print3d-calc/'},
       {t:'جمعيتي', s:'الأعضاء والأسهم والاستلام', u:'https://talalalshamsi.github.io/jamiya/'},
-      {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'},
-      {t:'إجازات الموظفين', s:'الغياب والإجازات المرضية', u:''},
-      {t:'مصاريف', s:'', u:''},
-      {t:'قهوتي', s:'', u:''}
+      {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'}
     ],
     taraf: [
       {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
@@ -296,21 +351,39 @@ const DEFAULT = {
   ],
   notes: ''
 };
-const SECTION_NAMES = {projects:'تطبيقاتي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
+const SECTION_NAMES = {projects:'روابط التطبيقات', taraf:'INCIRA', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
 const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
 function migrate(){
+  if(!Array.isArray(DATA.subscriptions)) DATA.subscriptions = [];
   DATA.sections = DATA.sections || {};
   for(const k in SECTION_NAMES) if(!Array.isArray(DATA.sections[k])) DATA.sections[k] = [];
   if(!Array.isArray(DATA.members) || !DATA.members.length) DATA.members = [{name:'أنا', docs:[]}];
   DATA.members.forEach(m => { if(!Array.isArray(m.docs)) m.docs = []; m.name = String(m.name ?? ''); m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; d.t = String(d.t ?? ''); d.d = typeof d.d === 'string' ? d.d : ''; d.u = String(d.u ?? ''); }); });
   for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { it.t = String(it.t ?? ''); it.s = String(it.s ?? ''); it.u = String(it.u ?? ''); });
   if(typeof DATA.notes !== 'string') DATA.notes = '';
+  ccMigrate(DATA);
   if(!DATA.added2){
     const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
     DEFAULT.sections.projects.forEach(x => { if(!has(x.t)) P.push({...x}); });
     DATA.added2 = true;
   }
 }
+
+/* ---------- vault write gate ---------- */
+let vaultQuiescing = false, vaultLeaseHeld = false, vaultBooting = false, vaultReady = false;
+const vaultWrites = new Set();
+function vaultWrite(action){
+  if(vaultQuiescing || !vaultReady) return Promise.reject(new Error('vault unavailable'));
+  const pending = Promise.resolve().then(action);
+  vaultWrites.add(pending);
+  pending.then(()=>vaultWrites.delete(pending),()=>vaultWrites.delete(pending));
+  return pending;
+}
+async function pauseVaultWrites(){
+  vaultQuiescing = true;
+  await Promise.allSettled([...vaultWrites]);
+}
+/* ---------- end vault write gate ---------- */
 
 /* ---------- crypto: a random data key, wrapped by the PIN (and optionally Face ID) ---------- */
 async function deriveKey(pin, salt){
@@ -322,23 +395,31 @@ async function aesDec(key, o){ return new Uint8Array(await crypto.subtle.decrypt
 async function useDek(raw){ DEKRAW = raw; KEY = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']); }
 async function newDek(){ await useDek(crypto.getRandomValues(new Uint8Array(32))); }
 async function wrapWithPin(pin){
+  return vaultWrite(async () => {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const kek = await deriveKey(pin, salt);
   localStorage.setItem(LS_SALT, b64(salt));
   localStorage.setItem(LS_WRAP, JSON.stringify(await aesEnc(kek, DEKRAW)));
+  });
 }
 async function save(){
+  return vaultWrite(async () => {
   if(!KEY) return;
   localStorage.setItem(LS_DATA, JSON.stringify(await aesEnc(KEY, enc.encode(JSON.stringify(DATA)))));
+  });
 }
 async function openData(){ DATA = JSON.parse(dec.decode(await aesDec(KEY, JSON.parse(localStorage.getItem(LS_DATA))))); migrate(); }
 async function unlock(pin){
   const kek = await deriveKey(pin, unb64(localStorage.getItem(LS_SALT)));
   const w = localStorage.getItem(LS_WRAP);
   if(w){ await useDek(await aesDec(kek, JSON.parse(w))); await openData(); return; }
-  // old format: data was encrypted straight with the PIN key. Upgrade it.
-  KEY = kek; await openData();
-  await newDek(); await wrapWithPin(pin); await save();
+  // Upgrade direct-PIN legacy vaults atomically, including attachments (not just DATA).
+  if(!vaultLeaseHeld) throw new Error('افتح الهب في متصفح يدعم قفل الخزنة لإكمال ترقية النسخة القديمة.');
+  const old={app:'hub',v:1,salt:localStorage.getItem(LS_SALT),data:JSON.parse(localStorage.getItem(LS_DATA)),files:await allFiles()};
+  const upgraded=await verifyBackup(old,pin);
+  await commitBackup(upgraded);
+  if(!vaultReady) throw new Error('يلزم إكمال استعادة الخزنة.');
+  await useDek(await aesDec(kek,upgraded.wrap)); await openData();
 }
 async function setup(pin){
   await newDek(); await wrapWithPin(pin);
@@ -366,6 +447,7 @@ async function bioGet(id, salt){
   return new Uint8Array(r.results.first);
 }
 async function bioEnable(){
+  return vaultWrite(async () => {
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const cred = await navigator.credentials.create({publicKey:{
     challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -385,6 +467,7 @@ async function bioEnable(){
   }
   const w = await aesEnc(await prfKey(out), DEKRAW);
   localStorage.setItem(LS_BIO, JSON.stringify({id:b64(id), salt:b64(salt), ...w}));
+  });
 }
 async function bioUnlock(){
   const b = JSON.parse(localStorage.getItem(LS_BIO));
@@ -412,11 +495,13 @@ async function idb(mode, fn){
   });
 }
 async function putFile(bytes, type, name){
+  return vaultWrite(async () => {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const meta = enc.encode(JSON.stringify({type, name}));
   const rec = {id, m:await aesEnc(KEY, meta), ...(await aesEnc(KEY, bytes))};
   await idb('readwrite', st => st.put(rec));
   return id;
+  });
 }
 async function getFile(id){
   const r = await idb('readonly', st => st.get(id));
@@ -424,9 +509,9 @@ async function getFile(id){
   const meta = JSON.parse(dec.decode(await aesDec(KEY, r.m)));
   return {...meta, blob: new Blob([await aesDec(KEY, r)], {type: meta.type})};
 }
-async function delFiles(ids){ if(ids && ids.length) await idb('readwrite', st => { ids.forEach(id => st.delete(id)); }); }
-async function allFiles(){ return idb('readonly', st => st.getAll()); }
-async function clearFiles(){ await idb('readwrite', st => st.clear()); }
+async function delFiles(ids){ if(ids && ids.length && !vaultQuiescing) return vaultWrite(()=>idb('readwrite', st => { ids.forEach(id => st.delete(id)); })); }
+async function allFiles(){ return (await idb('readonly', st => st.getAll())).filter(f=>f.id!==RESTORE_MARKER); }
+async function clearFiles(){ return vaultWrite(()=>idb('readwrite', st => st.clear())); }
 async function shrinkImage(file){
   const url = URL.createObjectURL(file);
   try{
@@ -623,7 +708,7 @@ document.addEventListener('keydown', e => { if(lockKeys && !document.getElementB
 
 /* ---------- tabs ---------- */
 const TABS = [
-  ['home', 'الرئيسية', 'homeF'],
+  ['home', 'المشاريع', 'homeF'],
   ['docs', 'الأوراق', 'docsF'],
   ['accounts', 'الحسابات', 'at'],
   ['notes', 'الملاحظات', 'note'],
@@ -632,16 +717,17 @@ const TABS = [
 function renderTabs(){
   const fl = flaggedDocs().length;
   $tabs.hidden = false;
-  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${k===TAB?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
+  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
   $tabs.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     if(TAB === b.dataset.tab){ window.scrollTo({top:0, behavior:'smooth'}); return; }
     TAB = b.dataset.tab; editMode = false; query = ''; render(); window.scrollTo(0, 0);
   });
 }
 function render(){
+  if(TAB!=='home'||query)ghSuspend();
   freeUrls();
   if(member >= DATA.members.length) member = 0;
-  ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings})[TAB]();
+  ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings, subscriptions:pageSubscriptions})[TAB]();
   renderTabs();
 }
 const navBar = (editable) => `<div class="nav"><span></span>${editable ? `<button class="link ${editMode?'b':''}" id="editBtn">${editMode ? 'تم' : 'تعديل'}</button>` : ''}</div>`;
@@ -655,6 +741,7 @@ function bindRows(){
   $app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => editItem(b.dataset.add, -1));
   $app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
     const it = DATA.sections[b.dataset.sec][+b.dataset.i];
+    if(!editMode && b.dataset.sec==='accounts' && it.t==='الاشتراكات' && !it.u) return openSubscriptions();
     if(editMode || !it.u) editItem(b.dataset.sec, +b.dataset.i); else openUrl(it.u);
   });
 }
@@ -664,82 +751,65 @@ function pageHome(){
   const S = DATA.sections;
   const date = new Date().toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
   const fl = flaggedDocs();
-  const dated = []; DATA.members.forEach(m => m.docs.forEach(d => { if(d.d && daysTo(d.d) >= 0) dated.push({d, m}); }));
-  dated.sort((a,b) => a.d.d.localeCompare(b.d.d));
   const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
   const docsN = DATA.members.reduce((n, m) => n + m.docs.length, 0);
-  let wRenew;
-  if(fl.length){ const f = fl[0], dd = daysTo(f.d.d); wRenew = {c:'var(--red)', ic:'bell', t:'تجديد', b: AR(fl.length), s: fl.length === 1 ? `${f.d.t}، ${dd < 0 ? 'منتهية' : `باقي ${AR(dd)} يوم`}` : `أوراق تحتاج تجديد، أولها ${f.d.t}`}; }
-  else if(dated.length){ const n = dated[0]; wRenew = {c:'var(--green)', ic:'check', t:'الأوراق', b:'سارية', s:`أقرب تجديد: ${n.d.t}، ${arDate(n.d.d)}`}; }
-  else wRenew = {c:'var(--orange)', ic:'cal', t:'الأوراق', b: AR(docsN), s:'ورقة. ضيف تواريخ الانتهاء عشان أذكّرك'};
   const wBk = bkDays === null ? {c:'var(--orange)', b:'—', s:'ما أخذت نسخة احتياطية. اضغط هنا'}
     : {c: bkDays > 30 ? 'var(--orange)' : 'var(--blue)', b: bkDays === 0 ? 'اليوم' : `${AR(bkDays)} يوم`, s: bkDays > 30 ? 'من آخر نسخة. اضغط وخذ وحدة' : 'من آخر نسخة احتياطية'};
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><small>${esc(date)}</small><h1>${greet()}</h1></div>
-    <label class="search">${svg('search', 2.2)}<input id="q" type="search" placeholder="ابحث في الهب" aria-label="بحث" value="${esc(query)}"></label>
+  const quick=(id,ic,title,sub)=>`<button class="hub-quick" id="${id}" type="button"><span class="hub-quick-icon">${svg(ic,1.8)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
+  $app.innerHTML = `<div class="page hub-home">
+    <div class="hub-header"><div><small class="hub-brand">TALAL HUB</small><h1>${greet()} طلال</h1><p>${esc(date)}</p></div><button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button></div>
+    <label class="search hub-search">${svg('search', 2.2)}<input id="q" type="search" placeholder="بحث في المشاريع، السجلات والروابط" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
-    <div class="hq">
-      <div class="hqbar"><span class="hqclock"><b id="hqClock"></b><small id="hqDay"></small></span><div class="hqtick" aria-live="polite"><div id="hqTick">${esc(greet())} طلال، الهب جاهز.</div></div></div>
-      <div class="rooms">
-        <button class="rm ${fl.length?'alert':(dated.length?'ok':'warn')}" id="wRenew"><span class="art"><span class="safe"></span></span><b>خزنة الأوراق</b><span class="st"><i></i>${fl.length?`${AR(fl.length)} تحتاج تجديد`:(dated.length?'كلها سارية':`${AR(docsN)} ورقة`)}</span><small>${esc(wRenew.s)}</small></button>
-        <button class="rm ok" id="rOffice"><span class="art"><span class="mini"><span style="--c:#d48cc0"></span><span style="--c:#6fd39d"></span><span style="--c:#e0b252"></span></span></span><b>مكتبي الشخصي</b><span class="st"><i></i>٨ موظفين</span><small>المصاريف والديون والتقارير اليومية</small></button>
-        <button class="rm ok" id="rAcc"><span class="art"><span class="ids"><i></i><i></i><i></i></span></span><b>الحسابات</b><span class="st"><i></i>${AR(S.taraf.length + S.social.length + S.accounts.length)} حساب</span><small>ترف والتواصل والحسابات الشخصية</small></button>
-        <button class="rm ${S.projects.some(x=>!x.u)?'warn':'ok'}" id="rApps"><span class="art"><span class="tiles">${['#007AFF','#FF9500','#34C759','#AF52DE','#FF2D55','#30B0C7'].map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>المشاريع</b><span class="st"><i></i>${AR(S.projects.length)} تطبيق</span><small>${S.projects.some(x=>!x.u)?'فيه تطبيق بدون رابط':'كلها بروابطها'}</small></button>
-        <button class="rm ${DATA.notes?'ok':'warn'}" id="rNotes"><span class="art"><span class="book"></span><span class="pen"></span></span><b>الملاحظات</b><span class="st"><i></i>${DATA.notes?'فيها كلام':'فاضية'}</span><small>${esc((DATA.notes||'اكتب أي شي تبي تتذكره').split('\n')[0].slice(0,40))}</small></button>
-        <button class="rm ${bkDays===null||bkDays>30?'warn':'ok'}" id="wBk"><span class="art"><span class="cl"></span></span><b>النسخة الاحتياطية</b><span class="st"><i></i>${esc(wBk.b)}</span><small>${esc(wBk.s)}</small></button>
+    ${ccRender()}
+    <section class="hub-services" aria-label="الخدمات الشخصية"><div class="hub-section-heading"><h2>خدماتي</h2></div>
+      <div class="hub-quick-grid">
+        ${quick('wRenew','docsF','الأوراق',fl.length?`${AR(fl.length)} تحتاج تجديد`:`${AR(docsN)} ورقة`)}
+        ${quick('rAcc','at','الحسابات',`${AR(S.taraf.length+S.social.length+S.accounts.length)} حساب`)}
+        ${quick('subHome','repeat','الاشتراكات','التجديدات والمصاريف')}
+        ${quick('rNotes','note','الملاحظات',DATA.notes?'ملاحظة محفوظة':'إضافة ملاحظة')}
+        ${quick('rOffice','wallet','مكتبي الشخصي','المصاريف والتقارير')}
+        ${quick('wBk','cloud','النسخة الاحتياطية',wBk.s)}
       </div>
-    </div>
-    <div class="grp" id="appsGrp"><div class="gh lg"><h2>${SECTION_NAMES.projects}</h2></div>
-      <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
-      ${editMode ? `<button class="app plus" data-add="projects"><span class="ai">${svg('plus', 2.2)}</span><span class="al">إضافة</span></button>` : ''}</div>
-      ${S.projects.some(x => !x.u) && !editMode ? '<p class="foot">العلامة الحمراء يعني التطبيق ما له رابط. اضغط عليه وحط رابطه.</p>' : ''}
-    </div>
-    <div class="grp"><div class="gh lg"><h2>${SECTION_NAMES.quick}</h2></div>
-      <div class="card">${S.quick.map((it,i) => rowItem('quick', it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي</div>')}${addRow('quick')}</div>
-    </div>`}
+    </section>
+    <details class="hub-extra" id="appsGrp" ${editMode?'open':''}><summary>روابط وأدوات إضافية</summary>
+      <div class="hub-section-heading"><h2>روابط التطبيقات</h2><button class="link" id="editBtn" type="button">${editMode?'تم':'تعديل'}</button></div>
+      <div class="card">${S.projects.map((it,i)=>ccIsExcluded(it)?'':rowItem('projects',it,i)).join('')}${addRow('projects','إضافة رابط')}</div>
+      <div class="hub-section-heading"><h2>${SECTION_NAMES.quick}</h2></div>
+      <div class="card">${S.quick.map((it,i)=>rowItem('quick',it,i)).join('')||(editMode?'':'<div class="empty">لا توجد روابط</div>')}${addRow('quick','إضافة رابط')}</div>
+    </details>`}
   </div>`;
-  bindEdit(); bindRows();
+  bindEdit(); bindRows(); ccBind(); ghMount();
   const qi = document.getElementById('q');
   qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; render(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
   $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => {
     const h = b.dataset;
+    if(h.project){
+      ccReset();ccView.project=h.project;
+      if(h.record){ccView.edit=h.record;ccView.form='item';}
+      query='';render();document.getElementById('cc-detail')?.scrollIntoView({block:'start'});return;
+    }
     if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; render(); openDoc(+h.d); return; }
     if(h.hit) openUrl(h.hit); else { const [sec, i] = h.si.split(':'); query = ''; render(); editItem(sec, +i); }
   });
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
   const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  go('homeLock', lock);
+  go('subHome', openSubscriptions);
   go('rOffice', () => openUrl(OFFICE_URL));
   go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
   go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
-  go('rApps', () => { const g = document.getElementById('appsGrp'); if(g) g.scrollIntoView({behavior:'smooth', block:'start'}); });
-  const news = [];
-  if(fl.length) news.push(`🔴 ${fl[0].d.t} (${fl[0].m.name}) تحتاج تجديد`);
-  else if(dated.length) news.push(`🟢 أقرب تجديد: ${dated[0].d.t}، ${arDate(dated[0].d.d)}`);
-  news.push(bkDays === null ? '☁️ ما أخذت نسخة احتياطية للحين' : `☁️ آخر نسخة احتياطية: ${bkDays === 0 ? 'اليوم' : 'قبل ' + AR(bkDays) + ' يوم'}`);
-  news.push(`📁 عندك ${AR(S.projects.length)} مشاريع و${AR(docsN)} ورقة محفوظة`);
-  news.push('🏢 تقارير موظفينك اليومية في مكتبي الشخصي');
-  HQ_NEWS = news; hqClock();
 }
 const OFFICE_URL = 'https://claude.ai/artifact/RaT2fZJ1nrKtj7vZrqx9Qf';
-let HQ_NEWS = [], hqI = 0;
-function hqClock(){
-  const c = document.getElementById('hqClock'); if(!c) return;
-  const now = new Date();
-  c.textContent = now.toLocaleTimeString('ar-AE', {hour:'numeric', minute:'2-digit'});
-  document.getElementById('hqDay').textContent = now.toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
-}
-setInterval(hqClock, 20000);
-setInterval(() => {
-  const t = document.getElementById('hqTick'); if(!t || !HQ_NEWS.length) return;
-  hqI = (hqI + 1) % HQ_NEWS.length;
-  const d = document.createElement('div'); d.id = 'hqTick'; d.textContent = HQ_NEWS[hqI]; t.replaceWith(d);
-}, 4500);
 function searchResults(){
   const q = query.trim().toLowerCase(); if(!q) return '';
   const hits = [];
-  for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
+  for(const group of ccProjects()){
+    if([group.name,group.description].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(group.id)}">${tile({k:'brief',c:'#0e766e'})}<span class="tx"><b>${esc(group.name)}</b><small>مشروع · ${esc(group.description)}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);
+    if(group.workspaces.length>1)for(const id of group.workspaces){const w=ccWorkspaces().find(d=>d.id===id);if([w.name,w.description].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(id)}">${tile({k:'brief',c:'#0e766e'})}<span class="tx"><b>${esc(w.name)}</b><small>${esc(group.name)} · قسم مستقل</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
+    for(const i of ccGroupItems(group)){if([i.title,i.details,i.evidence].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(i.project)}" data-record="${esc(i.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_STATUS[i.status]||'غير محدد')}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
+  }
+  for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if(k==='projects'&&ccIsExcluded(it))return; if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
   DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
   return `<div class="grp"><div class="gh"><h2>النتائج</h2></div><div class="card">${hits.join('') || '<div class="empty">ما لقيت شي</div>'}</div></div>`;
 }
@@ -789,10 +859,12 @@ function pageAccounts(){
   $app.innerHTML = `<div class="page">
     ${navBar(true)}
     <div class="big"><h1>الحسابات</h1></div>
+    <div class="card"><button class="row" id="subEntry">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>التقويم والتجديدات والمصاريف</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
     ${grp('taraf')}${grp('social')}${grp('accounts')}
     ${!editMode ? '<p class="foot">عندك روابط كثيرة؟ من الإعدادات اختر "إضافة روابط بالجملة".</p>' : ''}
   </div>`;
   bindEdit(); bindRows();
+  document.getElementById("subEntry").onclick=openSubscriptions;
 }
 
 /* ---------- notes ---------- */
@@ -803,7 +875,7 @@ function pageNotes(){
     <div class="notes"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
     <p class="foot">تنحفظ تلقائياً ومشفّرة.</p>
   </div>`;
-  let t; document.getElementById('notes').oninput = e => { clearTimeout(t); t = setTimeout(() => { DATA.notes = e.target.value; save(); }, 400); };
+  let t; const owner=DATA; document.getElementById('notes').oninput = e => { clearTimeout(t); const value=e.target.value; t = setTimeout(() => { if(DATA===owner && !vaultQuiescing){ DATA.notes = value; save().catch(()=>alertSheet('تعذّر حفظ الملاحظة.')); } }, 400); };
 }
 
 /* ---------- settings ---------- */
@@ -1050,21 +1122,162 @@ function exportCalendar(){
   downloadFile('tajdeed.ics', ics, 'text/calendar');
   alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل". إذا غيّرت تاريخ، سوّها مرة ثانية.`);
 }
-function lock(){ if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
+function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
 
+/* ---------- authenticated backup restore (validate before any mutation) ---------- */
+const RESTORE_MARKER = '__hub_restore_transaction__';
+const VAULT_KEYS = [LS_SALT, LS_DATA, LS_WRAP, LS_BIO, LS_FAIL];
+function backupObject(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function backupCipher(x){
+  return backupObject(x) && typeof x.iv === 'string' && typeof x.ct === 'string' &&
+    unb64(x.iv).length === 12 && unb64(x.ct).length >= 16;
+}
+async function verifyBackup(j, pin){
+  if(!backupObject(j) || j.app !== 'hub' || ![undefined,1,2].includes(j.v) ||
+    typeof j.salt !== 'string' || unb64(j.salt).length !== 16 || !backupCipher(j.data) ||
+    (j.v === 2 && !j.wrap) || (j.wrap && !backupCipher(j.wrap)) ||
+    (j.files !== undefined && !Array.isArray(j.files)) || !/^\d{4,8}$/.test(pin)) throw new Error('invalid backup');
+  const kek = await deriveKey(pin, unb64(j.salt));
+  let raw, upgradedRaw, upgradedKey, key = kek;
+  const convertedFiles=[];
+  try {
+    if(j.wrap){
+      raw = await aesDec(kek, j.wrap);
+      if(raw.length !== 32) throw new Error('invalid key');
+      key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    }
+    if(!j.wrap){
+      upgradedRaw=crypto.getRandomValues(new Uint8Array(32));
+      upgradedKey=await crypto.subtle.importKey('raw',upgradedRaw,'AES-GCM',false,['encrypt','decrypt']);
+    }
+    const plainBytes=await aesDec(key,j.data);
+    const plain=JSON.parse(dec.decode(plainBytes));
+    if(!backupObject(plain) || !backupObject(plain.sections) ||
+      !Array.isArray(plain.members) || !plain.members.every(m => backupObject(m) &&
+        Array.isArray(m.docs) && m.docs.every(d => backupObject(d)))) throw new Error('invalid data');
+    for(const section of Object.values(plain.sections)){
+      if(!Array.isArray(section) || !section.every(backupObject)) throw new Error('invalid section');
+    }
+    const ids = new Set();
+    for(const f of j.files || []){
+      if(!backupObject(f) || typeof f.id !== 'string' || !f.id || f.id === RESTORE_MARKER || ids.has(f.id) ||
+        !backupCipher(f.m) || !backupCipher(f)) throw new Error('invalid attachment');
+      ids.add(f.id);
+      const metaBytes=await aesDec(key,f.m);
+      const meta=JSON.parse(dec.decode(metaBytes));
+      if(!backupObject(meta) || typeof meta.type !== 'string' || typeof meta.name !== 'string') throw new Error('invalid attachment metadata');
+      const bytes=await aesDec(key,f);
+      if(upgradedKey) convertedFiles.push({...f,m:await aesEnc(upgradedKey,metaBytes),...await aesEnc(upgradedKey,bytes)});
+    }
+    for(const m of plain.members) for(const d of m.docs){
+      if(d.p !== undefined && (!Array.isArray(d.p) || !d.p.every(id => typeof id === 'string' && ids.has(id)))) throw new Error('missing attachment');
+    }
+    if(upgradedKey) return {...j,v:2,wrap:await aesEnc(kek,upgradedRaw),data:await aesEnc(upgradedKey,plainBytes),files:convertedFiles};
+    return j;
+  } finally { if(raw) raw.fill(0); if(upgradedRaw) upgradedRaw.fill(0); }
+}
+function readVaultMeta(){
+  return Object.fromEntries(VAULT_KEYS.map(k=>[k,localStorage.getItem(k)]));
+}
+function applyVaultMeta(meta){
+  for(const k of VAULT_KEYS){
+    if(meta[k]===null) localStorage.removeItem(k);
+    else localStorage.setItem(k,meta[k]);
+  }
+}
+function restoreMarker(){ return idb('readonly', st=>st.get(RESTORE_MARKER)); }
+function replaceFileStore(files, marker){
+  return idb('readwrite', st=>{
+    try {
+      st.clear();
+      for(const file of files) st.put(file);
+      if(marker) st.put(marker);
+    } catch(error){ st.transaction.abort(); throw error; }
+  });
+}
+async function finishPendingRestore(marker){
+  if(!marker || marker.id!==RESTORE_MARKER || marker.version!==1 ||
+     !backupObject(marker.previous) || !backupObject(marker.target) ||
+     !Array.isArray(marker.previousFiles) ||
+     !VAULT_KEYS.every(k=>Object.hasOwn(marker.previous,k)&&Object.hasOwn(marker.target,k)&&
+       [marker.previous[k],marker.target[k]].every(v=>v===null||typeof v==='string'))) throw new Error('invalid recovery record');
+  try {
+    // Repeatable after any interruption: target files and the recovery record were committed together.
+    applyVaultMeta(marker.target);
+  } catch(error) {
+    // Restore prior metadata before rolling back files. If either fails, leave the durable
+    // record in place, block unlock, and retry recovery on the next launch.
+    applyVaultMeta(marker.previous);
+    await replaceFileStore(marker.previousFiles, null);
+    return false;
+  }
+  // If deletion fails, metadata and files are already consistent; the record keeps recovery repeatable.
+  try { await idb('readwrite', st=>st.delete(RESTORE_MARKER)); } catch(_) {}
+  return true;
+}
+async function recoverPendingRestore(){
+  const marker=await restoreMarker();
+  if(marker) await finishPendingRestore(marker);
+}
+async function commitBackup(j){
+  if(!vaultLeaseHeld) throw new Error('exclusive vault access unavailable');
+  await pauseVaultWrites();
+  try {
+    // Finalize any prior interrupted operation before beginning a new one.
+    await recoverPendingRestore();
+    const previous=readVaultMeta(), previousFiles=await allFiles();
+    const target={
+      [LS_SALT]:j.salt,[LS_DATA]:JSON.stringify(j.data),
+      [LS_WRAP]:j.wrap?JSON.stringify(j.wrap):null,[LS_BIO]:null,[LS_FAIL]:null
+    };
+    const marker={id:RESTORE_MARKER,version:1,previous,target,previousFiles};
+    // All new attachments AND the encrypted recovery record enter IndexedDB atomically.
+    // No metadata changes before that transaction completes.
+    await replaceFileStore(j.files||[],marker);
+    if(!await finishPendingRestore(marker)) throw new Error('restore rolled back');
+  } finally {
+    // An unresolved record means unlock/mutation must remain blocked until recovery.
+    try {
+      if(await restoreMarker()){
+        // A consistent committed target can tolerate a pending cleanup, but keep it until retry.
+        // Do not allow further edits over an unresolved recovery record.
+        lock(); vaultReady=false; showVaultUnavailable('يلزم إكمال استعادة النسخة. أعد المحاولة.');
+      }
+    } catch(_) { lock(); vaultReady=false; showVaultUnavailable('تعذّر التحقق من الاستعادة. أعد المحاولة.'); }
+    vaultQuiescing=false;
+  }
+}
+/* ---------- end authenticated backup restore ---------- */
+
+let restoreBusy = false;
 document.getElementById('importFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
-  try{
-    const j = JSON.parse(await f.text());
-    if(j.app !== 'hub' || !j.salt || !j.data || !j.data.iv || !j.data.ct) throw 0;
-    [LS_WRAP, LS_BIO].forEach(k => localStorage.removeItem(k));
-    localStorage.setItem(LS_SALT, j.salt); localStorage.setItem(LS_DATA, JSON.stringify(j.data));
-    if(j.wrap) localStorage.setItem(LS_WRAP, JSON.stringify(j.wrap));
-    await clearFiles();
-    if(Array.isArray(j.files) && j.files.length) await idb('readwrite', st => { j.files.forEach(r => st.put(r)); });
-    lock();
-    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
-  }catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب.'); }
+  const f = e.target.files[0]; e.target.value = ''; if(!f || restoreBusy) return;
+  let j;
+  try{ j = JSON.parse(await f.text()); if(!backupObject(j) || j.app !== 'hub') throw 0; }
+  catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب. ما تغيرت بياناتك.'); return; }
+  const p = sheet(sbar('إلغاء','تحقق من النسخة الاحتياطية','استرجاع') + '<div class="card"><div class="field"><label for="backupPIN">الرقم السري للنسخة</label><input id="backupPIN" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div></div><p class="foot">بنتحقق من النسخة والمرفقات قبل استبدال بيانات الجهاز. الرقم السري ما ينحفظ.</p><div class="err" id="backupError" style="text-align:center"></div>');
+  p.querySelector('#sNo').onclick = closeSheet;
+  p.querySelector('#sOk').onclick = async () => {
+    if(restoreBusy) return;
+    const input = p.querySelector('#backupPIN'), pin = input.value.trim();
+    input.value = '';
+    const message = p.querySelector('#backupError'), button = p.querySelector('#sOk');
+    restoreBusy = true; button.disabled = true; message.textContent = '';
+    try {
+      if(!vaultLeaseHeld){ message.textContent='الاستعادة تحتاج متصفحاً يدعم قفل الخزنة. افتح الهب في متصفح حديث.'; return; }
+      const checked = await verifyBackup(j, pin);
+      if(document.getElementById('sheet') !== p) return;
+      // Never replace the vault after a cancellation or an automatic lock.
+      if(!confirmBox('النسخة سليمة. استبدال بيانات هذا الجهاز بالنسخة؟')) return;
+      if(document.getElementById('sheet') !== p) return;
+      await commitBackup(checked);
+      if(!vaultReady) return;
+      lock();
+      alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
+    }catch(_){
+      if(document.getElementById('sheet') === p) message.textContent = 'تعذّر التحقق أو الاسترجاع. تأكد من الرقم السري وسلامة النسخة.';
+    }finally{ restoreBusy = false; button.disabled = false; }
+  };
 };
 
 /* auto-lock after 2 minutes in background */
@@ -1073,8 +1286,43 @@ document.addEventListener('visibilitychange', () => {
   else clearTimeout(lockTimer);
 });
 
+function showVaultUnavailable(message){
+  $tabs.hidden=true; $app.innerHTML='<div class="page"><div class="big"><h1>الهب مقفل</h1></div><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
+  document.getElementById('vaultRetry').onclick=startVault;
+}
+async function openVaultAfterRecovery(){
+  try {
+    await recoverPendingRestore();
+    // If cleanup is still pending, do not permit new edits that could be lost on another recovery.
+    if(await restoreMarker()) throw new Error('recovery cleanup pending');
+    vaultReady=true; vaultBooting=false; renderLock();
+  } catch(_) {
+    vaultReady=false; vaultBooting=false;
+    showVaultUnavailable('لم تكتمل استعادة الخزنة. أعد المحاولة دون حذف بيانات المتصفح.');
+  }
+}
+async function startVault(){
+  if(vaultBooting||vaultReady) return;
+  vaultBooting=true;
+  if(vaultLeaseHeld){ await openVaultAfterRecovery(); return; }
+  if(!navigator.locks || typeof navigator.locks.request!=='function'){
+    // Existing read/write use remains possible without Web Locks, but restoration is blocked.
+    try{
+      if(await restoreMarker()) throw new Error('recovery requires exclusive access');
+      vaultReady=true; vaultBooting=false; renderLock();
+    }catch(_){ vaultBooting=false; showVaultUnavailable('أكمل الاستعادة على متصفح يدعم قفل الخزنة.'); }
+    return;
+  }
+  navigator.locks.request('talal-hub-encrypted-vault', {mode:'exclusive',ifAvailable:true}, async lease=>{
+    if(!lease){ vaultBooting=false; showVaultUnavailable('الهب مفتوح في نافذة أخرى. أغلق النافذة الأخرى وافتح الهب هنا.'); return; }
+    vaultLeaseHeld=true;
+    await openVaultAfterRecovery();
+    // Hold exclusive access for the lifetime of this document; browser releases it on close.
+    await new Promise(()=>{});
+  }).catch(()=>{vaultBooting=false; showVaultUnavailable('تعذّر فتح الخزنة بأمان. أعد المحاولة.');});
+}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-renderLock();
+startVault();
 </script>
 </body>
 </html>
