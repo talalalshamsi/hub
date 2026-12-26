@@ -312,6 +312,22 @@ function migrate(){
   }
 }
 
+/* ---------- vault write gate ---------- */
+let vaultQuiescing = false, vaultLeaseHeld = false, vaultBooting = false, vaultReady = false;
+const vaultWrites = new Set();
+function vaultWrite(action){
+  if(vaultQuiescing || !vaultReady) return Promise.reject(new Error('vault unavailable'));
+  const pending = Promise.resolve().then(action);
+  vaultWrites.add(pending);
+  pending.then(()=>vaultWrites.delete(pending),()=>vaultWrites.delete(pending));
+  return pending;
+}
+async function pauseVaultWrites(){
+  vaultQuiescing = true;
+  await Promise.allSettled([...vaultWrites]);
+}
+/* ---------- end vault write gate ---------- */
+
 /* ---------- crypto: a random data key, wrapped by the PIN (and optionally Face ID) ---------- */
 async function deriveKey(pin, salt){
   const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
@@ -322,23 +338,31 @@ async function aesDec(key, o){ return new Uint8Array(await crypto.subtle.decrypt
 async function useDek(raw){ DEKRAW = raw; KEY = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']); }
 async function newDek(){ await useDek(crypto.getRandomValues(new Uint8Array(32))); }
 async function wrapWithPin(pin){
+  return vaultWrite(async () => {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const kek = await deriveKey(pin, salt);
   localStorage.setItem(LS_SALT, b64(salt));
   localStorage.setItem(LS_WRAP, JSON.stringify(await aesEnc(kek, DEKRAW)));
+  });
 }
 async function save(){
+  return vaultWrite(async () => {
   if(!KEY) return;
   localStorage.setItem(LS_DATA, JSON.stringify(await aesEnc(KEY, enc.encode(JSON.stringify(DATA)))));
+  });
 }
 async function openData(){ DATA = JSON.parse(dec.decode(await aesDec(KEY, JSON.parse(localStorage.getItem(LS_DATA))))); migrate(); }
 async function unlock(pin){
   const kek = await deriveKey(pin, unb64(localStorage.getItem(LS_SALT)));
   const w = localStorage.getItem(LS_WRAP);
   if(w){ await useDek(await aesDec(kek, JSON.parse(w))); await openData(); return; }
-  // old format: data was encrypted straight with the PIN key. Upgrade it.
-  KEY = kek; await openData();
-  await newDek(); await wrapWithPin(pin); await save();
+  // Upgrade direct-PIN legacy vaults atomically, including attachments (not just DATA).
+  if(!vaultLeaseHeld) throw new Error('افتح الهب في متصفح يدعم قفل الخزنة لإكمال ترقية النسخة القديمة.');
+  const old={app:'hub',v:1,salt:localStorage.getItem(LS_SALT),data:JSON.parse(localStorage.getItem(LS_DATA)),files:await allFiles()};
+  const upgraded=await verifyBackup(old,pin);
+  await commitBackup(upgraded);
+  if(!vaultReady) throw new Error('يلزم إكمال استعادة الخزنة.');
+  await useDek(await aesDec(kek,upgraded.wrap)); await openData();
 }
 async function setup(pin){
   await newDek(); await wrapWithPin(pin);
@@ -366,6 +390,7 @@ async function bioGet(id, salt){
   return new Uint8Array(r.results.first);
 }
 async function bioEnable(){
+  return vaultWrite(async () => {
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const cred = await navigator.credentials.create({publicKey:{
     challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -385,6 +410,7 @@ async function bioEnable(){
   }
   const w = await aesEnc(await prfKey(out), DEKRAW);
   localStorage.setItem(LS_BIO, JSON.stringify({id:b64(id), salt:b64(salt), ...w}));
+  });
 }
 async function bioUnlock(){
   const b = JSON.parse(localStorage.getItem(LS_BIO));
@@ -412,11 +438,13 @@ async function idb(mode, fn){
   });
 }
 async function putFile(bytes, type, name){
+  return vaultWrite(async () => {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const meta = enc.encode(JSON.stringify({type, name}));
   const rec = {id, m:await aesEnc(KEY, meta), ...(await aesEnc(KEY, bytes))};
   await idb('readwrite', st => st.put(rec));
   return id;
+  });
 }
 async function getFile(id){
   const r = await idb('readonly', st => st.get(id));
@@ -424,9 +452,9 @@ async function getFile(id){
   const meta = JSON.parse(dec.decode(await aesDec(KEY, r.m)));
   return {...meta, blob: new Blob([await aesDec(KEY, r)], {type: meta.type})};
 }
-async function delFiles(ids){ if(ids && ids.length) await idb('readwrite', st => { ids.forEach(id => st.delete(id)); }); }
-async function allFiles(){ return idb('readonly', st => st.getAll()); }
-async function clearFiles(){ await idb('readwrite', st => st.clear()); }
+async function delFiles(ids){ if(ids && ids.length && !vaultQuiescing) return vaultWrite(()=>idb('readwrite', st => { ids.forEach(id => st.delete(id)); })); }
+async function allFiles(){ return (await idb('readonly', st => st.getAll())).filter(f=>f.id!==RESTORE_MARKER); }
+async function clearFiles(){ return vaultWrite(()=>idb('readwrite', st => st.clear())); }
 async function shrinkImage(file){
   const url = URL.createObjectURL(file);
   try{
@@ -803,7 +831,7 @@ function pageNotes(){
     <div class="notes"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
     <p class="foot">تنحفظ تلقائياً ومشفّرة.</p>
   </div>`;
-  let t; document.getElementById('notes').oninput = e => { clearTimeout(t); t = setTimeout(() => { DATA.notes = e.target.value; save(); }, 400); };
+  let t; const owner=DATA; document.getElementById('notes').oninput = e => { clearTimeout(t); const value=e.target.value; t = setTimeout(() => { if(DATA===owner && !vaultQuiescing){ DATA.notes = value; save().catch(()=>alertSheet('تعذّر حفظ الملاحظة.')); } }, 400); };
 }
 
 /* ---------- settings ---------- */
@@ -1052,19 +1080,160 @@ function exportCalendar(){
 }
 function lock(){ if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
 
+/* ---------- authenticated backup restore (validate before any mutation) ---------- */
+const RESTORE_MARKER = '__hub_restore_transaction__';
+const VAULT_KEYS = [LS_SALT, LS_DATA, LS_WRAP, LS_BIO, LS_FAIL];
+function backupObject(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function backupCipher(x){
+  return backupObject(x) && typeof x.iv === 'string' && typeof x.ct === 'string' &&
+    unb64(x.iv).length === 12 && unb64(x.ct).length >= 16;
+}
+async function verifyBackup(j, pin){
+  if(!backupObject(j) || j.app !== 'hub' || ![undefined,1,2].includes(j.v) ||
+    typeof j.salt !== 'string' || unb64(j.salt).length !== 16 || !backupCipher(j.data) ||
+    (j.v === 2 && !j.wrap) || (j.wrap && !backupCipher(j.wrap)) ||
+    (j.files !== undefined && !Array.isArray(j.files)) || !/^\d{4,8}$/.test(pin)) throw new Error('invalid backup');
+  const kek = await deriveKey(pin, unb64(j.salt));
+  let raw, upgradedRaw, upgradedKey, key = kek;
+  const convertedFiles=[];
+  try {
+    if(j.wrap){
+      raw = await aesDec(kek, j.wrap);
+      if(raw.length !== 32) throw new Error('invalid key');
+      key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    }
+    if(!j.wrap){
+      upgradedRaw=crypto.getRandomValues(new Uint8Array(32));
+      upgradedKey=await crypto.subtle.importKey('raw',upgradedRaw,'AES-GCM',false,['encrypt','decrypt']);
+    }
+    const plainBytes=await aesDec(key,j.data);
+    const plain=JSON.parse(dec.decode(plainBytes));
+    if(!backupObject(plain) || !backupObject(plain.sections) ||
+      !Array.isArray(plain.members) || !plain.members.every(m => backupObject(m) &&
+        Array.isArray(m.docs) && m.docs.every(d => backupObject(d)))) throw new Error('invalid data');
+    for(const section of Object.values(plain.sections)){
+      if(!Array.isArray(section) || !section.every(backupObject)) throw new Error('invalid section');
+    }
+    const ids = new Set();
+    for(const f of j.files || []){
+      if(!backupObject(f) || typeof f.id !== 'string' || !f.id || f.id === RESTORE_MARKER || ids.has(f.id) ||
+        !backupCipher(f.m) || !backupCipher(f)) throw new Error('invalid attachment');
+      ids.add(f.id);
+      const metaBytes=await aesDec(key,f.m);
+      const meta=JSON.parse(dec.decode(metaBytes));
+      if(!backupObject(meta) || typeof meta.type !== 'string' || typeof meta.name !== 'string') throw new Error('invalid attachment metadata');
+      const bytes=await aesDec(key,f);
+      if(upgradedKey) convertedFiles.push({...f,m:await aesEnc(upgradedKey,metaBytes),...await aesEnc(upgradedKey,bytes)});
+    }
+    for(const m of plain.members) for(const d of m.docs){
+      if(d.p !== undefined && (!Array.isArray(d.p) || !d.p.every(id => typeof id === 'string' && ids.has(id)))) throw new Error('missing attachment');
+    }
+    if(upgradedKey) return {...j,v:2,wrap:await aesEnc(kek,upgradedRaw),data:await aesEnc(upgradedKey,plainBytes),files:convertedFiles};
+    return j;
+  } finally { if(raw) raw.fill(0); if(upgradedRaw) upgradedRaw.fill(0); }
+}
+function readVaultMeta(){
+  return Object.fromEntries(VAULT_KEYS.map(k=>[k,localStorage.getItem(k)]));
+}
+function applyVaultMeta(meta){
+  for(const k of VAULT_KEYS){
+    if(meta[k]===null) localStorage.removeItem(k);
+    else localStorage.setItem(k,meta[k]);
+  }
+}
+function restoreMarker(){ return idb('readonly', st=>st.get(RESTORE_MARKER)); }
+function replaceFileStore(files, marker){
+  return idb('readwrite', st=>{
+    try {
+      st.clear();
+      for(const file of files) st.put(file);
+      if(marker) st.put(marker);
+    } catch(error){ st.transaction.abort(); throw error; }
+  });
+}
+async function finishPendingRestore(marker){
+  if(!marker || marker.id!==RESTORE_MARKER || marker.version!==1 ||
+     !backupObject(marker.previous) || !backupObject(marker.target) ||
+     !Array.isArray(marker.previousFiles) ||
+     !VAULT_KEYS.every(k=>Object.hasOwn(marker.previous,k)&&Object.hasOwn(marker.target,k)&&
+       [marker.previous[k],marker.target[k]].every(v=>v===null||typeof v==='string'))) throw new Error('invalid recovery record');
+  try {
+    // Repeatable after any interruption: target files and the recovery record were committed together.
+    applyVaultMeta(marker.target);
+  } catch(error) {
+    // Restore prior metadata before rolling back files. If either fails, leave the durable
+    // record in place, block unlock, and retry recovery on the next launch.
+    applyVaultMeta(marker.previous);
+    await replaceFileStore(marker.previousFiles, null);
+    return false;
+  }
+  // If deletion fails, metadata and files are already consistent; the record keeps recovery repeatable.
+  try { await idb('readwrite', st=>st.delete(RESTORE_MARKER)); } catch(_) {}
+  return true;
+}
+async function recoverPendingRestore(){
+  const marker=await restoreMarker();
+  if(marker) await finishPendingRestore(marker);
+}
+async function commitBackup(j){
+  if(!vaultLeaseHeld) throw new Error('exclusive vault access unavailable');
+  await pauseVaultWrites();
+  try {
+    // Finalize any prior interrupted operation before beginning a new one.
+    await recoverPendingRestore();
+    const previous=readVaultMeta(), previousFiles=await allFiles();
+    const target={
+      [LS_SALT]:j.salt,[LS_DATA]:JSON.stringify(j.data),
+      [LS_WRAP]:j.wrap?JSON.stringify(j.wrap):null,[LS_BIO]:null,[LS_FAIL]:null
+    };
+    const marker={id:RESTORE_MARKER,version:1,previous,target,previousFiles};
+    // All new attachments AND the encrypted recovery record enter IndexedDB atomically.
+    // No metadata changes before that transaction completes.
+    await replaceFileStore(j.files||[],marker);
+    if(!await finishPendingRestore(marker)) throw new Error('restore rolled back');
+  } finally {
+    // An unresolved record means unlock/mutation must remain blocked until recovery.
+    try {
+      if(await restoreMarker()){
+        // A consistent committed target can tolerate a pending cleanup, but keep it until retry.
+        // Do not allow further edits over an unresolved recovery record.
+        lock(); vaultReady=false; showVaultUnavailable('يلزم إكمال استعادة النسخة. أعد المحاولة.');
+      }
+    } catch(_) { lock(); vaultReady=false; showVaultUnavailable('تعذّر التحقق من الاستعادة. أعد المحاولة.'); }
+    vaultQuiescing=false;
+  }
+}
+/* ---------- end authenticated backup restore ---------- */
+
+let restoreBusy = false;
 document.getElementById('importFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
-  try{
-    const j = JSON.parse(await f.text());
-    if(j.app !== 'hub' || !j.salt || !j.data || !j.data.iv || !j.data.ct) throw 0;
-    [LS_WRAP, LS_BIO].forEach(k => localStorage.removeItem(k));
-    localStorage.setItem(LS_SALT, j.salt); localStorage.setItem(LS_DATA, JSON.stringify(j.data));
-    if(j.wrap) localStorage.setItem(LS_WRAP, JSON.stringify(j.wrap));
-    await clearFiles();
-    if(Array.isArray(j.files) && j.files.length) await idb('readwrite', st => { j.files.forEach(r => st.put(r)); });
-    lock();
-    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
-  }catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب.'); }
+  const f = e.target.files[0]; e.target.value = ''; if(!f || restoreBusy) return;
+  let j;
+  try{ j = JSON.parse(await f.text()); if(!backupObject(j) || j.app !== 'hub') throw 0; }
+  catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب. ما تغيرت بياناتك.'); return; }
+  const p = sheet(sbar('إلغاء','تحقق من النسخة الاحتياطية','استرجاع') + '<div class="card"><div class="field"><label for="backupPIN">الرقم السري للنسخة</label><input id="backupPIN" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div></div><p class="foot">بنتحقق من النسخة والمرفقات قبل استبدال بيانات الجهاز. الرقم السري ما ينحفظ.</p><div class="err" id="backupError" style="text-align:center"></div>');
+  p.querySelector('#sNo').onclick = closeSheet;
+  p.querySelector('#sOk').onclick = async () => {
+    if(restoreBusy) return;
+    const input = p.querySelector('#backupPIN'), pin = input.value.trim();
+    input.value = '';
+    const message = p.querySelector('#backupError'), button = p.querySelector('#sOk');
+    restoreBusy = true; button.disabled = true; message.textContent = '';
+    try {
+      if(!vaultLeaseHeld){ message.textContent='الاستعادة تحتاج متصفحاً يدعم قفل الخزنة. افتح الهب في متصفح حديث.'; return; }
+      const checked = await verifyBackup(j, pin);
+      if(document.getElementById('sheet') !== p) return;
+      // Never replace the vault after a cancellation or an automatic lock.
+      if(!confirmBox('النسخة سليمة. استبدال بيانات هذا الجهاز بالنسخة؟')) return;
+      if(document.getElementById('sheet') !== p) return;
+      await commitBackup(checked);
+      if(!vaultReady) return;
+      lock();
+      alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
+    }catch(_){
+      if(document.getElementById('sheet') === p) message.textContent = 'تعذّر التحقق أو الاسترجاع. تأكد من الرقم السري وسلامة النسخة.';
+    }finally{ restoreBusy = false; button.disabled = false; }
+  };
 };
 
 /* auto-lock after 2 minutes in background */
@@ -1073,8 +1242,43 @@ document.addEventListener('visibilitychange', () => {
   else clearTimeout(lockTimer);
 });
 
+function showVaultUnavailable(message){
+  $tabs.hidden=true; $app.innerHTML='<div class="page"><div class="big"><h1>الهب مقفل</h1></div><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
+  document.getElementById('vaultRetry').onclick=startVault;
+}
+async function openVaultAfterRecovery(){
+  try {
+    await recoverPendingRestore();
+    // If cleanup is still pending, do not permit new edits that could be lost on another recovery.
+    if(await restoreMarker()) throw new Error('recovery cleanup pending');
+    vaultReady=true; vaultBooting=false; renderLock();
+  } catch(_) {
+    vaultReady=false; vaultBooting=false;
+    showVaultUnavailable('لم تكتمل استعادة الخزنة. أعد المحاولة دون حذف بيانات المتصفح.');
+  }
+}
+async function startVault(){
+  if(vaultBooting||vaultReady) return;
+  vaultBooting=true;
+  if(vaultLeaseHeld){ await openVaultAfterRecovery(); return; }
+  if(!navigator.locks || typeof navigator.locks.request!=='function'){
+    // Existing read/write use remains possible without Web Locks, but restoration is blocked.
+    try{
+      if(await restoreMarker()) throw new Error('recovery requires exclusive access');
+      vaultReady=true; vaultBooting=false; renderLock();
+    }catch(_){ vaultBooting=false; showVaultUnavailable('أكمل الاستعادة على متصفح يدعم قفل الخزنة.'); }
+    return;
+  }
+  navigator.locks.request('talal-hub-encrypted-vault', {mode:'exclusive',ifAvailable:true}, async lease=>{
+    if(!lease){ vaultBooting=false; showVaultUnavailable('الهب مفتوح في نافذة أخرى. أغلق النافذة الأخرى وافتح الهب هنا.'); return; }
+    vaultLeaseHeld=true;
+    await openVaultAfterRecovery();
+    // Hold exclusive access for the lifetime of this document; browser releases it on close.
+    await new Promise(()=>{});
+  }).catch(()=>{vaultBooting=false; showVaultUnavailable('تعذّر فتح الخزنة بأمان. أعد المحاولة.');});
+}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-renderLock();
+startVault();
 </script>
 </body>
 </html>
