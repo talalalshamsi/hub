@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101719" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -321,6 +321,7 @@ button{cursor:pointer}
 .org-danger[open]{padding-bottom:8px}
 @media(min-width:800px){.organized-page{max-width:760px}}
 </style>
+<link rel="stylesheet" href="hub-design.css">
 </head>
 <body>
 <div id="app"></div>
@@ -335,7 +336,7 @@ button{cursor:pointer}
 <script src="hub-organization.js"></script>
 <script>
 'use strict';
-const VERSION = '٩.٧';
+const VERSION = '٩.٨';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -749,7 +750,7 @@ const TABS = [
 function renderTabs(){
   const fl = flaggedDocs().length;
   $tabs.hidden = false;
-  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
+  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}" aria-current="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'page':'false'}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
   $tabs.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     if(TAB === b.dataset.tab){ window.scrollTo({top:0, behavior:'smooth'}); return; }
     TAB = b.dataset.tab; editMode = false; query = ''; render(); window.scrollTo(0, 0);
@@ -762,6 +763,8 @@ function render(){
   ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings, subscriptions:pageSubscriptions})[TAB]();
   renderTabs();
 }
+// Shared title anatomy for every workspace; action markup contains only trusted UI controls.
+const pageHeader = (title, action='', subtitle='', back='') => `<header class="hub-page-head">${back?`<div class="hub-breadcrumb">${back}</div>`:''}<div class="hub-title-line"><div class="hub-title-copy"><h1>${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div>${action}</div></header>`;
 const navBar = (editable) => `<div class="nav"><span></span>${editable ? `<button class="link ${editMode?'b':''}" id="editBtn">${editMode ? 'تم' : 'تعديل'}</button>` : ''}</div>`;
 function bindEdit(){ const e = document.getElementById('editBtn'); if(e) e.onclick = () => { editMode = !editMode; render(); }; }
 const rowItem = (sec, it, i) => {
@@ -789,7 +792,7 @@ function pageHome(){
     : {c: bkDays > 30 ? 'var(--orange)' : 'var(--blue)', b: bkDays === 0 ? 'اليوم' : `${AR(bkDays)} يوم`, s: bkDays > 30 ? 'من آخر نسخة. اضغط وخذ وحدة' : 'من آخر نسخة احتياطية'};
   const quick=(id,ic,title,sub)=>`<button class="hub-quick" id="${id}" type="button"><span class="hub-quick-icon">${svg(ic,1.8)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
   $app.innerHTML = `<div class="page hub-home">
-    <div class="hub-header"><div><small class="hub-brand">TALAL HUB</small><h1>${greet()} طلال</h1><p>${esc(date)}</p></div><button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button></div>
+    ${pageHeader('المشاريع',`<button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button>`,greet()+' طلال · '+date)}
     <label class="search hub-search">${svg('search', 2.2)}<input id="q" type="search" placeholder="بحث في المشاريع، السجلات والروابط" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
     ${ccRender()}
@@ -797,7 +800,6 @@ function pageHome(){
       <div class="hub-quick-grid">
         ${quick('wRenew','docsF','الأوراق',fl.length?`${AR(fl.length)} تحتاج تجديد`:`${AR(docsN)} ورقة`)}
         ${quick('rAcc','at','الحسابات',`${AR(S.taraf.length+S.social.length+S.accounts.length)} حساب`)}
-        ${quick('subHome','repeat','الاشتراكات','التجديدات والمصاريف')}
         ${quick('rNotes','note','الملاحظات',DATA.noteCards.length||DATA.notes?AR(HubOrganization.notes(DATA).length+(DATA.notes?1:0))+' ملاحظات':'إضافة ملاحظة')}
         ${quick('rOffice','wallet','مكتبي الشخصي','المصاريف والتقارير')}
         ${quick('wBk','cloud','النسخة الاحتياطية',wBk.s)}
@@ -828,7 +830,6 @@ function pageHome(){
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
   const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
   go('homeLock', lock);
-  go('subHome', openSubscriptions);
   go('rOffice', () => openUrl(OFFICE_URL));
   go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
   go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
@@ -856,7 +857,7 @@ function pageDocs(){
   const due=all.filter(d=>docStatus(d.d).flag).length;
   const undated=all.filter(d=>!HubOrganization.dateValid(d.d)).length;
   $app.innerHTML = `<div class="page organized-page">
-    <div class="org-title"><h1>الأوراق</h1><button class="org-action" id="addDoc">+ ورقة</button></div>
+    ${pageHeader('الأوراق','<button class="org-action" id="addDoc">+ ورقة</button>')}
     <div class="seg">${DATA.members.map((m,i) => `<button class="${i===member?'on':''}" data-member="${i}">${esc(m.name)}</button>`).join('')}<button class="add" id="addMember">+ فرد</button></div>
     <div class="org-summary"><div class="org-stat"><b>${AR(all.length)}</b><small>الأوراق</small></div><div class="org-stat"><b class="${due?'soon':''}">${AR(due)}</b><small>تحتاج تجديد</small></div><div class="org-stat"><b>${AR(undated)}</b><small>بدون تاريخ صالح</small></div></div>
     <div class="org-controls">
@@ -904,7 +905,7 @@ function pageAccounts(){
     return `<div class="grp"><div class="gh"><h2>${SECTION_NAMES[sec]}</h2></div><div class="card org-list">${rows.map(({it,i})=>rowItem(sec,it,i)).join('')||(editMode?'':'<div class="empty">لا توجد حسابات</div>')}${addRow(sec)}</div></div>`;
   }).join('');
   $app.innerHTML=`<div class="page organized-page">
-    <div class="org-title"><h1>الحسابات</h1><button id="editBtn" class="org-action">${editMode?'تم':'تعديل'}</button></div>
+    ${pageHeader('الحسابات',`<button id="editBtn" class="org-action">${editMode?'تم':'تعديل'}</button>`)}
     <label class="search">${svg('search',2)}<input id="accountQuery" type="search" aria-label="بحث في الحسابات" placeholder="بحث في الحسابات والروابط" value="${esc(accountQuery)}"></label>
     <div class="card"><button class="row" id="subEntry">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>التقويم والتجديدات والمصاريف</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
     <div id="accountGroups" class="org-controls"></div>
@@ -918,7 +919,7 @@ function pageAccounts(){
 /* ---------- notes ---------- */
 function pageNotes(){
   $app.innerHTML=`<div class="page organized-page">
-    <div class="org-title"><h1>الملاحظات</h1><button id="newNote" class="org-action">+ ملاحظة</button></div>
+    ${pageHeader('الملاحظات','<button id="newNote" class="org-action">+ ملاحظة</button>')}
     <label class="search">${svg('search',2)}<input id="noteQuery" type="search" aria-label="بحث في الملاحظات" placeholder="بحث في الملاحظات" value="${esc(noteQuery)}"></label>
     <div class="org-filter"><select id="noteCategory" aria-label="تصنيف الملاحظات">${orgOptions(HubOrganization.NOTE_CATEGORIES,noteCategory)}</select></div>
     <div class="card org-list" id="noteList"></div>
@@ -969,7 +970,7 @@ async function pageSettings(){
   const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
   const r = (id, ic, c, t, sub, cls = '') => `<button class="row ${cls}" id="${id}">${tile({k:ic, c})}<span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${cls?'':`<span class="end">${svg('chev', 2.2)}</span>`}</button>`;
   $app.innerHTML = `<div class="page organized-page">
-    <div class="org-title"><h1>الإعدادات</h1></div>
+    ${pageHeader('الإعدادات')}
     <div class="grp"><div class="gh"><h2>الأمان</h2></div><div class="card">
       <div class="row" style="cursor:default">${tile({k:'face', c:'#34C759'})}<span class="tx"><b>Face ID</b><small id="bioSub">${bioOn ? 'مفعّل' : 'افتح الهب بوجهك'}</small></span><span class="end" style="margin-right:0;padding-right:0"><button class="switch ${bioOn?'on':''}" id="bioT" role="switch" aria-checked="${bioOn}" aria-label="Face ID"></button></span></div>
       ${r('pinc', 'key', '#8E8E93', 'تغيير الرقم السري')}
@@ -1370,7 +1371,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function showVaultUnavailable(message){
-  $tabs.hidden=true; $app.innerHTML='<div class="page"><div class="big"><h1>الهب مقفل</h1></div><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
+  $tabs.hidden=true; $app.innerHTML='<div class="page"><header class="hub-page-head"><div class="hub-title-line"><h1>الهب مقفل</h1></div></header><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
   document.getElementById('vaultRetry').onclick=startVault;
 }
 async function openVaultAfterRecovery(){

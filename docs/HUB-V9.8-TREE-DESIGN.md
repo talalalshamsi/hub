@@ -1,0 +1,13 @@
+# TALAL HUB V9.8 — shared tree design
+
+Based on the V9.7 draft PR #8, HEAD `6c3099b9001d3ad709c4867d723adedf309598ff`. The owner asked to unify all pages before release and provided a hierarchy reference on 26 December 2026.
+
+- Root: TALAL HUB (opens its existing project detail).
+- First level: INCIRA, MY HOME 360, UAE Calendar, Jamiya, Almazaji, Subscriptions; custom projects remain visible. Subscriptions opens the existing calendar, not a new data store.
+- INCIRA keeps its four existing independent workspaces.
+- Shared title component, consistent cards, buttons, fields, sheet styles, navigation, desktop/mobile width, focus indicators, system dark/light palette, reduced motion.
+- All data IDs, migrations, encryption, backup logic, public and private link defaults are unchanged. No new dependencies or external services.
+- Offline cache updated to V9.8 and includes the new stylesheet; unrelated caches remain isolated.
+- Automated checks: node unit suite; visual/navigation browser regression covering tree branches, all six pages, 320/390/1280 px, dark/light, cached design and offline reload; existing data/backup/subscription/organization browser suites. The browser binaries were not installed in this local environment; GitHub CI must verify the browser checks.
+- Release gate: review the exact draft head, verify actual iPhone appearance, receive owner approval for deployment/merge. Keep current private test V9.7 until approved; this change does not deploy anything.
+- Rollback: revert the V9.8 change set, keeping V9.7's encrypted data and private override file.
