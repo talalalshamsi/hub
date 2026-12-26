@@ -1,8 +1,15 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const engine=process.env.HUB_BROWSER==='webkit'?webkit:chromium;
-const base=process.env.HUB_TEST_URL||'http://127.0.0.1:8765';
+const root=path.resolve(__dirname,'..');
+const assets=new Set(['index.html','command-center.css','hub-design.css','command-center.js','github-live.css','github-live.js','hub-owner-links.js','hub-organization.js','subscriptions.js','subscriptions-ui.js','manifest.json','sw.js','icon-192.png','icon-512.png']);
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
+function makeServer(){
+ return http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';if(!assets.has(name)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(name)]});res.end(fs.readFileSync(path.join(root,name)))});
+}
+function stopServer(server){return new Promise(resolve=>{if(!server.listening)return resolve();server.close(resolve);server.closeAllConnections?.()})}
 const labels={home:'المشاريع',docs:'الأوراق',accounts:'الحسابات',notes:'الملاحظات',settings:'الإعدادات'};
 const projects=['incira','my-home','uae-calendar','jamiya','almazaji'];
 const log=x=>console.log('PASS '+x);
@@ -10,6 +17,8 @@ const log=x=>console.log('PASS '+x);
  const browser=await engine.launch(engine===chromium?{args:['--no-sandbox'],executablePath:process.env.CHROMIUM_PATH||undefined}:{});
  try {
  for(const colorScheme of ['dark','light']){
+  const server=makeServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const base='http://127.0.0.1:'+server.address().port;
   const ctx=await browser.newContext({colorScheme,viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
   try {
    await ctx.route('https://api.github.com/**',r=>r.abort());
@@ -57,10 +66,10 @@ const log=x=>console.log('PASS '+x);
    await page.evaluate(()=>navigator.serviceWorker.ready);
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
    assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8')).match('./hub-design.css')),true);
-   await ctx.setOffline(true);await page.reload();await pin();await page.locator('.cc-tree').waitFor();
+   await stopServer(server);await assert.rejects(fetch(base));await page.reload({waitUntil:'domcontentloaded'});await page.locator('#go').waitFor();await pin();await page.locator('.cc-tree').waitFor();
    assert.equal(await page.locator('.cc-root').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(33, 72, 87)');
    assert.deepEqual(errors,[]);log(colorScheme+' offline design cached and no UI errors');
-  }finally{await ctx.close()}
+  }finally{await ctx.close();await stopServer(server)}
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
