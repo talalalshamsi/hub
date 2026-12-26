@@ -30,7 +30,9 @@ let ccBusy = false;
 function ccReset(){ccAdding=false;ccAddError='';ccView={project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};}
 function ccIsExcluded(item){
   const name=String(item?.t??'').trim().toLowerCase();
-  return /^(?:hr(?: management)?|family tree|إجازات الموظفين|ادارة الموظفين|إدارة الموظفين|شجرة العائلة|عائلة الشامسي|شجرة عائلة الشامسي)(?:$|\s*[–—:])/.test(name);
+  // Retired shortcuts are hidden even from old encrypted vaults and restored backups.
+  return /^(?:مصاريف|المصاريف|تطبيق المصاريف|قهوتي)$/.test(name) ||
+  /^(?:hr(?: management)?|family tree|إجازات الموظفين|ادارة الموظفين|إدارة الموظفين|شجرة العائلة|عائلة الشامسي|شجرة عائلة الشامسي)(?:$|\s*[–—:])/.test(name);
 }
 function ccWebUrl(value){
   try{const u=new URL(String(value??'').trim());return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}

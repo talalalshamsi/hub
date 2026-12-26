@@ -14,3 +14,16 @@ test('unified overview renders both links, both work areas, and no home content'
 
 test('new workspaces and custom projects preserve prior data without sharing records',()=>{const r=evaluate('(()=>{let d={commandCenter:{custom:[{id:"custom-12345678-1234-1234-1234-123456789abc",name:"My project",description:"Test area"},{id:"__proto__",name:"bad"},{id:"custom-aaaaaaaaaaaaaaaa",name:"Family Tree"}],projects:{"incira-pro":{items:[{id:"old",title:"old record"}],history:[]}}}};ccMigrate(d);ccMigrate(d);return {groups:ccProjects(d).map(x=>x.id),data:d.commandCenter.projects}})()');assert.equal(r.groups.length,7);assert.equal(r.data['incira-pro'].items[0].title,'old record');for(const k of ['incira-marketing','incira-studio','my-home','uae-calendar','jamiya','almazaji','custom-12345678-1234-1234-1234-123456789abc'])assert.equal(r.data[k].items.length,0);assert.equal(Object.hasOwn(r.data,'__proto__'),false);});
 test('custom definition IDs are deduplicated, excluded projects ignored, legacy definitions retained',()=>{const r=evaluate('(()=>{const d={commandCenter:{custom:[{id:"custom-1234567890abcdef",name:"One"},{id:"custom-1234567890abcdef",name:"Duplicate"},{id:"custom-aaaaaaaaaaaaaaaa",name:"HR Management"}]}};ccMigrate(d);return {groups:ccProjects(d),custom:d.commandCenter.custom}})()');assert.equal(r.groups.length,7);assert.equal(r.groups.at(-1).name,'One');assert.equal(r.custom.length,3);});
+
+test('retired Masarif and Qahwati shortcuts are filtered, not other services or saved records',()=>{
+  const r=evaluate('(()=>{const d={sections:{projects:[{t:"مصاريف",u:"https://example.test/expense"},{t:"قهوتي",u:""},{t:"جمعيتي"},{t:"تقويم الإمارات"},{t:"مكتبي الشخصي"},{t:"مصاريف المشروع"}]}};ccMigrate(d);return {visible:d.sections.projects.filter(x=>!ccIsExcluded(x)).map(x=>x.t),stored:d.sections.projects.length,aliases:["المصاريف","تطبيق المصاريف","قهوتي"].map(t=>ccIsExcluded({t})),custom:ccIsExcluded({t:"الاشتراكات"})}})()');
+  assert.deepEqual(r.visible,['جمعيتي','تقويم الإمارات','مكتبي الشخصي','مصاريف المشروع']);assert.equal(r.stored,6);assert.deepEqual(r.aliases,[true,true,true]);assert.equal(r.custom,false);
+});
+test('fresh setup and old vault UI both exclude retired app links',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const defaults=html.slice(html.indexOf('const DEFAULT ='),html.indexOf('const SECTION_NAMES'));
+  assert.doesNotMatch(defaults,/t:'(?:مصاريف|قهوتي)'/);
+  assert.match(html,/S\.projects\.map\(\(it,i\)=>ccIsExcluded\(it\)\?'':rowItem/);
+  assert.match(html,/k==='projects'&&ccIsExcluded\(it\)/);
+  assert.match(html,/quick\('rOffice','wallet','مكتبي الشخصي'/);
+});

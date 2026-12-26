@@ -304,7 +304,7 @@ button{cursor:pointer}
 <script src="subscriptions-ui.js"></script>
 <script>
 'use strict';
-const VERSION = '٩.٤';
+const VERSION = '٩.٥';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -320,9 +320,7 @@ const DEFAULT = {
     projects: [
       {t:'حاسبة الطباعة ثلاثية الأبعاد', s:'احسب التكلفة والسعر', u:'https://talalalshamsi.github.io/print3d-calc/'},
       {t:'جمعيتي', s:'الأعضاء والأسهم والاستلام', u:'https://talalalshamsi.github.io/jamiya/'},
-      {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'},
-      {t:'مصاريف', s:'', u:''},
-      {t:'قهوتي', s:'', u:''}
+      {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'}
     ],
     taraf: [
       {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
