@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 function worker() {
   const events = {}, deleted = [], lookedUp = [], written = [];
-  const cacheNames = ['hub-v8', 'hub-v9-1', 'hub-v9-subscriptions', 'hub-v9-subscriptions-payment-history', 'hub-v9-subscriptions-isolated-cache', 'hub-v9-3', 'incira-pro-v54', 'other-cache'];
+  const cacheNames = ['hub-v8', 'hub-v9-1', 'hub-v9-subscriptions', 'hub-v9-subscriptions-payment-history', 'hub-v9-subscriptions-isolated-cache', 'hub-v9-3', 'hub-v9-4', 'incira-pro-v54', 'other-cache'];
   const scope = 'https://example.test/hub/';
   const current = {match: async request => {lookedUp.push(request); return 'current cached response';}, put: async (...args) => {written.push(args);}};
   const caches = {keys: async () => cacheNames, delete: async name => {deleted.push(name);return true;}, open: async () => current,
@@ -19,7 +19,7 @@ test('activating subscriptions worker only removes old Hub caches, never other p
   const w=worker();let pending;
   w.events.activate({waitUntil(p){pending=p;}});
   await pending;
-  assert.deepEqual(w.deleted.sort(), ['hub-v8','hub-v9-1','hub-v9-subscriptions','hub-v9-subscriptions-payment-history','hub-v9-subscriptions-isolated-cache'].sort());
+  assert.deepEqual(w.deleted.sort(), ['hub-v8','hub-v9-1','hub-v9-3','hub-v9-subscriptions','hub-v9-subscriptions-payment-history','hub-v9-subscriptions-isolated-cache'].sort());
 });
 
 test('out-of-scope requests are not intercepted by the Hub worker', () => {

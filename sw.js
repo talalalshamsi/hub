@@ -1,4 +1,4 @@
-const CACHE = 'hub-v9-3';
+const CACHE = 'hub-v9-4';
 const FILES = ['./', './index.html', './command-center.css', './command-center.js', './github-live.css', './github-live.js', './subscriptions.js', './subscriptions-ui.js', './manifest.json', './icon-192.png', './icon-512.png'];
 // CacheStorage is shared by all applications on this origin (including GitHub Pages).
 const ownsCache = name => /^hub-v\d+(?:-\d+|-subscriptions(?:-payment-history|-isolated-cache)?)?$/.test(name);

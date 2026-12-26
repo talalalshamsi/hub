@@ -261,6 +261,36 @@ button{cursor:pointer}
 .sub-form select{flex:1;min-width:0;border:0;background:var(--bg2);color:var(--ink);font:inherit;height:46px}
 .sub-error{color:var(--red);font-size:14px;padding:0 16px}
 
+
+/* V9.4 project-first shell. Existing vault and business functions are unchanged. */
+.hub-home{max-width:1060px;gap:16px;padding-top:calc(18px + env(safe-area-inset-top))}
+.hub-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hub-brand{font-size:12px;font-weight:750;letter-spacing:.14em;color:var(--ink2);direction:ltr;display:inline-block}
+.hub-header h1{font-size:30px;line-height:1.15;margin:5px 0 3px;letter-spacing:-.5px}
+.hub-header p{margin:0;font-size:14px;color:var(--ink2)}
+.hub-header-lock{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--sep);border-radius:15px;background:var(--bg2);color:var(--ink)}
+.hub-header-lock svg{width:21px;height:21px}
+.hub-search{height:46px;background:var(--bg2);border:1px solid var(--sep);border-radius:15px;padding:0 13px}
+.hub-search input{font-size:16px}
+.hub-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.hub-section-heading h2{font-size:20px;margin:0;font-weight:700}
+.hub-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hub-quick{background:var(--bg2);color:var(--ink);border:1px solid var(--sep);border-radius:14px;display:flex;align-items:center;gap:9px;padding:11px 9px;text-align:right;min-height:72px;min-width:0}
+.hub-quick>span:last-child{min-width:0;display:grid;gap:3px}
+.hub-quick b{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.hub-quick small{font-size:13px;color:var(--ink2);line-height:1.3;overflow-wrap:anywhere}
+.hub-quick-icon{display:grid;place-items:center;color:#13776d;background:#e1f1ec;border-radius:10px;flex:none;width:33px;height:33px}
+.hub-quick-icon svg{width:19px;height:19px}
+.hub-extra{background:var(--bg2);border:1px solid var(--sep);border-radius:14px;padding:0 12px}
+.hub-extra>summary{padding:13px 2px;min-height:46px;font-weight:600;font-size:15px;cursor:pointer}
+.hub-extra[open]{padding-bottom:12px}
+.hub-extra .hub-section-heading{margin-top:8px}
+.hub-extra .link{border:0;background:none;color:var(--blue);padding:8px;min-height:44px;font-size:15px}
+.tabs[hidden]{display:none!important}
+.tabs button{min-height:48px;font-size:11.5px}
+.tabs button.on{font-weight:700}
+@media(min-width:800px){.hub-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.page,.jig .app .ai{animation:none}}
 </style>
 </head>
 <body>
@@ -274,7 +304,7 @@ button{cursor:pointer}
 <script src="subscriptions-ui.js"></script>
 <script>
 'use strict';
-const VERSION = '٩.٣';
+const VERSION = '٩.٤';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -323,7 +353,7 @@ const DEFAULT = {
   ],
   notes: ''
 };
-const SECTION_NAMES = {projects:'تطبيقاتي', taraf:'ترف', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
+const SECTION_NAMES = {projects:'روابط التطبيقات', taraf:'INCIRA', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
 const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
 function migrate(){
   if(!Array.isArray(DATA.subscriptions)) DATA.subscriptions = [];
@@ -680,7 +710,7 @@ document.addEventListener('keydown', e => { if(lockKeys && !document.getElementB
 
 /* ---------- tabs ---------- */
 const TABS = [
-  ['home', 'الرئيسية', 'homeF'],
+  ['home', 'المشاريع', 'homeF'],
   ['docs', 'الأوراق', 'docsF'],
   ['accounts', 'الحسابات', 'at'],
   ['notes', 'الملاحظات', 'note'],
@@ -723,84 +753,64 @@ function pageHome(){
   const S = DATA.sections;
   const date = new Date().toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
   const fl = flaggedDocs();
-  const dated = []; DATA.members.forEach(m => m.docs.forEach(d => { if(d.d && daysTo(d.d) >= 0) dated.push({d, m}); }));
-  dated.sort((a,b) => a.d.d.localeCompare(b.d.d));
   const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
   const docsN = DATA.members.reduce((n, m) => n + m.docs.length, 0);
-  let wRenew;
-  if(fl.length){ const f = fl[0], dd = daysTo(f.d.d); wRenew = {c:'var(--red)', ic:'bell', t:'تجديد', b: AR(fl.length), s: fl.length === 1 ? `${f.d.t}، ${dd < 0 ? 'منتهية' : `باقي ${AR(dd)} يوم`}` : `أوراق تحتاج تجديد، أولها ${f.d.t}`}; }
-  else if(dated.length){ const n = dated[0]; wRenew = {c:'var(--green)', ic:'check', t:'الأوراق', b:'سارية', s:`أقرب تجديد: ${n.d.t}، ${arDate(n.d.d)}`}; }
-  else wRenew = {c:'var(--orange)', ic:'cal', t:'الأوراق', b: AR(docsN), s:'ورقة. ضيف تواريخ الانتهاء عشان أذكّرك'};
   const wBk = bkDays === null ? {c:'var(--orange)', b:'—', s:'ما أخذت نسخة احتياطية. اضغط هنا'}
     : {c: bkDays > 30 ? 'var(--orange)' : 'var(--blue)', b: bkDays === 0 ? 'اليوم' : `${AR(bkDays)} يوم`, s: bkDays > 30 ? 'من آخر نسخة. اضغط وخذ وحدة' : 'من آخر نسخة احتياطية'};
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><small>${esc(date)}</small><h1>${greet()} طلال</h1></div>
-    <label class="search">${svg('search', 2.2)}<input id="q" type="search" placeholder="ابحث في الهب" aria-label="بحث" value="${esc(query)}"></label>
+  const quick=(id,ic,title,sub)=>`<button class="hub-quick" id="${id}" type="button"><span class="hub-quick-icon">${svg(ic,1.8)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
+  $app.innerHTML = `<div class="page hub-home">
+    <div class="hub-header"><div><small class="hub-brand">TALAL HUB</small><h1>${greet()} طلال</h1><p>${esc(date)}</p></div><button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button></div>
+    <label class="search hub-search">${svg('search', 2.2)}<input id="q" type="search" placeholder="بحث في المشاريع، السجلات والروابط" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
     ${ccRender()}
-    <div class="hq">
-      <div class="hqbar"><span class="hqclock"><b id="hqClock"></b><small id="hqDay"></small></span><div class="hqtick" aria-live="polite"><div id="hqTick">${esc(greet())} طلال، الهب جاهز.</div></div></div>
-      <div class="rooms">
-        <button class="rm ${fl.length?'alert':(dated.length?'ok':'warn')}" id="wRenew"><span class="art"><span class="safe"></span></span><b>خزنة الأوراق</b><span class="st"><i></i>${fl.length?`${AR(fl.length)} تحتاج تجديد`:(dated.length?'كلها سارية':`${AR(docsN)} ورقة`)}</span><small>${esc(wRenew.s)}</small></button>
-        <button class="rm ok" id="rOffice"><span class="art"><span class="mini"><span style="--c:#d48cc0"></span><span style="--c:#6fd39d"></span><span style="--c:#e0b252"></span></span></span><b>مكتبي الشخصي</b><span class="st"><i></i>رابط خارجي</span><small>المصاريف والديون والتقارير</small></button>
-        <button class="rm ok" id="rAcc"><span class="art"><span class="ids"><i></i><i></i><i></i></span></span><b>الحسابات</b><span class="st"><i></i>${AR(S.taraf.length + S.social.length + S.accounts.length)} حساب</span><small>ترف والتواصل والحسابات الشخصية</small></button>
-        <button class="rm ${S.projects.some(x=>!ccIsExcluded(x)&&!x.u)?'warn':'ok'}" id="rApps"><span class="art"><span class="tiles">${['#007AFF','#FF9500','#34C759','#AF52DE','#FF2D55','#30B0C7'].map(c=>`<i style="background:${c}"></i>`).join('')}</span></span><b>الأدوات والروابط</b><span class="st"><i></i>${AR(S.projects.filter(x=>!ccIsExcluded(x)).length)} رابط</span><small>${S.projects.some(x=>!ccIsExcluded(x)&&!x.u)?'فيه تطبيق بدون رابط':'كلها بروابطها'}</small></button>
-        <button class="rm ${DATA.notes?'ok':'warn'}" id="rNotes"><span class="art"><span class="book"></span><span class="pen"></span></span><b>الملاحظات</b><span class="st"><i></i>${DATA.notes?'فيها كلام':'فاضية'}</span><small>${esc((DATA.notes||'اكتب أي شي تبي تتذكره').split('\n')[0].slice(0,40))}</small></button>
-        <button class="rm ${bkDays===null||bkDays>30?'warn':'ok'}" id="wBk"><span class="art"><span class="cl"></span></span><b>النسخة الاحتياطية</b><span class="st"><i></i>${esc(wBk.b)}</span><small>${esc(wBk.s)}</small></button>
+    <section class="hub-services" aria-label="الخدمات الشخصية"><div class="hub-section-heading"><h2>خدماتي</h2></div>
+      <div class="hub-quick-grid">
+        ${quick('wRenew','docsF','الأوراق',fl.length?`${AR(fl.length)} تحتاج تجديد`:`${AR(docsN)} ورقة`)}
+        ${quick('rAcc','at','الحسابات',`${AR(S.taraf.length+S.social.length+S.accounts.length)} حساب`)}
+        ${quick('subHome','repeat','الاشتراكات','التجديدات والمصاريف')}
+        ${quick('rNotes','note','الملاحظات',DATA.notes?'ملاحظة محفوظة':'إضافة ملاحظة')}
+        ${quick('rOffice','wallet','مكتبي الشخصي','المصاريف والتقارير')}
+        ${quick('wBk','cloud','النسخة الاحتياطية',wBk.s)}
       </div>
-    </div>
-    <div class="card"><button class="row" id="subHome">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>شوف تجديدات الشهر ومصاريفك المتكررة</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
-    <div class="grp" id="appsGrp"><div class="gh lg"><h2>أدوات وروابط شخصية</h2></div>
-      <div class="apps ${editMode?'jig':''}">${S.projects.map((it,i) => { if(ccIsExcluded(it))return ''; const ic = iconFor(it.t, it.u, i); return `<button class="app" data-sec="projects" data-i="${i}"><span class="ai" style="background:${ic.c}">${svg(ic.k, 1.8)}</span>${!it.u?'<span class="dotb">!</span>':''}<span class="al">${esc(it.t)}</span></button>`; }).join('')}
-      ${editMode ? `<button class="app plus" data-add="projects"><span class="ai">${svg('plus', 2.2)}</span><span class="al">إضافة</span></button>` : ''}</div>
-      ${S.projects.some(x => !x.u) && !editMode ? '<p class="foot">العلامة الحمراء يعني التطبيق ما له رابط. اضغط عليه وحط رابطه.</p>' : ''}
-    </div>
-    <div class="grp"><div class="gh lg"><h2>${SECTION_NAMES.quick}</h2></div>
-      <div class="card">${S.quick.map((it,i) => rowItem('quick', it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي</div>')}${addRow('quick')}</div>
-    </div>`}
+    </section>
+    <details class="hub-extra" id="appsGrp" ${editMode?'open':''}><summary>روابط وأدوات إضافية</summary>
+      <div class="hub-section-heading"><h2>روابط التطبيقات</h2><button class="link" id="editBtn" type="button">${editMode?'تم':'تعديل'}</button></div>
+      <div class="card">${S.projects.map((it,i)=>ccIsExcluded(it)?'':rowItem('projects',it,i)).join('')}${addRow('projects','إضافة رابط')}</div>
+      <div class="hub-section-heading"><h2>${SECTION_NAMES.quick}</h2></div>
+      <div class="card">${S.quick.map((it,i)=>rowItem('quick',it,i)).join('')||(editMode?'':'<div class="empty">لا توجد روابط</div>')}${addRow('quick','إضافة رابط')}</div>
+    </details>`}
   </div>`;
   bindEdit(); bindRows(); ccBind(); ghMount();
   const qi = document.getElementById('q');
   qi.oninput = () => { query = qi.value; const pos = qi.selectionStart; render(); const n = document.getElementById('q'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
   $app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => {
     const h = b.dataset;
+    if(h.project){
+      ccReset();ccView.project=h.project;
+      if(h.record){ccView.edit=h.record;ccView.form='item';}
+      query='';render();document.getElementById('cc-detail')?.scrollIntoView({block:'start'});return;
+    }
     if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; render(); openDoc(+h.d); return; }
     if(h.hit) openUrl(h.hit); else { const [sec, i] = h.si.split(':'); query = ''; render(); editItem(sec, +i); }
   });
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
   const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
+  go('homeLock', lock);
   go('subHome', openSubscriptions);
   go('rOffice', () => openUrl(OFFICE_URL));
   go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
   go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
-  go('rApps', () => { const g = document.getElementById('appsGrp'); if(g) g.scrollIntoView({behavior:'smooth', block:'start'}); });
-  const news = [];
-  if(fl.length) news.push(`🔴 ${fl[0].d.t} (${fl[0].m.name}) تحتاج تجديد`);
-  else if(dated.length) news.push(`🟢 أقرب تجديد: ${dated[0].d.t}، ${arDate(dated[0].d.d)}`);
-  news.push(bkDays === null ? '☁️ ما أخذت نسخة احتياطية للحين' : `☁️ آخر نسخة احتياطية: ${bkDays === 0 ? 'اليوم' : 'قبل ' + AR(bkDays) + ' يوم'}`);
-  news.push(`📁 عندك ${AR(CC_PROJECTS.length)} مشاريع معتمدة و${AR(docsN)} ورقة محفوظة`);
-
-  HQ_NEWS = news; hqClock();
 }
 const OFFICE_URL = 'https://claude.ai/artifact/RaT2fZJ1nrKtj7vZrqx9Qf';
-let HQ_NEWS = [], hqI = 0;
-function hqClock(){
-  const c = document.getElementById('hqClock'); if(!c) return;
-  const now = new Date();
-  c.textContent = now.toLocaleTimeString('ar-AE', {hour:'numeric', minute:'2-digit'});
-  document.getElementById('hqDay').textContent = now.toLocaleDateString('ar-AE', {weekday:'long', day:'numeric', month:'long'});
-}
-setInterval(hqClock, 20000);
-setInterval(() => {
-  const t = document.getElementById('hqTick'); if(!t || !HQ_NEWS.length) return;
-  hqI = (hqI + 1) % HQ_NEWS.length;
-  const d = document.createElement('div'); d.id = 'hqTick'; d.textContent = HQ_NEWS[hqI]; t.replaceWith(d);
-}, 4500);
 function searchResults(){
   const q = query.trim().toLowerCase(); if(!q) return '';
   const hits = [];
+  for(const group of ccProjects()){
+    if([group.name,group.description].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(group.id)}">${tile({k:'brief',c:'#0e766e'})}<span class="tx"><b>${esc(group.name)}</b><small>مشروع · ${esc(group.description)}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);
+    if(group.workspaces.length>1)for(const id of group.workspaces){const w=ccWorkspaces().find(d=>d.id===id);if([w.name,w.description].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(id)}">${tile({k:'brief',c:'#0e766e'})}<span class="tx"><b>${esc(w.name)}</b><small>${esc(group.name)} · قسم مستقل</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
+    for(const i of ccGroupItems(group)){if([i.title,i.details,i.evidence].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(i.project)}" data-record="${esc(i.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_STATUS[i.status]||'غير محدد')}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
+  }
   for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if(k==='projects'&&ccIsExcluded(it))return; if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
   DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
   return `<div class="grp"><div class="gh"><h2>النتائج</h2></div><div class="card">${hits.join('') || '<div class="empty">ما لقيت شي</div>'}</div></div>`;

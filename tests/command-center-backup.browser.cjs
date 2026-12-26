@@ -34,6 +34,13 @@ async function addTask(page, project, title){
     await page.locator('#commandCenter').waitFor();
     await addTask(page,'incira-pro','Synthetic INCIRA backup sentinel');
     await addTask(page,'my-home','Synthetic HOME backup sentinel');
+    await page.locator('#cc-add-project').click();
+    await page.locator('#cc-project-form [name=name]').fill('Synthetic custom backup project');
+    await page.locator('#cc-project-form button[type=submit]').click();
+    await page.locator('#cc-detail').getByRole('heading',{name:'Synthetic custom backup project'}).waitFor();
+    const customId=await page.locator('.cc-project.selected [data-cc-project]').getAttribute('data-cc-project');
+    await addTask(page,customId,'Synthetic custom backup record');
+    await addTask(page,'incira-studio','Synthetic studio backup record');
     await page.locator('#subHome').click();
     await page.locator('#subAdd').click();
     await page.locator('#subName').fill('Synthetic subscription backup sentinel');
@@ -48,7 +55,7 @@ async function addTask(page, project, title){
     const buffer=fs.readFileSync(await download.path());
     const text=buffer.toString('utf8'), parsed=JSON.parse(text);
     assert.equal(parsed.app,'hub'); assert.ok(parsed.data.ct&&parsed.data.iv&&parsed.wrap);
-    assert.doesNotMatch(text,/Synthetic INCIRA backup sentinel|Synthetic HOME backup sentinel|Synthetic legacy note|Synthetic subscription backup sentinel/);
+    assert.doesNotMatch(text,/Synthetic INCIRA backup sentinel|Synthetic HOME backup sentinel|Synthetic legacy note|Synthetic subscription backup sentinel|Synthetic custom backup project|Synthetic custom backup record|Synthetic studio backup record/);
     console.log('PASS encrypted download contains no plaintext project records or notes');
     await source.close();
     const target=await context(browser), restored=await target.newPage();
@@ -66,6 +73,14 @@ async function addTask(page, project, title){
     assert.equal(await restored.locator('.cc-item').getByText('Synthetic HOME backup sentinel',{exact:true}).count(),1);
     assert.equal(await restored.locator('.cc-item').getByText('Synthetic INCIRA backup sentinel',{exact:true}).count(),0);
     console.log('PASS encrypted backup restores both independent project workspaces');
+    await restored.locator('[data-cc-project="'+customId+'"]').click();
+    assert.equal(await restored.locator('#cc-detail').getByRole('heading',{name:'Synthetic custom backup project'}).count(),1);
+    assert.equal(await restored.locator('#cc-records').getByText('Synthetic custom backup record',{exact:true}).count(),1);
+    assert.equal(await restored.locator('#cc-records').getByText('Synthetic studio backup record',{exact:true}).count(),0);
+    await restored.locator('[data-cc-project="incira"]').click();await restored.locator('.cc-incira-nav [data-cc-workspace="incira-studio"]').click();
+    assert.equal(await restored.locator('#cc-records').getByText('Synthetic studio backup record',{exact:true}).count(),1);
+    assert.equal(await restored.locator('#cc-records').getByText('Synthetic custom backup record',{exact:true}).count(),0);
+    console.log('PASS encrypted backup restores custom project and new INCIRA area independently');
     await restored.locator('[data-tab=notes]').click();
     assert.equal(await restored.locator('textarea').inputValue(),'Synthetic legacy note');
     console.log('PASS encrypted backup restores legacy notes');
@@ -83,7 +98,7 @@ async function addTask(page, project, title){
     await restored.getByText('تم استرجاع النسخة.',{exact:false}).waitFor();await restored.locator('#sOk').click();await pin(restored);
     await restored.locator('[data-tab=notes]').click();assert.equal(await restored.locator('textarea').inputValue(),'Synthetic legacy v1 note');
     await restored.locator('[data-tab=home]').click();
-    await restored.locator('#commandCenter').waitFor();assert.equal(await restored.locator('.cc-project').count(),3);
+    await restored.locator('#commandCenter').waitFor();assert.equal(await restored.locator('.cc-project').count(),6);
     assert.equal(await restored.getByText('Synthetic legacy link',{exact:true}).count(),1);
     await restored.locator('#subHome').click();assert.equal(await restored.locator('.sub-event-main').count(),0);
     assert.equal(await restored.evaluate(async()=>await (await getFile('legacy-synth-file')).blob.text()),'Synthetic attachment content');
