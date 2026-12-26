@@ -1052,19 +1052,97 @@ function exportCalendar(){
 }
 function lock(){ if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
 
-document.getElementById('importFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+/* ---------- authenticated backup restore (validate before any mutation) ---------- */
+function backupObject(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function backupCipher(x){
+  return backupObject(x) && typeof x.iv === 'string' && typeof x.ct === 'string' &&
+    unb64(x.iv).length === 12 && unb64(x.ct).length >= 16;
+}
+async function verifyBackup(j, pin){
+  if(!backupObject(j) || j.app !== 'hub' || ![undefined,1,2].includes(j.v) ||
+    typeof j.salt !== 'string' || unb64(j.salt).length !== 16 || !backupCipher(j.data) ||
+    (j.v === 2 && !j.wrap) || (j.wrap && !backupCipher(j.wrap)) ||
+    (j.files !== undefined && !Array.isArray(j.files)) || !/^\d{6,8}$/.test(pin)) throw new Error('invalid backup');
+  const kek = await deriveKey(pin, unb64(j.salt));
+  let raw, key = kek;
+  try {
+    if(j.wrap){
+      raw = await aesDec(kek, j.wrap);
+      if(raw.length !== 32) throw new Error('invalid key');
+      key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    }
+    const plain = JSON.parse(dec.decode(await aesDec(key, j.data)));
+    if(!backupObject(plain) || !backupObject(plain.sections) ||
+      !Array.isArray(plain.members) || !plain.members.every(m => backupObject(m) &&
+        Array.isArray(m.docs) && m.docs.every(d => backupObject(d)))) throw new Error('invalid data');
+    for(const section of Object.values(plain.sections)){
+      if(!Array.isArray(section) || !section.every(backupObject)) throw new Error('invalid section');
+    }
+    const ids = new Set();
+    for(const f of j.files || []){
+      if(!backupObject(f) || typeof f.id !== 'string' || !f.id || ids.has(f.id) ||
+        !backupCipher(f.m) || !backupCipher(f)) throw new Error('invalid attachment');
+      ids.add(f.id);
+      const meta = JSON.parse(dec.decode(await aesDec(key, f.m)));
+      if(!backupObject(meta) || typeof meta.type !== 'string' || typeof meta.name !== 'string') throw new Error('invalid attachment metadata');
+      await aesDec(key, f);
+    }
+    for(const m of plain.members) for(const d of m.docs){
+      if(d.p !== undefined && (!Array.isArray(d.p) || !d.p.every(id => typeof id === 'string' && ids.has(id)))) throw new Error('missing attachment');
+    }
+    return j;
+  } finally { if(raw) raw.fill(0); }
+}
+async function commitBackup(j){
+  const keys = [LS_SALT, LS_DATA, LS_WRAP, LS_BIO, LS_FAIL];
+  const previous = new Map(keys.map(k => [k, localStorage.getItem(k)]));
   try{
-    const j = JSON.parse(await f.text());
-    if(j.app !== 'hub' || !j.salt || !j.data || !j.data.iv || !j.data.ct) throw 0;
-    [LS_WRAP, LS_BIO].forEach(k => localStorage.removeItem(k));
-    localStorage.setItem(LS_SALT, j.salt); localStorage.setItem(LS_DATA, JSON.stringify(j.data));
-    if(j.wrap) localStorage.setItem(LS_WRAP, JSON.stringify(j.wrap));
-    await clearFiles();
-    if(Array.isArray(j.files) && j.files.length) await idb('readwrite', st => { j.files.forEach(r => st.put(r)); });
-    lock();
-    alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
-  }catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب.'); }
+    localStorage.setItem(LS_SALT, j.salt);
+    localStorage.setItem(LS_DATA, JSON.stringify(j.data));
+    if(j.wrap) localStorage.setItem(LS_WRAP, JSON.stringify(j.wrap)); else localStorage.removeItem(LS_WRAP);
+    localStorage.removeItem(LS_BIO);
+    localStorage.removeItem(LS_FAIL);
+    // One IndexedDB transaction: an error rolls back both the clear and the writes.
+    await idb('readwrite', st => {
+      try { st.clear(); for(const f of j.files || []) st.put(f); }
+      catch(error){ st.transaction.abort(); throw error; }
+    });
+  }catch(error){
+    // Preserve the previous encrypted vault and its lock state when the write fails.
+    for(const k of keys) localStorage.removeItem(k);
+    for(const [k,value] of previous) if(value !== null) localStorage.setItem(k,value);
+    throw error;
+  }
+}
+/* ---------- end authenticated backup restore ---------- */
+
+let restoreBusy = false;
+document.getElementById('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f || restoreBusy) return;
+  let j;
+  try{ j = JSON.parse(await f.text()); if(!backupObject(j) || j.app !== 'hub') throw 0; }
+  catch(_){ alertSheet('الملف هذا مو نسخة احتياطية من الهب. ما تغيرت بياناتك.'); return; }
+  const p = sheet(sbar('إلغاء','تحقق من النسخة الاحتياطية','استرجاع') + '<div class="card"><div class="field"><label for="backupPIN">الرقم السري للنسخة</label><input id="backupPIN" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div></div><p class="foot">بنتحقق من النسخة والمرفقات قبل استبدال بيانات الجهاز. الرقم السري ما ينحفظ.</p><div class="err" id="backupError" style="text-align:center"></div>');
+  p.querySelector('#sNo').onclick = closeSheet;
+  p.querySelector('#sOk').onclick = async () => {
+    if(restoreBusy) return;
+    const input = p.querySelector('#backupPIN'), pin = input.value.trim();
+    input.value = '';
+    const message = p.querySelector('#backupError'), button = p.querySelector('#sOk');
+    restoreBusy = true; button.disabled = true; message.textContent = '';
+    try {
+      const checked = await verifyBackup(j, pin);
+      if(document.getElementById('sheet') !== p) return;
+      // Never replace the vault after a cancellation or an automatic lock.
+      if(!confirmBox('النسخة سليمة. استبدال بيانات هذا الجهاز بالنسخة؟')) return;
+      if(document.getElementById('sheet') !== p) return;
+      await commitBackup(checked);
+      lock();
+      alertSheet('تم استرجاع النسخة. افتح بالرقم السري حق النسخة. إذا كنت مفعّل Face ID، فعّله مرة ثانية من الإعدادات.');
+    }catch(_){
+      if(document.getElementById('sheet') === p) message.textContent = 'تعذّر التحقق أو الاسترجاع. تأكد من الرقم السري وسلامة النسخة.';
+    }finally{ restoreBusy = false; button.disabled = false; }
+  };
 };
 
 /* auto-lock after 2 minutes in background */
