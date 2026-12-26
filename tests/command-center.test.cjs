@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const code=fs.readFileSync(path.join(__dirname,'..','command-center.js'),'utf8');
-function evaluate(expr){const context=vm.createContext({URL,Date,crypto:globalThis.crypto});vm.runInContext(code,context);return JSON.parse(JSON.stringify(vm.runInContext(expr,context)));}
+function evaluate(expr,ownerLinks){const context=vm.createContext({URL,Date,crypto:globalThis.crypto,HUB_OWNER_LINKS:ownerLinks});vm.runInContext(code,context);return JSON.parse(JSON.stringify(vm.runInContext(expr,context)));}
 test('six project cards with four independent INCIRA areas',()=>{const r=evaluate('(()=>{let d={notes:"old"};ccMigrate(d);return {ids:CC_PROJECTS.map(p=>p.id),areas:CC_PROJECTS[0].workspaces,notes:d.notes,stats:ccStats(d.commandCenter.projects["incira-pro"].items)}})()');assert.deepEqual(r.ids,['incira','my-home','talal-hub','uae-calendar','jamiya','almazaji']);assert.deepEqual(r.areas,['incira-pro','incira-store','incira-studio','incira-marketing']);assert.equal(r.notes,'old');assert.equal(r.stats.pct,null);});
 test('migration is idempotent; existing records and unrelated fields retained',()=>{const r=evaluate('(()=>{const d={notes:"legacy",sections:{projects:[{t:"HR Management"}]}};ccMigrate(d);d.commandCenter.projects["my-home"].items.push({id:"1",cat:"task",title:"A"});d.commandCenter.projects["my-home"].url="https://example.org";ccMigrate(d);return d})()');assert.equal(r.notes,'legacy');assert.equal(r.sections.projects.length,1);assert.equal(r.commandCenter.projects['my-home'].url,'https://example.org');assert.equal(r.commandCenter.projects['my-home'].items[0].title,'A');assert.equal(r.commandCenter.projects['incira-pro'].items.length,0);});
 test('metrics count actual tasks only and approvals separately',()=>{const r=evaluate('ccStats([{cat:"task",status:"done"},{cat:"task",status:"active"},{cat:"next",status:"review"},{cat:"decision",status:"pending"},{cat:"issue",status:"blocked"},{cat:"test",status:"done"}])');assert.equal(r.tasks,3);assert.equal(r.done,1);assert.equal(r.pct,33);assert.equal(r.issues,1);assert.equal(r.decisions,1);assert.equal(r.review,1);});
@@ -26,4 +26,23 @@ test('fresh setup and old vault UI both exclude retired app links',()=>{
   assert.match(html,/S\.projects\.map\(\(it,i\)=>ccIsExcluded\(it\)\?'':rowItem/);
   assert.match(html,/k==='projects'&&ccIsExcluded\(it\)/);
   assert.match(html,/quick\('rOffice','wallet','مكتبي الشخصي'/);
+});
+
+test('public build only seeds public personal site and never contains private Home links',()=>{
+  const r=evaluate('(()=>{const d={};ccMigrate(d);return {home:d.commandCenter.projects["my-home"],personal:d.commandCenter.projects.almazaji,store:CC_RELATED_LINKS["incira-store"]}})()');
+  assert.equal(r.home.url,'');assert.equal(r.home.repo,'');assert.equal(r.personal.url,'https://almazaji.jadeclematis.chatgpt.site/');assert.equal(r.store[0].url,'https://shop.incira.ae/');
+  const placeholder=fs.readFileSync(path.join(__dirname,'..','hub-owner-links.js'),'utf8');assert.match(placeholder,/Object.freeze\(\{\}\)/);assert.doesNotMatch(code,/workers\.dev|github\.com\/talalalshamsi\/my-home-360/);
+});
+test('owner-only defaults fill blank old vault fields once, preserve custom links and intentional clears',()=>{
+  const links={'my-home':{url:'https://staging.example.test',repo:'https://repo.example.test'}};
+  const r=evaluate('(()=>{const d={commandCenter:{projects:{"my-home":{url:"",repo:"https://custom.example.test/",items:[{id:"preserve"}]},almazaji:{url:""}}}};ccMigrate(d);const p=d.commandCenter.projects["my-home"],first=p.url,repo=p.repo,name=d.commandCenter.projects.almazaji.url,label=ccLinkLabel(CC_WORKSPACES.find(x=>x.id==="my-home"),p.url);p.url="";d.commandCenter.projects.almazaji.url="";ccMigrate(d);return {first,repo,name,label,cleared:p.url,personalCleared:d.commandCenter.projects.almazaji.url,item:p.items[0]}})()',links);
+  assert.equal(r.first,'https://staging.example.test/');assert.equal(r.repo,'https://custom.example.test/');assert.equal(r.name,'https://almazaji.jadeclematis.chatgpt.site/');assert.match(r.label,/Staging/);assert.equal(r.cleared,'');assert.equal(r.personalCleared,'');assert.equal(r.item.id,'preserve');
+});
+test('owner-only links refuse unsafe URLs and credential-bearing URLs',()=>{
+  const r=evaluate('(()=>{const d={};ccMigrate(d);return d.commandCenter.projects["my-home"]})()',{'my-home':{url:'javascript:alert(1)',repo:'https://user:password@example.test/'}});
+  assert.equal(r.url,'');assert.equal(r.repo,'');
+});
+test('store and internal spaces present independently labelled safe links',()=>{
+  const r=evaluate('(()=>{globalThis.esc=s=>String(s??"");globalThis.DATA={};ccMigrate(DATA);return ccInciraOverview()})()');
+  assert.match(r,/فتح الموقع الرسمي/);assert.match(r,/متجر Shopify/);assert.match(r,/https:\/\/shop\.incira\.ae\//);assert.match(r,/مساحة مستقلة داخل الهب/);assert.match(r,/noopener noreferrer/);
 });

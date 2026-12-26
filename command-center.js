@@ -1,15 +1,26 @@
 'use strict';
 // Local project tracking: all records are saved through the parent Hub's encrypted DATA.
+// Owner-specific entry points can be supplied only by a private deployment, never the public repository.
+const CC_HOME_SEED=Object.freeze({
+  url:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.url),
+  repo:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.repo)
+});
+const CC_PERSONAL_SITE='https://almazaji.jadeclematis.chatgpt.site/';
+const CC_RELATED_LINKS=Object.freeze({
+  'incira-store':[{url:'https://shop.incira.ae/',label:'متجر Shopify'}],
+  'incira-studio':[{url:'https://shop.incira.ae/collections/3d-gifts',label:'منتجات 3D في المتجر'}],
+  'incira-marketing':[{url:'https://www.instagram.com/incira.ae/',label:'إنستغرام INCIRA'}]
+});
 const CC_WORKSPACES = Object.freeze([
   {id:'incira-pro',name:'INCIRA PRO',description:'الطلبات والطباعة والمخزون',icon:'◈',url:'https://talalalshamsi.github.io/print3d-calc/',repo:'https://github.com/talalalshamsi/print3d-calc'},
   {id:'incira-store',name:'INCIRA Store',description:'المتجر والمبيعات الإلكترونية',icon:'▤',url:'https://incira.ae/',repo:'https://github.com/talalalshamsi/incira'},
   {id:'incira-studio',name:'INCIRA 3D STUDIO',description:'التصاميم والنماذج والطباعة',icon:'◇',url:'',repo:''},
   {id:'incira-marketing',name:'INCIRA MARKETING',description:'الهوية والمحتوى والحملات',icon:'✦',url:'',repo:''},
-  {id:'my-home',name:'MY HOME 360',description:'إدارة بناء المنزل',icon:'⌂',url:'',repo:''},
+  {id:'my-home',name:'MY HOME 360',description:'إدارة بناء المنزل',icon:'⌂',url:CC_HOME_SEED.url,repo:CC_HOME_SEED.repo},
   {id:'talal-hub',name:'TALAL HUB',description:'الحسابات والخدمات',icon:'▦',url:'',repo:'https://github.com/talalalshamsi/hub'},
   {id:'uae-calendar',name:'تقويم الإمارات',description:'الإجازات والفعاليات',icon:'◷',url:'https://talalalshamsi.github.io/UAE-calendar/',repo:'https://github.com/talalalshamsi/UAE-calendar'},
   {id:'jamiya',name:'جمعيتي',description:'متابعة الجمعية والأعضاء',icon:'◎',url:'https://talalalshamsi.github.io/jamiya/',repo:'https://github.com/talalalshamsi/jamiya'},
-  {id:'almazaji',name:'المزاجي',description:'الهوية الشخصية والمحتوى والتصوير',icon:'✧',url:'',repo:''}
+  {id:'almazaji',name:'المزاجي',description:'الهوية الشخصية والمحتوى والتصوير',icon:'✧',url:CC_PERSONAL_SITE,repo:''}
 ]);
 // A project may contain multiple independent workspaces. Keep their existing IDs
 // and encrypted data keys intact so V9 records and backup archives remain compatible.
@@ -62,9 +73,33 @@ function ccMigrate(data){
     if(!Array.isArray(p.items))p.items=[];
     if(!Array.isArray(p.history))p.history=[];
   }
-  data.commandCenter={...old,projects};
+  // Only seed newly verified link defaults once, into empty fields. Existing
+  // manual links and later intentional clear operations must survive upgrades.
+  const seeds=old.linkSeedsV1&&typeof old.linkSeedsV1==='object'&&!Array.isArray(old.linkSeedsV1)?{...old.linkSeedsV1}:{};
+  for(const [id,fields] of Object.entries({'my-home':CC_HOME_SEED,almazaji:{url:CC_PERSONAL_SITE}})){
+    const p=projects[id];
+    for(const [field,value] of Object.entries(fields)){
+      const mark=id+':'+field;
+      if(!value||seeds[mark]===true)continue;
+      if(!p[field].trim())p[field]=value;
+      seeds[mark]=true;
+    }
+  }
+  data.commandCenter={...old,projects,linkSeedsV1:seeds};
 }
 function ccProject(id){return DATA.commandCenter.projects[id];}
+function ccLinkLabel(def,url){
+  if(def.id==='my-home'&&CC_HOME_SEED.url&&url===CC_HOME_SEED.url)return 'فتح نسخة الاختبار (Staging)';
+  if(def.id==='incira-store'&&url==='https://incira.ae/')return 'فتح الموقع الرسمي';
+  if(def.id==='almazaji'&&url===CC_PERSONAL_SITE)return 'فتح الموقع الشخصي';
+  return 'فتح التطبيق';
+}
+function ccRelatedLinks(id){
+  return (CC_RELATED_LINKS[id]||[]).map(link=>`<a class="cc-btn" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('');
+}
+function ccInternalInfo(id,url){
+  return !url&&['incira-studio','incira-marketing'].includes(id)?'<small>مساحة مستقلة داخل الهب · لا يوجد تطبيق خارجي مربوط</small>':'';
+}
 function ccGroupItems(project, data=DATA){
   return project.workspaces.flatMap(id=>{
     const workspace=ccWorkspaces(data).find(w=>w.id===id);
@@ -96,7 +131,7 @@ function ccInciraOverview(){
   const recent=[...items].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,20);
   const summaries=group.workspaces.map(id=>{
     const w=ccWorkspaces().find(x=>x.id===id), p=ccProject(id), st=ccStats(p.items), url=ccWebUrl(p.url), repo=ccWebUrl(p.repo);
-    return `<article class="cc-item"><b>${esc(w.name)}</b><p>${esc(w.description)}</p><small>${esc(p.version||'لم تسجل نسخة')} · ${esc(p.release||'لم تسجل حالة إصدار')}</small><small>${st.tasks-st.done} مهام مفتوحة · ${st.issues} مشكلات · ${st.decisions} قرارات معلقة</small><div class="cc-toolbar"><button class="cc-btn primary" type="button" data-cc-workspace="${id}">إدارة القسم</button>${url?`<a class="cc-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">فتح ${id==='incira-store'?'المتجر':'التطبيق'}</a>`:''}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}</div></article>`;
+    return `<article class="cc-item"><b>${esc(w.name)}</b><p>${esc(w.description)}</p><small>${esc(p.version||'لم تسجل نسخة')} · ${esc(p.release||'لم تسجل حالة إصدار')}</small><small>${st.tasks-st.done} مهام مفتوحة · ${st.issues} مشكلات · ${st.decisions} قرارات معلقة</small><div class="cc-toolbar"><button class="cc-btn primary" type="button" data-cc-workspace="${id}">إدارة القسم</button>${url?`<a class="cc-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(ccLinkLabel(w,url))}</a>`:''}${ccRelatedLinks(id)}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}</div>${ccInternalInfo(id,url)}</article>`;
   }).join('');
   return `<div class="cc-detail"><div class="cc-head"><div><h3>INCIRA PRO</h3><p>العمليات والمتجر والاستوديو والتسويق</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${ccInciraNav('incira')}<div class="cc-metrics">${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.done,'مهام مكتملة')}${ccMetric(s.decisions,'قرارات')}${ccMetric(s.issues,'مشكلات')}</div><div class="cc-incira-areas">${summaries}</div><h3>أحدث سجلات INCIRA</h3>${recent.length?recent.map(i=>`<button type="button" class="cc-attention" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join(''):'<div class="cc-empty">لا توجد سجلات بعد. اختر قسماً لإضافة أول مهمة.</div>'}</div>`;
 }
@@ -123,7 +158,7 @@ function ccDetail(def){
   const p=ccProject(def.id), s=ccStats(p.items);
   const visible=p.items.filter(i=>(ccView.category==='all'||i.cat===ccView.category)&&(ccView.status==='all'||i.status===ccView.status)&&[i.title,i.details,i.evidence,CC_PEOPLE[i.person]].join(' ').toLowerCase().includes(ccView.search.toLowerCase()));
   const url=ccWebUrl(p.url),repo=ccWebUrl(p.repo);
-  return `<div class="cc-detail"><div class="cc-head"><div><h3>${esc(def.name)}</h3><p>${esc(def.description)}</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${def.id.startsWith('incira-')?ccInciraNav(def.id):''}<div class="cc-toolbar">${url?`<a class="cc-btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>`:def.id==='talal-hub'?'<button type="button" class="cc-btn primary" data-cc-action="hub">الحسابات والخدمات</button>':''}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}<button type="button" class="cc-btn" data-cc-action="meta">${url||def.id==='talal-hub'?'إعدادات المشروع':'ربط التطبيق وإعداداته'}</button></div><p class="cc-label">${esc(p.release||'لم تسجل حالة إصدار')} · ${esc(ccDate(p.updatedAt))} · ${s.review} للمراجعة</p><div class="cc-message" role="status">${esc(ccView.message)}</div>${ccView.form==='meta'?ccMetaForm(p):''}<div class="cc-toolbar"><button type="button" class="cc-btn primary" data-cc-action="add">إضافة سجل</button><select id="cc-category" aria-label="نوع السجل">${ccSelectOptions({all:'جميع الأنواع',...CC_CATS},ccView.category)}</select><select id="cc-status" aria-label="حالة السجل">${ccSelectOptions({all:'جميع الحالات',...CC_STATUS},ccView.status)}</select><input type="search" id="cc-search" aria-label="بحث داخل المشروع" placeholder="بحث في السجلات" value="${esc(ccView.search)}"></div>${ccView.form==='item'?ccItemForm(p.items.find(i=>i.id===ccView.edit)):''}<div id="cc-records">${ccItems(visible)}</div><details><summary>سجل التعديلات (${p.history.length})</summary><div class="cc-log">${p.history.length?p.history.slice(0,100).map(h=>`<div>${esc(h.text)}<small> · ${esc(ccDate(h.at))}</small></div>`).join(''):'<p>لا توجد تعديلات بعد.</p>'}</div></details></div>`;
+  return `<div class="cc-detail"><div class="cc-head"><div><h3>${esc(def.name)}</h3><p>${esc(def.description)}</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${def.id.startsWith('incira-')?ccInciraNav(def.id):''}<div class="cc-toolbar">${url?`<a class="cc-btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(ccLinkLabel(def,url))}</a>`:def.id==='talal-hub'?'<button type="button" class="cc-btn primary" data-cc-action="hub">الحسابات والخدمات</button>':''}${ccRelatedLinks(def.id)}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}<button type="button" class="cc-btn" data-cc-action="meta">${url||def.id==='talal-hub'?'إعدادات المشروع':'ربط التطبيق وإعداداته'}</button></div>${ccInternalInfo(def.id,url)}<p class="cc-label">${esc(p.release||'لم تسجل حالة إصدار')} · ${esc(ccDate(p.updatedAt))} · ${s.review} للمراجعة</p><div class="cc-message" role="status">${esc(ccView.message)}</div>${ccView.form==='meta'?ccMetaForm(p):''}<div class="cc-toolbar"><button type="button" class="cc-btn primary" data-cc-action="add">إضافة سجل</button><select id="cc-category" aria-label="نوع السجل">${ccSelectOptions({all:'جميع الأنواع',...CC_CATS},ccView.category)}</select><select id="cc-status" aria-label="حالة السجل">${ccSelectOptions({all:'جميع الحالات',...CC_STATUS},ccView.status)}</select><input type="search" id="cc-search" aria-label="بحث داخل المشروع" placeholder="بحث في السجلات" value="${esc(ccView.search)}"></div>${ccView.form==='item'?ccItemForm(p.items.find(i=>i.id===ccView.edit)):''}<div id="cc-records">${ccItems(visible)}</div><details><summary>سجل التعديلات (${p.history.length})</summary><div class="cc-log">${p.history.length?p.history.slice(0,100).map(h=>`<div>${esc(h.text)}<small> · ${esc(ccDate(h.at))}</small></div>`).join(''):'<p>لا توجد تعديلات بعد.</p>'}</div></details></div>`;
 }
 function ccMetaForm(p){
   return `<form class="cc-form" id="cc-meta-form"><label>رابط التطبيق<input name="url" type="url" placeholder="https://" value="${esc(p.url)}"></label><label>رابط المستودع<input name="repo" type="url" placeholder="https://" value="${esc(p.repo)}"></label><div class="cc-fields"><label>آخر نسخة معتمدة أو SHA<input name="version" maxlength="120" value="${esc(p.version)}"></label><label>حالة الإصدار<input name="release" maxlength="160" value="${esc(p.release)}" placeholder="اختبار / انتظار قرار طلال"></label></div><div class="cc-toolbar"><button class="cc-btn primary" type="submit">حفظ الإعدادات</button><button class="cc-btn" type="button" data-cc-action="cancel">إلغاء</button></div></form>`;

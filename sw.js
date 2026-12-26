@@ -1,5 +1,5 @@
-const CACHE = 'hub-v9-5';
-const FILES = ['./', './index.html', './command-center.css', './command-center.js', './github-live.css', './github-live.js', './subscriptions.js', './subscriptions-ui.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'hub-v9-6';
+const FILES = ['./', './index.html', './command-center.css', './command-center.js', './hub-owner-links.js', './github-live.css', './github-live.js', './subscriptions.js', './subscriptions-ui.js', './manifest.json', './icon-192.png', './icon-512.png'];
 // CacheStorage is shared by all applications on this origin (including GitHub Pages).
 const ownsCache = name => /^hub-v\d+(?:-\d+|-subscriptions(?:-payment-history|-isolated-cache)?)?$/.test(name);
 self.addEventListener('install', e => {
