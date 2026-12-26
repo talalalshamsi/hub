@@ -37,6 +37,26 @@ async function submit(page,pin){await page.locator('#backupPIN').fill(pin);await
     await pin(page,'123456');await page.locator('[data-tab=notes]').click();
     assert.equal(await page.locator('textarea').inputValue(),'Synthetic backup note');
     console.log('PASS verified backup restores original encrypted notes');
+    // Real second page in the same browser context: no second active vault session.
+    const second=await context.newPage();await second.goto(base);
+    await second.locator('#vaultRetry').waitFor();
+    assert.equal(await second.locator('#go').count(),0);
+    assert.equal(await second.locator('[data-tab=notes]').count(),0);
+    console.log('PASS second tab blocked while the first owns the vault');
+    await page.locator('textarea').fill('Synthetic note before interrupted restore');await page.waitForTimeout(500);
+    await page.evaluate(async j=>{
+      const previous=readVaultMeta(),previousFiles=await allFiles();
+      const target={[LS_SALT]:j.salt,[LS_DATA]:JSON.stringify(j.data),[LS_WRAP]:JSON.stringify(j.wrap),[LS_BIO]:null,[LS_FAIL]:null};
+      // Simulate interruption after the atomic IDB transaction but during the metadata mirror.
+      await replaceFileStore(j.files||[],{id:RESTORE_MARKER,version:1,previous,target,previousFiles});
+      localStorage.setItem(LS_DATA,'synthetic interrupted metadata');
+    },JSON.parse(backup.toString('utf8')));
+    await page.close();await second.locator('#vaultRetry').click();
+    await second.locator('#go').waitFor();await pin(second,'123456');
+    await second.locator('[data-tab=notes]').click();
+    assert.equal(await second.locator('textarea').inputValue(),'Synthetic backup note');
+    assert.equal(await second.evaluate(async()=>Boolean(await restoreMarker())),false);
+    console.log('PASS startup recovers an interrupted journal and releases the second tab');
     await context.close();
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});
