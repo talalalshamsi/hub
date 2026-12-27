@@ -65,7 +65,7 @@ const log=x=>console.log('PASS '+x);
    await page.locator('[data-tab=home]').click();
    await page.evaluate(()=>navigator.serviceWorker.ready);
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-   assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8')).match('./hub-design.css')),true);
+   assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8-1')).match('./hub-design.css?v=9.8.1')),true);
    await stopServer(server);await assert.rejects(fetch(base));await page.reload({waitUntil:'domcontentloaded'});await page.locator('#go').waitFor();await pin();await page.locator('.cc-tree').waitFor();
    assert.equal(await page.locator('.cc-root').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(33, 72, 87)');
    assert.deepEqual(errors,[]);log(colorScheme+' offline design cached and no UI errors');

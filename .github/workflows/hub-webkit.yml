@@ -34,3 +34,4 @@ jobs:
           node tests/backup-restore.browser.cjs
           node tests/hub-organization.browser.cjs
           node tests/hub-design.browser.cjs
+          node tests/hub-upgrade.browser.cjs

@@ -11,3 +11,7 @@ Based on the V9.7 draft PR #8, HEAD `6c3099b9001d3ad709c4867d723adedf309598ff`. 
 - Automated checks: node unit suite; visual/navigation browser regression covering tree branches, all six pages, 320/390/1280 px, dark/light, cached design and offline reload; existing data/backup/subscription/organization browser suites. The browser binaries were not installed in this local environment; GitHub CI must verify the browser checks.
 - Release gate: review the exact draft head, verify actual iPhone appearance, receive owner approval for deployment/merge. Keep current private test V9.7 until approved; this change does not deploy anything.
 - Rollback: revert the V9.8 change set, keeping V9.7's encrypted data and private override file.
+
+## V9.8.1 actual device update fix
+
+Talal's iPhone screenshot showed the new palette but the old command-center HTML. The old worker's cache-first unversioned scripts can reproduce this mixed-version state. Version all local executable/style/manifest URLs, precache the exact versioned URLs from fresh network, and disable service-worker HTTP cache for update checks. Existing vault keys and data are unchanged. Browser upgrade regression uses the actual prior worker and project script, saves a synthetic encrypted note, tests the first updated navigation while the old worker still controls it, then verifies the new offline cache and record preservation.

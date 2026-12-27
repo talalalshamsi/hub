@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الهب">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=9.8.1">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TALAL PRO | الهب</title>
-<link rel="stylesheet" href="command-center.css">
-<link rel="stylesheet" href="github-live.css">
+<link rel="stylesheet" href="command-center.css?v=9.8.1">
+<link rel="stylesheet" href="github-live.css?v=9.8.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -321,22 +321,22 @@ button{cursor:pointer}
 .org-danger[open]{padding-bottom:8px}
 @media(min-width:800px){.organized-page{max-width:760px}}
 </style>
-<link rel="stylesheet" href="hub-design.css">
+<link rel="stylesheet" href="hub-design.css?v=9.8.1">
 </head>
 <body>
 <div id="app"></div>
 <div class="tabs" id="tabs" hidden></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
-<script src="github-live.js"></script>
-<script src="hub-owner-links.js"></script>
-<script src="command-center.js"></script>
-<script src="subscriptions.js"></script>
-<script src="subscriptions-ui.js"></script>
-<script src="hub-organization.js"></script>
+<script src="github-live.js?v=9.8.1"></script>
+<script src="hub-owner-links.js?v=9.8.1"></script>
+<script src="command-center.js?v=9.8.1"></script>
+<script src="subscriptions.js?v=9.8.1"></script>
+<script src="subscriptions-ui.js?v=9.8.1"></script>
+<script src="hub-organization.js?v=9.8.1"></script>
 <script>
 'use strict';
-const VERSION = '٩.٨';
+const VERSION = '٩.٨.١';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -1405,7 +1405,7 @@ async function startVault(){
     await new Promise(()=>{});
   }).catch(()=>{vaultBooting=false; showVaultUnavailable('تعذّر فتح الخزنة بأمان. أعد المحاولة.');});
 }
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 startVault();
 </script>
 </body>
