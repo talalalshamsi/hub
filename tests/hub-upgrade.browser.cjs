@@ -48,8 +48,14 @@ const stop=()=>new Promise(resolve=>{if(!server.listening)return resolve();serve
   await page.locator('[data-tab=home]').click();
   newWorker=true;
   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
-  await page.waitForFunction(async()=>{const ks=await caches.keys();return ks.includes('hub-v9-8-1')&&!ks.includes('hub-v9-8')});
-  assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8-1')).match('./command-center.js?v=9.8.1')),true);
+  // A cache name can become visible while the new worker is still installing.
+  // Wait for the activation/claim and for the exact versioned response, not just names.
+  await page.waitForFunction(async()=>{
+   const r=await navigator.serviceWorker.getRegistration(),ks=await caches.keys();
+   if(r?.active?.state!=='activated'||navigator.serviceWorker.controller?.state!=='activated'||!ks.includes('hub-v9-8-1')||ks.includes('hub-v9-8'))return false;
+   const response=await caches.match(new URL('./command-center.js?v=9.8.1',location.href),{cacheName:'hub-v9-8-1'});
+   return !!response&&(await response.text()).includes('function ccTree(');
+  },null,{timeout:20000});
   await stop();await assert.rejects(fetch(base));await page.reload({waitUntil:'domcontentloaded'});await pin();await page.locator('.cc-tree .cc-root').waitFor();
   await page.locator('[data-tab=notes]').click();assert.equal(await page.locator('#notes').inputValue(),'Synthetic upgrade note');
   assert.deepEqual(errors,[]);
