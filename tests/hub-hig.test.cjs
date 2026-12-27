@@ -61,6 +61,8 @@ test('target specifications, text scaling and compact calendar fallback are wire
  assert.match(css,/\.th \.x\s*\{[^}]*width:44px; height:44px/);
  assert.match(css,/\.switch,\.switch\.on\s*\{[^}]*height:44px/);
  assert.match(css,/\.tabs button span\s*\{[^}]*white-space:normal/);
+ assert.match(css,/\.org-controls\s*\{ grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.org-filter\s*\{ display:grid; grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,9rem\),1fr\)\)/);
  assert.match(css,/\.sub-grid \.sub-day\s*\{[^}]*min-width:44px/);
  assert.match(css,/@media\(max-width:375px\)\s*\{\s*\.sub-compact-day\s*\{ display:grid; \}\s*\.sub-week,\.sub-grid\s*\{ display:none; \}/);
  assert.match(subs,/id="subDayPicker"/);assert.match(subs,/by\('subDayPicker'\)\.onchange=e=>\{subDay=e\.target\.value;render\(\)/);

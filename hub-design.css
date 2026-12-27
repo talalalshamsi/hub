@@ -280,3 +280,12 @@ button:disabled { opacity:.55; }
 @media(prefers-contrast:more) {
   :root { --sep:var(--ink3); }
 }
+
+/* Native selects can have very large intrinsic widths at 200% text size.
+   Give grid children shrinkable tracks, and stack filters when their minimum
+   readable width (in rem) does not fit instead of clipping the viewport. */
+#app,.page > *,.grp,.org-controls,.org-controls > *,.org-filter,.org-filter > * { min-width:0; max-width:100%; }
+.org-controls { grid-template-columns:minmax(0,1fr); }
+.org-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+.org-filter select { width:100%; min-width:0; max-width:100%; }
+.search,.hub-search { min-width:0; width:100%; max-width:100%; }
