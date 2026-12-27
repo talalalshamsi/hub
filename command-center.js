@@ -5,7 +5,9 @@ const CC_HOME_SEED=Object.freeze({
   url:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.url),
   repo:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.repo)
 });
-const CC_PERSONAL_SITE='https://almazaji.jadeclematis.chatgpt.site/';
+// The new personal page is an owner-only share link, never committed to the public repo.
+const CC_PERSONAL_SITE=ccWebUrl(globalThis.HUB_OWNER_LINKS?.almazaji?.url);
+const CC_RETIRED_PERSONAL_SITE='https://almazaji.jadeclematis.chatgpt.site/';
 const CC_RELATED_LINKS=Object.freeze({
   'incira-store':[{url:'https://shop.incira.ae/',label:'متجر Shopify'}],
   'incira-studio':[{url:'https://shop.incira.ae/collections/3d-gifts',label:'منتجات 3D في المتجر'}],
@@ -85,13 +87,18 @@ function ccMigrate(data){
       seeds[mark]=true;
     }
   }
-  data.commandCenter={...old,projects,linkSeedsV1:seeds};
+  // Replace only the previous exact default once with the verified owner link.
+  // Preserve a custom URL, deliberate clear, records, and history.  The public
+  // build without the private override cannot accidentally migrate the owner.
+  const personal=projects.almazaji;
+  if(CC_PERSONAL_SITE&&old.personalSiteV2!==true&&ccWebUrl(personal.url)===CC_RETIRED_PERSONAL_SITE)personal.url=CC_PERSONAL_SITE;
+  data.commandCenter={...old,projects,linkSeedsV1:seeds,...(CC_PERSONAL_SITE?{personalSiteV2:true}:{})};
 }
 function ccProject(id){return DATA.commandCenter.projects[id];}
 function ccLinkLabel(def,url){
   if(def.id==='my-home'&&CC_HOME_SEED.url&&url===CC_HOME_SEED.url)return 'فتح نسخة الاختبار (Staging)';
   if(def.id==='incira-store'&&url==='https://incira.ae/')return 'فتح الموقع الرسمي';
-  if(def.id==='almazaji'&&url===CC_PERSONAL_SITE)return 'فتح الموقع الشخصي';
+  if(def.id==='almazaji'&&CC_PERSONAL_SITE&&url===CC_PERSONAL_SITE)return 'فتح الموقع الشخصي';
   return 'فتح التطبيق';
 }
 function ccRelatedLinks(id){
@@ -118,8 +125,17 @@ function ccNewId(){return globalThis.crypto.randomUUID?.()||Array.from(crypto.ge
 function ccMetric(v,t){return `<div class="cc-metric"><strong>${esc(v)}</strong><span>${esc(t)}</span></div>`;}
 function ccCard(d){
   const items=ccGroupItems(d), s=ccStats(items), selected=ccView.project===d.id||d.workspaces.includes(ccView.project);
-  const p=ccProject(d.workspaces[0]), version=d.workspaces.length>1?d.workspaces.length+' أقسام مستقلة':p.version?'نسخة '+esc(p.version):'لم تسجل نسخة';
-  return `<article class="cc-project ${selected?'selected':''}"><button type="button" class="cc-open" data-cc-project="${d.id}" aria-expanded="${selected}"><span class="cc-mark" aria-hidden="true">${d.icon}</span><span class="cc-project-title"><b>${esc(d.name)}</b><span>${esc(d.description)}</span></span></button><span class="cc-status">${s.pct===null?'لا مهام مسجلة':esc(s.done)+' / '+esc(s.tasks)+' مهام مكتملة · '+esc(s.pct)+'%'}</span>${s.pct===null?'':`<progress class="cc-progress" data-cc-group="${d.id}" value="${s.pct}" max="100" aria-label="نسبة إنجاز المهام"></progress>`}<small>${version} · ${s.decisions} موافقات</small></article>`;
+  const p=ccProject(d.workspaces[0]), version=d.workspaces.length>1?d.workspaces.length+' أقسام مستقلة':p.version?'نسخة '+p.version:'';
+  const root=d.id==='talal-hub';
+  const icons={incira:'brief','my-home':'homeF','talal-hub':'homeF','uae-calendar':'cal',jamiya:'wallet',almazaji:'cam'};
+  return `<article class="cc-project ${root?'cc-root':''} ${selected?'selected':''}"><button type="button" class="cc-open" data-cc-project="${esc(d.id)}" aria-expanded="${selected}"><span class="cc-mark" aria-hidden="true">${svg(icons[d.id]||'docsF',1.7)}</span><span class="cc-project-title"><b>${esc(root?'TALAL HUB':d.name)}</b><span>${esc(root?'مركز القيادة الموحد':d.description)}</span></span></button>${s.pct===null?'':`<span class="cc-status">${esc(s.done)} / ${esc(s.tasks)} مهام مكتملة · ${esc(s.pct)}%</span><progress class="cc-progress" data-cc-group="${esc(d.id)}" value="${s.pct}" max="100" aria-label="نسبة إنجاز المهام"></progress>`}${version||s.decisions?`<small>${esc([version,s.decisions?s.decisions+' موافقات':''].filter(Boolean).join(' · '))}</small>`:''}</article>`;
+}
+function ccTree(groups){
+  const root=groups.find(d=>d.id==='talal-hub'), branches=groups.filter(d=>d.id!=='talal-hub');
+  const order=['incira','my-home','uae-calendar','jamiya','almazaji'];
+  const byId=new Map(branches.map(d=>[d.id,d]));
+  const subscription=`<article class="cc-service"><button class="cc-open" id="subHome" type="button"><span class="cc-mark" aria-hidden="true">${svg('repeat',1.8)}</span><span class="cc-project-title"><b>الاشتراكات</b><span>الخدمات والتجديدات</span></span></button></article>`;
+  return `<div class="cc-tree" aria-label="خريطة المشاريع والخدمات">${ccCard(root)}<div class="cc-tree-stem" aria-hidden="true"></div><div class="cc-projects cc-branches">${order.filter(id=>byId.has(id)).map(id=>ccCard(byId.get(id))).join('')}${subscription}${branches.filter(d=>!order.includes(d.id)).map(ccCard).join('')}</div></div>`;
 }
 function ccInciraNav(active){
   return `<nav class="cc-incira-nav" aria-label="أقسام INCIRA PRO">
@@ -152,7 +168,7 @@ function ccRender(){
   const groups=ccProjects(), items=groups.flatMap(d=>ccGroupItems(d)),s=ccStats(items),openCount=items.filter(i=>i.status!=='done').length;
   const def=ccWorkspaces().find(d=>d.id===ccView.project);
   const detail=ccView.project==='incira'?ccInciraOverview():def?ccDetail(def):'';
-  return `<section class="cc" id="commandCenter" aria-label="المشاريع"><div class="cc-head cc-dashboard-head"><div><h2>مشاريعي</h2><p>متابعة موحدة · بيانات كل مشروع مستقلة</p></div><button id="cc-add-project" class="cc-btn" type="button" aria-expanded="${ccAdding}">+ مشروع</button></div><div class="cc-metrics">${ccMetric(groups.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div>${ccAddForm()}<div class="cc-projects">${groups.map(ccCard).join('')}</div><div id="cc-detail">${detail}</div><details class="cc-fold" id="cc-priorities"><summary>الأولويات ومتابعة الفريق<span>${openCount} سجلات مفتوحة</span></summary>${ccAttention()}</details><details class="cc-fold" id="cc-technical"><summary>المتابعة التقنية · GitHub<span>قراءة فقط</span></summary>${ghPanel()}</details></section>`;
+  return `<section class="cc" id="commandCenter" aria-label="المشاريع">${ccTree(groups)}<div id="cc-detail">${detail}</div><div class="cc-head cc-dashboard-head"><h2>متابعة المشاريع</h2><button id="cc-add-project" class="cc-btn" type="button" aria-expanded="${ccAdding}">+ مشروع</button></div><div class="cc-metrics">${ccMetric(groups.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div>${ccAddForm()}<details class="cc-fold" id="cc-priorities"><summary>الأولويات ومتابعة الفريق<span>${openCount} سجلات مفتوحة</span></summary>${ccAttention()}</details><details class="cc-fold" id="cc-technical"><summary>المتابعة التقنية · GitHub<span>قراءة فقط</span></summary>${ghPanel()}</details></section>`;
 }
 function ccDetail(def){
   const p=ccProject(def.id), s=ccStats(p.items);
@@ -184,6 +200,7 @@ async function ccPersist(p,change,message){
 }
 function ccBind(){
   const root=document.getElementById('commandCenter');if(!root)return;
+  root.querySelector('#subHome').onclick=openSubscriptions;
   root.querySelector('#cc-add-project').onclick=()=>{if(ccBusy)return;ccAdding=!ccAdding;ccAddError='';ccRefresh();if(ccAdding)document.querySelector('#cc-project-form [name=name]')?.focus();};
   const cancel=root.querySelector('#cc-cancel-project');if(cancel)cancel.onclick=()=>{if(ccBusy)return;ccAdding=false;ccAddError='';ccRefresh();};
   const projectForm=root.querySelector('#cc-project-form');

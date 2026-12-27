@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium,webkit}=require('playwright');
 const wk=process.env.HUB_BROWSER==='webkit';
 const root=path.resolve(__dirname,'..');
-const assets=new Set(['index.html','command-center.css','command-center.js','github-live.css','github-live.js','hub-owner-links.js','hub-organization.js','subscriptions.js','subscriptions-ui.js','manifest.json','sw.js','icon-192.png','icon-512.png']);
+const assets=new Set(['index.html','command-center.css','hub-design.css','command-center.js','github-live.css','github-live.js','hub-owner-links.js','hub-organization.js','subscriptions.js','subscriptions-ui.js','manifest.json','sw.js','icon-192.png','icon-512.png']);
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
 const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';if(!assets.has(name)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(name)]});res.end(fs.readFileSync(path.join(root,name)))});
 const stopServer=()=>new Promise(resolve=>{if(!server.listening)return resolve();server.close(resolve);server.closeAllConnections?.()});

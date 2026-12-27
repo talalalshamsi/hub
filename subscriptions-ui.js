@@ -33,8 +33,7 @@ function pageSubscriptions(){
   }).join('');
   const eventRow=e=>'<div class="sub-event"><button class="sub-event-main" data-subedit="'+esc(e.sub.id)+'"><b>'+esc(e.sub.name)+'</b><small>'+esc(arDate(e.date))+' · '+esc(SUB_GROUPS[e.sub.group])+(e.sub.status==='trial'?' · تجربة':'')+'</small><strong>'+subFmt(e.amount,e.currency)+'</strong></button><button class="sub-pay '+(e.paid?'done':'')+'" data-subpay="'+esc(e.sub.id)+'" data-occurrence="'+e.date+'" aria-label="'+(e.paid?'التراجع عن تأكيد الدفع: ':'تأكيد الدفع: ')+esc(e.sub.name)+'">'+(e.paid?'✓ مدفوع':'تم الدفع')+'</button></div>';
   $app.innerHTML=`<div class="page subs-page">
-    <div class="nav"><button class="link" id="subBack">‹ الحسابات</button><button class="link b" id="subAdd">+ اشتراك</button></div>
-    <div class="big"><small>TALAL SUBSCRIPTIONS</small><h1>اشتراكاتي</h1><p class="sub-caption">كل تجديداتك في تقويم واحد</p></div>
+    ${pageHeader('اشتراكاتي','<button class="org-action" id="subAdd">+ اشتراك</button>','التجديدات والمصاريف','<button class="link" id="subBack">‹ الحسابات</button>')}
     <div class="seg"><button class="${subGroup==='all'?'on':''}" data-subgroup="all">الكل</button>${Object.entries(SUB_GROUPS).map(([k,v])=>'<button class="'+(subGroup===k?'on':'')+'" data-subgroup="'+k+'">'+v+'</button>').join('')}</div>
     <div class="sub-stats">${subSummaryBlock('متوقع خلال الشهر',totals,'planned')}${subSummaryBlock('متبقي غير مؤكد الدفع',totals,'remaining')}${subSummaryBlock('دفعات مؤكدة',totals,'paid')}${subSummaryBlock('متوقع خلال السنة',yearTotals,'planned')}</div>
     ${unknownPayments?'<p class="foot">في '+AR(unknownPayments)+' دفعات سابقة خلال السنة بدون مبلغ مسجل، ما حسبنا قيمتها في الإجماليات.</p>':''}
