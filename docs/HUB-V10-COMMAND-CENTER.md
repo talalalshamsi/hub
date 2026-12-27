@@ -24,3 +24,12 @@ Evolve V9.8.2 in place from project navigation into the owner's single operation
 ## Rollback
 
 Revert the V10 source changes or return to V9.8.2. This draft does not add or migrate vault schema fields; existing encrypted data, workspace IDs and backup formats remain unchanged. The UI queues are computed dynamically, and no operating tasks are created automatically.
+
+## V10.0.1 — TALAL PRO Design System / HIG accessibility follow-up
+
+- Preserve the six project branches, all encrypted storage/functions, independent project IDs, subscriptions and financial logic. No new services or permissions.
+- Shared modal lifecycle supplies an accessible title or alert name, inert background, keyboard focus wrapping, Escape/backdrop handling (blocked while the save button is disabled), and opener restoration. Existing close callbacks and blob cleanup remain in place. PIN errors are announced without exposing entered digits. Links and bulk text fields have accessible names.
+- Attachment deletion and Face ID use real 44px-or-larger hit boxes; muted light text has at least 4.5:1 contrast; font sizes use scalable rem units. Tabs wrap text, fields/actions can grow, and the fixed bar has extra bottom clearance at larger font settings.
+- Seven day cells need 7 × 44px plus spacing; below 376 CSS px, a labelled native day picker exposes the identical dates and filters the existing monthly events without changing subscription data. Larger screens keep the existing calendar.
+- Bump displayed version and offline cache to 10.0.1; update the exact-version browser/cache regressions. Unit tests cover real modal functions in a controlled DOM harness, contrast, semantic markup, and compact calendar wiring; browser checks measure hit targets, keyboard dialog behavior, day selection, text sizing, navigation, and responsive layouts in Chromium/WebKit. Physical iPhone / VoiceOver and independent review remain separate gates.
+- Rollback: revert this code change on the draft branch and coordinated release asset version; no vault migration. Never publish/merge without Talal.
