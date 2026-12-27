@@ -1,7 +1,7 @@
 name: Subscriptions browser checks
 on:
   pull_request:
-    branches: [main, 'talal-pro/v97-organization-54ab56b']
+    branches: [main, 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design']
     paths:
       - index.html
       - hub-design.css

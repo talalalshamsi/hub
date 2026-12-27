@@ -40,7 +40,10 @@ const CC_PEOPLE = {unassigned:'غير محدد',talal:'طلال',chatgpt:'ChatGP
 const CC_PRIORITY = {normal:'عادي',high:'عالي',urgent:'عاجل'};
 let ccView = {project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};
 let ccBusy = false;
-function ccReset(){ccAdding=false;ccAddError='';ccView={project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};}
+const CC_OPS_QUEUES={all:'الكل',operations:'العمليات',monitoring:'المراقبة',development:'التطوير',decisions:'القرارات'};
+const ccOpsDefaults=()=>({queue:'all',group:'all',person:'all',status:'all'});
+let ccOpsView=ccOpsDefaults();
+function ccReset(){ccOpsView=ccOpsDefaults();ccAdding=false;ccAddError='';ccView={project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};}
 function ccIsExcluded(item){
   const name=String(item?.t??'').trim().toLowerCase();
   // Retired shortcuts are hidden even from old encrypted vaults and restored backups.
@@ -151,13 +154,30 @@ function ccInciraOverview(){
   }).join('');
   return `<div class="cc-detail"><div class="cc-head"><div><h3>INCIRA PRO</h3><p>العمليات والمتجر والاستوديو والتسويق</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${ccInciraNav('incira')}<div class="cc-metrics">${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.done,'مهام مكتملة')}${ccMetric(s.decisions,'قرارات')}${ccMetric(s.issues,'مشكلات')}</div><div class="cc-incira-areas">${summaries}</div><h3>أحدث سجلات INCIRA</h3>${recent.length?recent.map(i=>`<button type="button" class="cc-attention" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join(''):'<div class="cc-empty">لا توجد سجلات بعد. اختر قسماً لإضافة أول مهمة.</div>'}</div>`;
 }
-function ccAttention(){
-  const all=ccProjects().flatMap(d=>ccGroupItems(d));
-  const today=new Date().toLocaleDateString('sv-SE');
-  const open=all.filter(i=>i.status!=='done');
-  const need=open.filter(i=>i.cat==='decision'||i.cat==='issue'||i.status==='review'||i.status==='blocked'||i.priority==='urgent'||(i.due&&i.due<=today));
-  const team=Object.entries(CC_PEOPLE).filter(([k])=>k!=='unassigned').map(([k,v])=>`<span class="cc-team">${esc(v)} · ${open.filter(i=>i.person===k).length} مفتوح</span>`).join('');
-  return `<div class="cc-follow"><h3>متابعة الفريق والأولويات</h3><div class="cc-toolbar">${team}</div>${need.length?need.slice(0,8).map(i=>`<button type="button" class="cc-attention" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join(''):'<p class="cc-label">لا توجد أولويات مسجلة تحتاج متابعة.</p>'}</div>`;
+// The operations center is derived from the encrypted, local project records.
+// It never reads the personal document/account/notes stores or sends records.
+function ccOpsQueue(item){
+  if(!item||item.status==='done')return '';
+  if(item.cat==='decision')return 'decisions';
+  if(item.status==='blocked'||item.cat==='issue')return 'monitoring';
+  if(item.status==='review'||item.cat==='test')return 'development';
+  if(['task','next','spec'].includes(item.cat))return 'operations';
+  return '';
+}
+function ccOpsModel(data=DATA,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Dubai'}),view=ccOpsView){
+  const groups=ccProjects(data);
+  const active=groups.flatMap(g=>ccGroupItems(g,data).map(i=>({...i,group:g.id,groupName:g.name,queue:ccOpsQueue(i),overdue:typeof i.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(i.due)&&i.due<today}))).filter(i=>i.queue);
+  const counts=Object.fromEntries(Object.keys(CC_OPS_QUEUES).map(q=>[q,q==='all'?active.length:active.filter(i=>i.queue===q).length]));
+  const priority={urgent:0,high:1,normal:2};
+  const visible=active.filter(i=>(view.queue==='all'||i.queue===view.queue)&&(view.group==='all'||i.group===view.group)&&(view.person==='all'||(Object.hasOwn(CC_PEOPLE,i.person)?i.person:'unassigned')===view.person)&&(view.status==='all'||i.status===view.status)).sort((a,b)=>Number(b.status==='blocked')-Number(a.status==='blocked')||Number(b.overdue)-Number(a.overdue)||(priority[a.priority]??2)-(priority[b.priority]??2)||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  return {groups,counts,visible,overdue:active.filter(i=>i.overdue).length,unassigned:active.filter(i=>!Object.hasOwn(CC_PEOPLE,i.person)||i.person==='unassigned').length};
+}
+function ccOpsPanel(){
+  const model=ccOpsModel();
+  const groups={all:'كل المشاريع',...Object.fromEntries(model.groups.map(g=>[g.id,g.name]))};
+  const queues=Object.entries(CC_OPS_QUEUES).map(([q,label])=>`<button type="button" class="cc-ops-queue" aria-pressed="${ccOpsView.queue===q}" data-cc-ops-queue="${esc(q)}"><strong>${model.counts[q]}</strong><span>${esc(label)}</span></button>`).join('');
+  const list=model.visible.map(i=>`<button type="button" class="cc-attention cc-ops-row" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.groupName)}${i.groupName===i.projectName?'':' · '+esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small><small>${esc(CC_CATS[i.cat]||i.cat)}${i.due?' · '+esc(i.due):''}${i.overdue?' · متأخرة':''}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join('');
+  return `<section class="cc-ops" id="cc-operations" aria-label="مركز العمليات"><div class="cc-head"><h2>مركز العمليات</h2><span class="cc-label">سجلات محلية</span></div><p class="cc-label">${model.overdue} متأخرة · ${model.unassigned} دون مسؤول · لا تمثل حالة الخوادم</p><div class="cc-ops-queues" role="group" aria-label="قوائم العمل">${queues}</div><div class="cc-ops-filters"><label>المشروع<select id="cc-ops-group">${ccSelectOptions(groups,ccOpsView.group)}</select></label><label>المسؤول<select id="cc-ops-person">${ccSelectOptions({all:'كل المسؤولين',...CC_PEOPLE},ccOpsView.person)}</select></label><label>الحالة<select id="cc-ops-status">${ccSelectOptions({all:'كل الحالات',...CC_STATUS},ccOpsView.status)}</select></label></div><div class="cc-toolbar"><span class="cc-label" role="status">${model.visible.length} سجل مطابق</span><button id="cc-ops-tech" type="button" class="cc-btn">متابعة GitHub التقنية</button></div><div class="cc-ops-list">${list||'<p class="cc-empty">لا توجد سجلات عمل مطابقة للفلاتر.</p>'}</div></section>`;
 }
 let ccAdding=false, ccAddError='';
 function ccAddForm(){
@@ -165,10 +185,10 @@ function ccAddForm(){
 }
 function ccRender(){
   if(!DATA?.commandCenter)return '';
-  const groups=ccProjects(), items=groups.flatMap(d=>ccGroupItems(d)),s=ccStats(items),openCount=items.filter(i=>i.status!=='done').length;
+  const groups=ccProjects(), items=groups.flatMap(d=>ccGroupItems(d)),s=ccStats(items);
   const def=ccWorkspaces().find(d=>d.id===ccView.project);
   const detail=ccView.project==='incira'?ccInciraOverview():def?ccDetail(def):'';
-  return `<section class="cc" id="commandCenter" aria-label="المشاريع">${ccTree(groups)}<div id="cc-detail">${detail}</div><div class="cc-head cc-dashboard-head"><h2>متابعة المشاريع</h2><button id="cc-add-project" class="cc-btn" type="button" aria-expanded="${ccAdding}">+ مشروع</button></div><div class="cc-metrics">${ccMetric(groups.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div>${ccAddForm()}<details class="cc-fold" id="cc-priorities"><summary>الأولويات ومتابعة الفريق<span>${openCount} سجلات مفتوحة</span></summary>${ccAttention()}</details><details class="cc-fold" id="cc-technical"><summary>المتابعة التقنية · GitHub<span>قراءة فقط</span></summary>${ghPanel()}</details></section>`;
+  return `<section class="cc" id="commandCenter" aria-label="المشاريع">${ccTree(groups)}<div id="cc-detail">${detail}</div><div class="cc-head cc-dashboard-head"><h2>متابعة المشاريع</h2><button id="cc-add-project" class="cc-btn" type="button" aria-expanded="${ccAdding}">+ مشروع</button></div><div class="cc-metrics">${ccMetric(groups.length,'المشاريع')}${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.decisions,'قرارات معلقة')}${ccMetric(s.issues,'مشكلات مفتوحة')}</div>${ccAddForm()}${ccOpsPanel()}<details class="cc-fold" id="cc-technical"><summary>المتابعة التقنية · GitHub<span>قراءة فقط</span></summary>${ghPanel()}</details></section>`;
 }
 function ccDetail(def){
   const p=ccProject(def.id), s=ccStats(p.items);
@@ -201,6 +221,14 @@ async function ccPersist(p,change,message){
 function ccBind(){
   const root=document.getElementById('commandCenter');if(!root)return;
   root.querySelector('#subHome').onclick=openSubscriptions;
+  // Queue/filter controls change view state only; no encrypted write.
+  const opsRefresh=(key,value,focusId)=>{if(ccBusy)return;ccOpsView[key]=value;ccRefresh();if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});else document.querySelector('[data-cc-ops-queue="'+value+'"]')?.focus({preventScroll:true});};
+  root.querySelectorAll('[data-cc-ops-queue]').forEach(b=>b.onclick=()=>opsRefresh('queue',b.dataset.ccOpsQueue));
+  for(const [key,id] of [['group','cc-ops-group'],['person','cc-ops-person'],['status','cc-ops-status']]){
+    root.querySelector('#'+id).onchange=e=>opsRefresh(key,e.target.value,id);
+  }
+  root.querySelector('#cc-ops-tech').onclick=()=>{const panel=document.getElementById('cc-technical');if(panel){panel.open=true;panel.scrollIntoView({block:'start'});}};
+
   root.querySelector('#cc-add-project').onclick=()=>{if(ccBusy)return;ccAdding=!ccAdding;ccAddError='';ccRefresh();if(ccAdding)document.querySelector('#cc-project-form [name=name]')?.focus();};
   const cancel=root.querySelector('#cc-cancel-project');if(cancel)cancel.onclick=()=>{if(ccBusy)return;ccAdding=false;ccAddError='';ccRefresh();};
   const projectForm=root.querySelector('#cc-project-form');

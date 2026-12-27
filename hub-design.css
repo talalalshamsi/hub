@@ -209,3 +209,19 @@ button:disabled { opacity:.55; }
 @media(max-width:390px) {
   .cc-toolbar select { flex:1 1 calc(50% - 8px); width:calc(50% - 8px); }
 }
+
+/* V10 operations center: one local view, four actionable work queues. */
+.cc-ops{display:grid;gap:12px;min-width:0;border:1px solid var(--sep);background:var(--bg2);border-radius:var(--radius);padding:14px;}
+.cc-ops h2,.cc-ops p{margin:0;}
+.cc-ops-queues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.cc-ops-queue{min-width:0;min-height:58px;background:var(--bg);border:1px solid var(--sep);border-radius:var(--control-radius);color:var(--ink);display:grid;align-content:center;justify-items:center;gap:4px;padding:8px 3px;font:inherit;}
+.cc-ops-queue strong{font-size:20px;line-height:1.1;}
+.cc-ops-queue span{font-size:12px;overflow-wrap:anywhere;}
+.cc-ops-queue[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);}
+.cc-ops-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.cc-ops-filters label{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--ink2);}
+.cc-ops-filters select{width:100%;min-width:0;min-height:44px;}
+.cc-ops-list{display:grid;gap:8px;max-height:440px;overflow:auto;min-width:0;}
+.cc-ops-row{width:100%;min-width:0;}
+.cc-ops-row .cc-status{max-width:35%;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:380px){.cc-ops-queues{grid-template-columns:repeat(3,minmax(0,1fr));}.cc-ops-filters{grid-template-columns:1fr 1fr;}.cc-ops-filters label:first-child{grid-column:1 / -1;}}

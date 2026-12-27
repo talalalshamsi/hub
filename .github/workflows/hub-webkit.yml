@@ -1,7 +1,7 @@
 name: Hub WebKit mobile checks
 on:
   pull_request:
-    branches: [main, 'talal-pro/v97-organization-54ab56b']
+    branches: [main, 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design']
   workflow_dispatch:
 permissions:
   contents: read

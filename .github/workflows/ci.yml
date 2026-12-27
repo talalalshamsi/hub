@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, master ]
   pull_request:
-    branches: [ main, master, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b' ]
+    branches: [ main, master, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design' ]
   workflow_dispatch:        # manual run: Gitleaks scans the full history
   schedule:
     - cron: '17 3 * * 0'    # weekly (Sunday) full-history secret scan

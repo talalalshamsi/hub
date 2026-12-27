@@ -9,7 +9,7 @@ let newHtml=false,newWorker=false;
 const oldCode=fs.readFileSync(path.join(__dirname,'fixtures','command-center-v97.js'));
 const oldWorker=fs.readFileSync(path.join(__dirname,'fixtures','sw-v98.js'));
 const currentHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const oldHtml=currentHtml.replaceAll('?v=9.8.2','').replace("const VERSION = '٩.٨.٢'","const VERSION = '٩.٨'");
+const oldHtml=currentHtml.replaceAll('?v=10.0.0','').replace("const VERSION = '١٠.٠.٠'","const VERSION = '٩.٨'");
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost'),name=url.pathname.slice(1)||'index.html';
  if(!assets.has(name)){res.writeHead(404);return res.end()}
@@ -43,8 +43,8 @@ const stop=()=>new Promise(resolve=>{if(!server.listening)return resolve();serve
   await page.reload({waitUntil:'domcontentloaded'});await pin();await page.locator('.cc-tree .cc-root').waitFor();
   assert.equal(await page.locator('.cc-branches > article').count(),6);
   await page.locator('[data-cc-project=almazaji]').click();assert.equal(await page.locator('#cc-detail a.cc-btn.primary').getAttribute('href'),'https://share.example.test/personal-page');
-  assert.equal(await page.evaluate(async()=>!(await caches.keys()).includes('hub-v9-8-2')),true);
-  assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8')).match('./command-center.js?v=9.8.2')),true);
+  assert.equal(await page.evaluate(async()=>!(await caches.keys()).includes('hub-v10-0-0')),true);
+  assert.equal(await page.evaluate(async()=>!!await (await caches.open('hub-v9-8')).match('./command-center.js?v=10.0.0')),true);
   await page.locator('[data-tab=notes]').click();assert.equal(await page.locator('#notes').inputValue(),'Synthetic upgrade note');
   console.log('PASS first upgraded navigation bypasses the stale JavaScript while old worker is still active; encrypted note survives');
   await page.locator('[data-tab=home]').click();
@@ -54,8 +54,8 @@ const stop=()=>new Promise(resolve=>{if(!server.listening)return resolve();serve
   // Wait for the activation/claim and for the exact versioned response, not just names.
   await page.waitForFunction(async()=>{
    const r=await navigator.serviceWorker.getRegistration(),ks=await caches.keys();
-   if(r?.active?.state!=='activated'||navigator.serviceWorker.controller?.state!=='activated'||!ks.includes('hub-v9-8-2')||ks.includes('hub-v9-8'))return false;
-   const response=await caches.match(new URL('./command-center.js?v=9.8.2',location.href),{cacheName:'hub-v9-8-2'});
+   if(r?.active?.state!=='activated'||navigator.serviceWorker.controller?.state!=='activated'||!ks.includes('hub-v10-0-0')||ks.includes('hub-v9-8'))return false;
+   const response=await caches.match(new URL('./command-center.js?v=10.0.0',location.href),{cacheName:'hub-v10-0-0'});
    return !!response&&(await response.text()).includes('function ccTree(');
   },null,{timeout:20000});
   await stop();await assert.rejects(fetch(base));await page.reload({waitUntil:'domcontentloaded'});await pin();await page.locator('.cc-tree .cc-root').waitFor();
