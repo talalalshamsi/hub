@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 function worker() {
   const events = {}, deleted = [], lookedUp = [], written = [], precached = [];
-  const cacheNames = ['hub-v8', 'hub-v9-1', 'hub-v9-subscriptions', 'hub-v9-subscriptions-payment-history', 'hub-v9-subscriptions-isolated-cache', 'hub-v9-3', 'hub-v9-4', 'hub-v9-5', 'hub-v9-6', 'hub-v9-7', 'hub-v9-8', 'hub-v9-8-1', 'incira-pro-v54', 'other-cache'];
+  const cacheNames = ['hub-v8', 'hub-v9-1', 'hub-v9-subscriptions', 'hub-v9-subscriptions-payment-history', 'hub-v9-subscriptions-isolated-cache', 'hub-v9-3', 'hub-v9-4', 'hub-v9-5', 'hub-v9-6', 'hub-v9-7', 'hub-v9-8', 'hub-v9-8-1', 'hub-v9-8-2', 'incira-pro-v54', 'other-cache'];
   const scope = 'https://example.test/hub/';
   const current = {addAll:async reqs=>precached.push(...reqs),match: async request => {lookedUp.push(request); return 'current cached response';}, put: async (...args) => {written.push(args);}};
   const caches = {keys: async () => cacheNames, delete: async name => {deleted.push(name);return true;}, open: async () => current,
@@ -19,7 +19,7 @@ test('activating subscriptions worker only removes old Hub caches, never other p
   const w=worker();let pending;
   w.events.activate({waitUntil(p){pending=p;}});
   await pending;
-  assert.deepEqual(w.deleted.sort(), ['hub-v8','hub-v9-1','hub-v9-3','hub-v9-4','hub-v9-5','hub-v9-6','hub-v9-7','hub-v9-8','hub-v9-subscriptions','hub-v9-subscriptions-payment-history','hub-v9-subscriptions-isolated-cache'].sort());
+  assert.deepEqual(w.deleted.sort(), ['hub-v8','hub-v9-1','hub-v9-3','hub-v9-4','hub-v9-5','hub-v9-6','hub-v9-7','hub-v9-8','hub-v9-8-1','hub-v9-subscriptions','hub-v9-subscriptions-payment-history','hub-v9-subscriptions-isolated-cache'].sort());
 });
 
 test('out-of-scope requests are not intercepted by the Hub worker', () => {
@@ -46,7 +46,7 @@ test('every local JS/CSS/manifest URL is release-versioned and precached with re
   const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
   const urls=[...html.matchAll(/<(?:script src|link rel="stylesheet" href|link rel="manifest" href)="([^"]+)"/g)].map(m=>m[1]).filter(u=>!u.startsWith('https:'));
   assert.equal(urls.length,10);
-  assert.ok(urls.every(u=>u.endsWith('?v=9.8.1')),JSON.stringify(urls));
+  assert.ok(urls.every(u=>u.endsWith('?v=9.8.2')),JSON.stringify(urls));
   const w=worker();let pending;w.events.install({waitUntil(p){pending=p;}});await pending;
   assert.ok(w.precached.every(r=>r.cache==='reload'));
   for(const url of urls)assert.ok(w.precached.some(r=>r.url===new URL(url,w.scope).href),url);

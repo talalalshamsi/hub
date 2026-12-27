@@ -5,7 +5,9 @@ const CC_HOME_SEED=Object.freeze({
   url:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.url),
   repo:ccWebUrl(globalThis.HUB_OWNER_LINKS?.['my-home']?.repo)
 });
-const CC_PERSONAL_SITE='https://almazaji.jadeclematis.chatgpt.site/';
+// The new personal page is an owner-only share link, never committed to the public repo.
+const CC_PERSONAL_SITE=ccWebUrl(globalThis.HUB_OWNER_LINKS?.almazaji?.url);
+const CC_RETIRED_PERSONAL_SITE='https://almazaji.jadeclematis.chatgpt.site/';
 const CC_RELATED_LINKS=Object.freeze({
   'incira-store':[{url:'https://shop.incira.ae/',label:'متجر Shopify'}],
   'incira-studio':[{url:'https://shop.incira.ae/collections/3d-gifts',label:'منتجات 3D في المتجر'}],
@@ -85,13 +87,18 @@ function ccMigrate(data){
       seeds[mark]=true;
     }
   }
-  data.commandCenter={...old,projects,linkSeedsV1:seeds};
+  // Replace only the previous exact default once with the verified owner link.
+  // Preserve a custom URL, deliberate clear, records, and history.  The public
+  // build without the private override cannot accidentally migrate the owner.
+  const personal=projects.almazaji;
+  if(CC_PERSONAL_SITE&&old.personalSiteV2!==true&&ccWebUrl(personal.url)===CC_RETIRED_PERSONAL_SITE)personal.url=CC_PERSONAL_SITE;
+  data.commandCenter={...old,projects,linkSeedsV1:seeds,...(CC_PERSONAL_SITE?{personalSiteV2:true}:{})};
 }
 function ccProject(id){return DATA.commandCenter.projects[id];}
 function ccLinkLabel(def,url){
   if(def.id==='my-home'&&CC_HOME_SEED.url&&url===CC_HOME_SEED.url)return 'فتح نسخة الاختبار (Staging)';
   if(def.id==='incira-store'&&url==='https://incira.ae/')return 'فتح الموقع الرسمي';
-  if(def.id==='almazaji'&&url===CC_PERSONAL_SITE)return 'فتح الموقع الشخصي';
+  if(def.id==='almazaji'&&CC_PERSONAL_SITE&&url===CC_PERSONAL_SITE)return 'فتح الموقع الشخصي';
   return 'فتح التطبيق';
 }
 function ccRelatedLinks(id){

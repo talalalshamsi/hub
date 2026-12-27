@@ -28,15 +28,15 @@ test('fresh setup and old vault UI both exclude retired app links',()=>{
   assert.match(html,/quick\('rOffice','wallet','مكتبي الشخصي'/);
 });
 
-test('public build only seeds public personal site and never contains private Home links',()=>{
+test('public build never embeds owner-only personal or Home links',()=>{
   const r=evaluate('(()=>{const d={};ccMigrate(d);return {home:d.commandCenter.projects["my-home"],personal:d.commandCenter.projects.almazaji,store:CC_RELATED_LINKS["incira-store"]}})()');
-  assert.equal(r.home.url,'');assert.equal(r.home.repo,'');assert.equal(r.personal.url,'https://almazaji.jadeclematis.chatgpt.site/');assert.equal(r.store[0].url,'https://shop.incira.ae/');
+  assert.equal(r.home.url,'');assert.equal(r.home.repo,'');assert.equal(r.personal.url,'');assert.equal(r.store[0].url,'https://shop.incira.ae/');
   const placeholder=fs.readFileSync(path.join(__dirname,'..','hub-owner-links.js'),'utf8');assert.match(placeholder,/Object.freeze\(\{\}\)/);assert.doesNotMatch(code,/workers\.dev|github\.com\/talalalshamsi\/my-home-360/);
 });
 test('owner-only defaults fill blank old vault fields once, preserve custom links and intentional clears',()=>{
-  const links={'my-home':{url:'https://staging.example.test',repo:'https://repo.example.test'}};
+  const links={'my-home':{url:'https://staging.example.test',repo:'https://repo.example.test'},almazaji:{url:'https://share.example.test/personal-page'}};
   const r=evaluate('(()=>{const d={commandCenter:{projects:{"my-home":{url:"",repo:"https://custom.example.test/",items:[{id:"preserve"}]},almazaji:{url:""}}}};ccMigrate(d);const p=d.commandCenter.projects["my-home"],first=p.url,repo=p.repo,name=d.commandCenter.projects.almazaji.url,label=ccLinkLabel(CC_WORKSPACES.find(x=>x.id==="my-home"),p.url);p.url="";d.commandCenter.projects.almazaji.url="";ccMigrate(d);return {first,repo,name,label,cleared:p.url,personalCleared:d.commandCenter.projects.almazaji.url,item:p.items[0]}})()',links);
-  assert.equal(r.first,'https://staging.example.test/');assert.equal(r.repo,'https://custom.example.test/');assert.equal(r.name,'https://almazaji.jadeclematis.chatgpt.site/');assert.match(r.label,/Staging/);assert.equal(r.cleared,'');assert.equal(r.personalCleared,'');assert.equal(r.item.id,'preserve');
+  assert.equal(r.first,'https://staging.example.test/');assert.equal(r.repo,'https://custom.example.test/');assert.equal(r.name,'https://share.example.test/personal-page');assert.match(r.label,/Staging/);assert.equal(r.cleared,'');assert.equal(r.personalCleared,'');assert.equal(r.item.id,'preserve');
 });
 test('owner-only links refuse unsafe URLs and credential-bearing URLs',()=>{
   const r=evaluate('(()=>{const d={};ccMigrate(d);return d.commandCenter.projects["my-home"]})()',{'my-home':{url:'javascript:alert(1)',repo:'https://user:password@example.test/'}});
@@ -64,4 +64,17 @@ test('tree retains custom groups, escapes names, and displays valid computed pro
   assert.match(r,/&lt;b>Custom&lt;\/b>/);
   assert.match(r,/data-cc-group="my-home" value="100"/);
   assert.doesNotMatch(r,/<b>Custom<\/b>/);
+});
+
+test('replace the legacy personal page only once, preserving records and unrelated data',()=>{
+  const owner={almazaji:{url:'https://share.example.test/personal-page'}};
+  const r=evaluate(`(()=>{const d={notes:'kept',commandCenter:{linkSeedsV1:{'almazaji:url':true},projects:{almazaji:{url:'https://almazaji.jadeclematis.chatgpt.site/',repo:'https://example.test/repo',items:[{id:'keep'}],history:[{text:'kept'}]},'my-home':{url:'https://home.example.test/'}}}};ccMigrate(d);const p=d.commandCenter.projects.almazaji,first=p.url,items=p.items,history=p.history,repo=p.repo; p.url='https://custom.example.test/';ccMigrate(d);const custom=p.url;p.url='';ccMigrate(d);return {first,items,history,repo,custom,cleared:p.url,home:d.commandCenter.projects['my-home'].url,notes:d.notes}})()`,owner);
+  assert.equal(r.first,'https://share.example.test/personal-page');assert.deepEqual(r.items,[{id:'keep'}]);assert.deepEqual(r.history,[{text:'kept'}]);assert.equal(r.repo,'https://example.test/repo');assert.equal(r.custom,'https://custom.example.test/');assert.equal(r.cleared,'');assert.equal(r.home,'https://home.example.test/');assert.equal(r.notes,'kept');
+});
+test('personal migration preserves custom/cleared pre-existing links and legacy link in public fallback',()=>{
+  const scenario=`(()=>{const d={commandCenter:{linkSeedsV1:{'almazaji:url':true},projects:{almazaji:{url:VALUE}}}};ccMigrate(d);return d.commandCenter.projects.almazaji.url})()`;
+  const owner={almazaji:{url:'https://share.example.test/personal-page'}};
+  for(const url of ['https://custom.example.test/',''])assert.equal(evaluate(scenario.replace('VALUE',JSON.stringify(url)),owner),url);
+  assert.equal(evaluate(scenario.replace('VALUE',JSON.stringify('https://almazaji.jadeclematis.chatgpt.site/'))),'https://almazaji.jadeclematis.chatgpt.site/');
+  assert.equal(evaluate(scenario.replace('VALUE',JSON.stringify('https://almazaji.jadeclematis.chatgpt.site/')),{almazaji:{url:'javascript:alert(1)'}}),'https://almazaji.jadeclematis.chatgpt.site/');
 });
