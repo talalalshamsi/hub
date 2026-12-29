@@ -1,7 +1,7 @@
 name: Command center browser checks
 on:
   pull_request:
-    branches: [main, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design']
+    branches: [main, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:8765/ > /dev/null
           node tests/command-center.browser.cjs
           node tests/command-center-backup.browser.cjs
+          node tests/continuity.browser.cjs
           node tests/hub-organization.browser.cjs
           node tests/hub-design.browser.cjs
           node tests/hub-upgrade.browser.cjs

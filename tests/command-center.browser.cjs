@@ -14,7 +14,7 @@ await ctx.route('https://api.github.com/**',async route=>{
   else return route.abort();
   await route.fulfill({status:200,headers:{'content-type':'application/json','access-control-allow-origin':'*'},body:JSON.stringify(data)});
 });
-await ctx.route('**/hub-owner-links.js?v=10.0.1',route=>route.fulfill({status:200,contentType:'application/javascript',body:"globalThis.HUB_OWNER_LINKS=Object.freeze({almazaji:{url:'https://share.example.test/personal-page'}});"}));
+await ctx.route('**/hub-owner-links.js?v=10.1.0',route=>route.fulfill({status:200,contentType:'application/javascript',body:"globalThis.HUB_OWNER_LINKS=Object.freeze({almazaji:{url:'https://share.example.test/personal-page'}});"}));
 const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 const base=process.env.HUB_TEST_URL||'http://127.0.0.1:8765';
 let passes=0;const pass=x=>{passes++;console.log('PASS',x);};

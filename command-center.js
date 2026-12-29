@@ -36,12 +36,12 @@ const CC_PROJECTS = Object.freeze([
 ]);
 const CC_CATS = {task:'مهمة',decision:'قرار / موافقة',test:'اختبار',issue:'مشكلة',spec:'مواصفة',next:'خطوة تالية',note:'ملاحظة',link:'ملف أو رابط'};
 const CC_STATUS = {pending:'بانتظار التنفيذ',active:'قيد التنفيذ',review:'للمراجعة',done:'مكتمل',blocked:'متوقف'};
-const CC_PEOPLE = {unassigned:'غير محدد',talal:'طلال',chatgpt:'ChatGPT',sara:'سارا',claude:'Claude Code'};
+const CC_PEOPLE = {unassigned:'غير محدد',talal:'طلال',chatgpt:'ChatGPT',sara:'سلطان (Muse)',claude:'Claude Code',gemini:'Gemini'};
 const CC_PRIORITY = {normal:'عادي',high:'عالي',urgent:'عاجل'};
 let ccView = {project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};
 let ccBusy = false;
 const CC_OPS_QUEUES={all:'الكل',operations:'العمليات',monitoring:'المراقبة',development:'التطوير',decisions:'القرارات'};
-const ccOpsDefaults=()=>({queue:'all',group:'all',person:'all',status:'all'});
+const ccOpsDefaults=()=>({queue:'all',group:'all',person:'all',status:'all',continuity:'all'});
 let ccOpsView=ccOpsDefaults();
 function ccReset(){ccOpsView=ccOpsDefaults();ccAdding=false;ccAddError='';ccView={project:'',category:'all',status:'all',search:'',form:'',edit:'',message:''};}
 function ccIsExcluded(item){
@@ -154,6 +154,97 @@ function ccInciraOverview(){
   }).join('');
   return `<div class="cc-detail"><div class="cc-head"><div><h3>INCIRA PRO</h3><p>العمليات والمتجر والاستوديو والتسويق</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${ccInciraNav('incira')}<div class="cc-metrics">${ccMetric(s.tasks-s.done,'مهام مفتوحة')}${ccMetric(s.done,'مهام مكتملة')}${ccMetric(s.decisions,'قرارات')}${ccMetric(s.issues,'مشكلات')}</div><div class="cc-incira-areas">${summaries}</div><h3>أحدث سجلات INCIRA</h3>${recent.length?recent.map(i=>`<button type="button" class="cc-attention" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join(''):'<div class="cc-empty">لا توجد سجلات بعد. اختر قسماً لإضافة أول مهمة.</div>'}</div>`;
 }
+// Continuity is computed from explicit, local records; presence and delivery are never inferred.
+const CC_WORK_MODE=Object.freeze({unclassified:'لم يُصنّف',parallel:'عمل مستقل مؤهل للتوازي',review:'مراجعة / اختبار إلزامي',owner:'قرار المالك'});
+const CC_CONTINUITY=Object.freeze({ready:'جاهز للعمل',handoff:'يحتاج مسؤولاً متاحاً',gate:'بوابة إلزامية',blocked:'عائق / تبعية',classify:'يحتاج تصنيفاً'});
+const CC_AVAILABILITY=Object.freeze({unknown:'غير مؤكد',available:'متاح (مُسجّل)',unavailable:'غير متاح (مُسجّل)'});
+const CC_TEAM=Object.freeze(['chatgpt','claude','gemini','sara']);
+const CC_AVAIL_TTL=4*60*60*1000; // Manual declaration expires; never a live connection signal.
+function ccWorkMode(i){return Object.hasOwn(CC_WORK_MODE,i?.workflow?.mode)?i.workflow.mode:'unclassified';}
+function ccDepIds(i){return Array.isArray(i?.workflow?.dependsOn)?i.workflow.dependsOn:null;}
+function ccEffectiveMode(i){
+  if(i.cat==='decision'||ccWorkMode(i)==='owner')return 'owner';
+  if(i.cat==='test'||i.status==='review'||ccWorkMode(i)==='review')return 'review';
+  return ccWorkMode(i);
+}
+function ccAvailability(data,person,now=Date.now()){
+  const raw=data?.commandCenter?.teamAvailability?.[person],at=Date.parse(raw?.at||'');
+  if(!CC_TEAM.includes(person)||!raw||!Object.hasOwn(CC_AVAILABILITY,raw.state)||!Number.isFinite(at)||at>now||now-at>=CC_AVAIL_TTL)return 'unknown';
+  return raw.state;
+}
+// Dependencies refer only to record IDs in one workspace. Missing, duplicate,
+// circular or malformed references fail closed. No recursive stack overflow.
+function ccDependencies(item,items){
+  const records=new Map();for(const i of items){if(!i||typeof i.id!=='string')continue;records.set(i.id,records.has(i.id)?null:i);}
+  records.set(item.id,item); // caller separately rejects duplicate root identity
+  if(items.filter(i=>i?.id===item.id).length>1)return {valid:false,complete:false};
+  const seen=new Set(),visiting=new Set(),stack=[{node:item,exit:false}],limit=10000;let complete=true,steps=0;
+  while(stack.length){
+    if(++steps>limit)return {valid:false,complete:false};
+    const {node,exit}=stack.pop();
+    if(exit){visiting.delete(node.id);seen.add(node.id);continue;}
+    if(visiting.has(node.id))return {valid:false,complete:false};
+    if(seen.has(node.id))continue;
+    visiting.add(node.id);stack.push({node,exit:true});
+    const deps=ccDepIds(node);
+    if(node.workflow&&(!Object.hasOwn(CC_WORK_MODE,node.workflow.mode)||!deps||deps.length>12||new Set(deps).size!==deps.length))return {valid:false,complete:false};
+    for(const ref of deps||[]){
+      if(typeof ref!=='string'||!ref||!records.get(ref))return {valid:false,complete:false};
+      const dep=records.get(ref);
+      if(dep.status!=='done'||typeof dep.evidence!=='string'||!dep.evidence.trim()||(ccEffectiveMode(dep)==='owner'&&dep.person!=='talal'))complete=false;
+      stack.push({node:dep,exit:false});
+    }
+  }
+  return {valid:true,complete};
+}
+function ccContinuityState(i,items,data,now=Date.now()){
+  if(i.status==='done')return '';
+  if(!['pending','active','review','blocked'].includes(i.status)||i.status==='blocked')return 'blocked';
+  const mode=ccEffectiveMode(i),deps=ccDependencies(i,items);
+  if(!deps.valid||!deps.complete)return 'blocked';
+  if(mode==='owner'||mode==='review')return 'gate';
+  if(mode!=='parallel'||!['task','next','issue','spec'].includes(i.cat))return 'classify';
+  // Unknown availability is not actionable; an independent item can be handed
+  // over only after the owner confirms the qualified replacement and checkpoint.
+  return ccAvailability(data,i.person,now)==='available'?'ready':'handoff';
+}
+function ccWorkflowError(i,old,items,data,now=Date.now()){
+  const mode=ccWorkMode(i),prior=old?ccEffectiveMode(old):'unclassified',effective=ccEffectiveMode(i);
+  if(mode==='parallel'&&!['task','next','issue','spec'].includes(i.cat))return 'هذا النوع يحتاج بوابة قرار أو مراجعة، وليس عملاً مستقلاً.';
+  if(mode==='parallel'&&i.status==='review')return 'المراجعة بوابة إلزامية؛ اختر تصنيف المراجعة.';
+  if((prior==='owner'&&effective!=='owner')||(prior==='review'&&!['review','owner'].includes(effective)))return 'لا يمكن تخفيف بوابة إلزامية مسجّلة.';
+  if(effective==='owner'&&i.workflow&&i.person!=='talal')return 'بوابة القرار محفوظة للمالك فقط.';
+  if(old){
+    for(const ref of ccDepIds(old)||[]){
+      const dep=items.find(x=>x?.id===ref);
+      if(dep&&!((ccDepIds(i)||[]).includes(ref))&&['owner','review'].includes(ccEffectiveMode(dep))&&(dep.status!=='done'||!dep.evidence||!ccDependencies(dep,items).complete||(ccEffectiveMode(dep)==='owner'&&dep.person!=='talal')))return 'لا يمكن إسقاط تبعية مراجعة أو قرار غير مكتمل.';
+    }
+  }
+  if(i.workflow){
+    const deps=ccDependencies(i,items);
+    if(!deps.valid)return 'التبعيات غير صالحة: تحقق من السجلات داخل المشروع وعدم وجود دورة.';
+    if(!deps.complete&&['active','done'].includes(i.status))return 'لا تبدأ أو تكمل هذا السجل قبل إكمال تبعياته بالدليل.';
+    if(i.status==='done'&&effective!=='unclassified'&&!i.evidence)return 'أضف دليلاً أو نتيجة أو مرجع القرار قبل تسجيل الاكتمال.';
+  }
+  if(old&&old.person!==i.person&&(prior!=='unclassified'||mode!=='unclassified')){
+    if(old.status==='done'||old.status==='review'||old.status==='blocked'||ccEffectiveMode(old)!=='parallel'||mode!=='parallel'||i.status!=='pending')return 'النقل يقتصر على عمل مستقل مفتوح؛ اجعل الحالة بانتظار التنفيذ قبل التسليم.';
+    if(!ccDependencies(old,items).complete||!ccDependencies(i,items).complete)return 'أكمل التبعيات قبل نقل المسؤولية.';
+    if(!CC_TEAM.includes(i.person)||ccAvailability(data,i.person,now)!=='available')return 'اختر عضواً متاحاً حسب آخر تسجيل يدوي قبل نقل المسؤولية.';
+    if(!i.workflow?.checkpoint?.trim())return 'اكتب نقطة التسليم والخطوة التالية قبل نقل المسؤولية.';
+    if(i.workflow.checkpoint===old.workflow?.checkpoint)return 'حدّث نقطة التسليم بما تم فعلاً وما بقي قبل نقل المسؤولية.';
+  }
+  return '';
+}
+function ccWorkflowForm(i,items){
+  const mode=i.id?ccEffectiveMode(i):ccWorkMode(i),selected=ccDepIds(i)||[];
+  const options=items.filter(x=>x?.id&&x.id!==i.id).map(x=>`<option value="${esc(x.id)}"${selected.includes(x.id)?' selected':''}>${esc(x.title)}${x.status==='done'?' (مكتمل)':''}</option>`).join('');
+  const missing=selected.filter(id=>!items.some(x=>x?.id===id)).map(id=>`<option selected value="${esc(id)}">تبعية غير متاحة</option>`).join('');
+  return `<fieldset class="cc-workflow-fields"><legend>استمرارية العمل</legend><label>تصنيف المهمة<select name="workflowMode">${ccSelectOptions(CC_WORK_MODE,mode)}</select></label><label>التبعيات داخل المساحة (اختياري، حتى 12)<select name="dependsOn" multiple size="3">${options}${missing}</select></label><label>نقطة التسليم والخطوة التالية<textarea name="checkpoint" maxlength="2000" placeholder="ما تم فعلاً، أين توقف العمل، وما الذي يجب فعله تالياً">${esc(i.workflow?.checkpoint||'')}</textarea></label><small>لا يرسل الهب رسائل أو يشغّل الوكلاء. نقل المسؤولية يسجّل محلياً بعد تأكيدك؛ ولا يتجاوز بوابات الأمان.</small></fieldset>`;
+}
+function ccAvailabilityPanel(data=DATA){
+  const rows=CC_TEAM.map(person=>{const raw=data.commandCenter.teamAvailability?.[person],state=ccAvailability(data,person);return `<li><b>${esc(CC_PEOPLE[person])}</b><span>${esc(CC_AVAILABILITY[state])}${raw?.at?' · '+esc(ccDate(raw.at)):''}</span></li>`;}).join('');
+  return `<details class="cc-fold cc-team" id="cc-team"><summary>حالة أعضاء الفريق <span>يدوية فقط</span></summary><p class="cc-label">التسجيل اليدوي صالح أربع ساعات؛ لا يدل على اتصال أو استلام رسالة.</p><ul class="cc-team-list">${rows}</ul><form class="cc-form" id="cc-team-form"><div class="cc-fields"><label>العضو<select name="member">${ccSelectOptions(Object.fromEntries(CC_TEAM.map(k=>[k,CC_PEOPLE[k]])),CC_TEAM[0])}</select></label><label>حالة التوفر<select name="availability">${ccSelectOptions(CC_AVAILABILITY,'unknown')}</select></label></div><button class="cc-btn primary" type="submit">تسجيل التوفر</button><p class="cc-label" role="status" id="cc-team-status"></p></form></details>`;
+}
 // The operations center is derived from the encrypted, local project records.
 // It never reads the personal document/account/notes stores or sends records.
 function ccOpsQueue(item){
@@ -167,17 +258,19 @@ function ccOpsQueue(item){
 function ccOpsModel(data=DATA,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Dubai'}),view=ccOpsView){
   const groups=ccProjects(data);
   const active=groups.flatMap(g=>ccGroupItems(g,data).map(i=>({...i,group:g.id,groupName:g.name,queue:ccOpsQueue(i),overdue:typeof i.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(i.due)&&i.due<today}))).filter(i=>i.queue);
+  for(const i of active)i.continuity=ccContinuityState(i,data.commandCenter.projects[i.project].items,data);
+  const continuityCounts=Object.fromEntries(Object.keys(CC_CONTINUITY).map(k=>[k,active.filter(i=>i.continuity===k).length]));
   const counts=Object.fromEntries(Object.keys(CC_OPS_QUEUES).map(q=>[q,q==='all'?active.length:active.filter(i=>i.queue===q).length]));
   const priority={urgent:0,high:1,normal:2};
-  const visible=active.filter(i=>(view.queue==='all'||i.queue===view.queue)&&(view.group==='all'||i.group===view.group)&&(view.person==='all'||(Object.hasOwn(CC_PEOPLE,i.person)?i.person:'unassigned')===view.person)&&(view.status==='all'||i.status===view.status)).sort((a,b)=>Number(b.status==='blocked')-Number(a.status==='blocked')||Number(b.overdue)-Number(a.overdue)||(priority[a.priority]??2)-(priority[b.priority]??2)||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-  return {groups,counts,visible,overdue:active.filter(i=>i.overdue).length,unassigned:active.filter(i=>!Object.hasOwn(CC_PEOPLE,i.person)||i.person==='unassigned').length};
+  const visible=active.filter(i=>(view.queue==='all'||i.queue===view.queue)&&(view.group==='all'||i.group===view.group)&&(view.person==='all'||(Object.hasOwn(CC_PEOPLE,i.person)?i.person:'unassigned')===view.person)&&(view.status==='all'||i.status===view.status)&&(!view.continuity||view.continuity==='all'||i.continuity===view.continuity)).sort((a,b)=>Number(b.status==='blocked')-Number(a.status==='blocked')||Number(b.overdue)-Number(a.overdue)||(priority[a.priority]??2)-(priority[b.priority]??2)||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  return {groups,counts,continuityCounts,visible,overdue:active.filter(i=>i.overdue).length,unassigned:active.filter(i=>!Object.hasOwn(CC_PEOPLE,i.person)||i.person==='unassigned').length};
 }
 function ccOpsPanel(){
   const model=ccOpsModel();
   const groups={all:'كل المشاريع',...Object.fromEntries(model.groups.map(g=>[g.id,g.name]))};
   const queues=Object.entries(CC_OPS_QUEUES).map(([q,label])=>`<button type="button" class="cc-ops-queue" aria-pressed="${ccOpsView.queue===q}" data-cc-ops-queue="${esc(q)}"><strong>${model.counts[q]}</strong><span>${esc(label)}</span></button>`).join('');
-  const list=model.visible.map(i=>`<button type="button" class="cc-attention cc-ops-row" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.groupName)}${i.groupName===i.projectName?'':' · '+esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small><small>${esc(CC_CATS[i.cat]||i.cat)}${i.due?' · '+esc(i.due):''}${i.overdue?' · متأخرة':''}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join('');
-  return `<section class="cc-ops" id="cc-operations" aria-label="مركز العمليات"><div class="cc-head"><h2>مركز العمليات</h2><span class="cc-label">سجلات محلية</span></div><p class="cc-label">${model.overdue} متأخرة · ${model.unassigned} دون مسؤول · لا تمثل حالة الخوادم</p><div class="cc-ops-queues" role="group" aria-label="قوائم العمل">${queues}</div><div class="cc-ops-filters"><label>المشروع<select id="cc-ops-group">${ccSelectOptions(groups,ccOpsView.group)}</select></label><label>المسؤول<select id="cc-ops-person">${ccSelectOptions({all:'كل المسؤولين',...CC_PEOPLE},ccOpsView.person)}</select></label><label>الحالة<select id="cc-ops-status">${ccSelectOptions({all:'كل الحالات',...CC_STATUS},ccOpsView.status)}</select></label></div><div class="cc-toolbar"><span class="cc-label" role="status">${model.visible.length} سجل مطابق</span><button id="cc-ops-tech" type="button" class="cc-btn">متابعة GitHub التقنية</button></div><div class="cc-ops-list">${list||'<p class="cc-empty">لا توجد سجلات عمل مطابقة للفلاتر.</p>'}</div></section>`;
+  const list=model.visible.map(i=>`<button type="button" class="cc-attention cc-ops-row" data-cc-focus="${esc(i.project)}" data-cc-record="${esc(i.id)}"><span><b>${esc(i.title)}</b><small>${esc(i.groupName)}${i.groupName===i.projectName?'':' · '+esc(i.projectName)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)}</small><small>${esc(CC_CATS[i.cat]||i.cat)}${i.due?' · '+esc(i.due):''}${i.overdue?' · متأخرة':''}</small><small>${esc(CC_CONTINUITY[i.continuity]||'')}</small></span><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></button>`).join('');
+  return `<section class="cc-ops" id="cc-operations" aria-label="مركز العمليات"><div class="cc-head"><h2>مركز العمليات</h2><span class="cc-label">سجلات محلية</span></div><p class="cc-label">${model.overdue} متأخرة · ${model.unassigned} دون مسؤول · لا تمثل حالة الخوادم</p><div class="cc-ops-queues" role="group" aria-label="قوائم العمل">${queues}</div><section class="cc-continuity" aria-label="استمرارية العمل"><h3>استمرارية العمل</h3><p class="cc-label">تقييم محلي عند ${esc(ccDate(new Date().toISOString()))}</p><div class="cc-continuity-counts">${Object.entries(CC_CONTINUITY).map(([k,label])=>`<button class="cc-ops-queue" type="button" data-cc-continuity="${k}" aria-pressed="${ccOpsView.continuity===k}"><strong>${model.continuityCounts[k]}</strong><span>${esc(label)}</span></button>`).join('')}</div><button class="cc-btn" type="button" data-cc-continuity="all" aria-pressed="${ccOpsView.continuity==='all'}">عرض كل حالات الاستمرارية</button>${ccAvailabilityPanel()}</section><div class="cc-ops-filters"><label>المشروع<select id="cc-ops-group">${ccSelectOptions(groups,ccOpsView.group)}</select></label><label>المسؤول<select id="cc-ops-person">${ccSelectOptions({all:'كل المسؤولين',...CC_PEOPLE},ccOpsView.person)}</select></label><label>الحالة<select id="cc-ops-status">${ccSelectOptions({all:'كل الحالات',...CC_STATUS},ccOpsView.status)}</select></label></div><div class="cc-toolbar"><span class="cc-label" role="status">${model.visible.length} سجل مطابق</span><button id="cc-ops-tech" type="button" class="cc-btn">متابعة GitHub التقنية</button></div><div class="cc-ops-list">${list||'<p class="cc-empty">لا توجد سجلات عمل مطابقة للفلاتر.</p>'}</div></section>`;
 }
 let ccAdding=false, ccAddError='';
 function ccAddForm(){
@@ -194,16 +287,16 @@ function ccDetail(def){
   const p=ccProject(def.id), s=ccStats(p.items);
   const visible=p.items.filter(i=>(ccView.category==='all'||i.cat===ccView.category)&&(ccView.status==='all'||i.status===ccView.status)&&[i.title,i.details,i.evidence,CC_PEOPLE[i.person]].join(' ').toLowerCase().includes(ccView.search.toLowerCase()));
   const url=ccWebUrl(p.url),repo=ccWebUrl(p.repo);
-  return `<div class="cc-detail"><div class="cc-head"><div><h3>${esc(def.name)}</h3><p>${esc(def.description)}</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${def.id.startsWith('incira-')?ccInciraNav(def.id):''}<div class="cc-toolbar">${url?`<a class="cc-btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(ccLinkLabel(def,url))}</a>`:def.id==='talal-hub'?'<button type="button" class="cc-btn primary" data-cc-action="hub">الحسابات والخدمات</button>':''}${ccRelatedLinks(def.id)}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}<button type="button" class="cc-btn" data-cc-action="meta">${url||def.id==='talal-hub'?'إعدادات المشروع':'ربط التطبيق وإعداداته'}</button></div>${ccInternalInfo(def.id,url)}<p class="cc-label">${esc(p.release||'لم تسجل حالة إصدار')} · ${esc(ccDate(p.updatedAt))} · ${s.review} للمراجعة</p><div class="cc-message" role="status">${esc(ccView.message)}</div>${ccView.form==='meta'?ccMetaForm(p):''}<div class="cc-toolbar"><button type="button" class="cc-btn primary" data-cc-action="add">إضافة سجل</button><select id="cc-category" aria-label="نوع السجل">${ccSelectOptions({all:'جميع الأنواع',...CC_CATS},ccView.category)}</select><select id="cc-status" aria-label="حالة السجل">${ccSelectOptions({all:'جميع الحالات',...CC_STATUS},ccView.status)}</select><input type="search" id="cc-search" aria-label="بحث داخل المشروع" placeholder="بحث في السجلات" value="${esc(ccView.search)}"></div>${ccView.form==='item'?ccItemForm(p.items.find(i=>i.id===ccView.edit)):''}<div id="cc-records">${ccItems(visible)}</div><details><summary>سجل التعديلات (${p.history.length})</summary><div class="cc-log">${p.history.length?p.history.slice(0,100).map(h=>`<div>${esc(h.text)}<small> · ${esc(ccDate(h.at))}</small></div>`).join(''):'<p>لا توجد تعديلات بعد.</p>'}</div></details></div>`;
+  return `<div class="cc-detail"><div class="cc-head"><div><h3>${esc(def.name)}</h3><p>${esc(def.description)}</p></div><button type="button" class="cc-btn" data-cc-action="close">إغلاق</button></div>${def.id.startsWith('incira-')?ccInciraNav(def.id):''}<div class="cc-toolbar">${url?`<a class="cc-btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(ccLinkLabel(def,url))}</a>`:def.id==='talal-hub'?'<button type="button" class="cc-btn primary" data-cc-action="hub">الحسابات والخدمات</button>':''}${ccRelatedLinks(def.id)}${repo?`<a class="cc-btn" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">GitHub</a>`:''}<button type="button" class="cc-btn" data-cc-action="meta">${url||def.id==='talal-hub'?'إعدادات المشروع':'ربط التطبيق وإعداداته'}</button></div>${ccInternalInfo(def.id,url)}<p class="cc-label">${esc(p.release||'لم تسجل حالة إصدار')} · ${esc(ccDate(p.updatedAt))} · ${s.review} للمراجعة</p><div class="cc-message" role="status">${esc(ccView.message)}</div>${ccView.form==='meta'?ccMetaForm(p):''}<div class="cc-toolbar"><button type="button" class="cc-btn primary" data-cc-action="add">إضافة سجل</button><select id="cc-category" aria-label="نوع السجل">${ccSelectOptions({all:'جميع الأنواع',...CC_CATS},ccView.category)}</select><select id="cc-status" aria-label="حالة السجل">${ccSelectOptions({all:'جميع الحالات',...CC_STATUS},ccView.status)}</select><input type="search" id="cc-search" aria-label="بحث داخل المشروع" placeholder="بحث في السجلات" value="${esc(ccView.search)}"></div>${ccView.form==='item'?ccItemForm(p.items.find(i=>i.id===ccView.edit),p.items):''}<div id="cc-records">${ccItems(visible)}</div><details><summary>سجل التعديلات (${p.history.length})</summary><div class="cc-log">${p.history.length?p.history.slice(0,100).map(h=>`<div>${esc(h.text)}<small> · ${esc(ccDate(h.at))}</small></div>`).join(''):'<p>لا توجد تعديلات بعد.</p>'}</div></details></div>`;
 }
 function ccMetaForm(p){
   return `<form class="cc-form" id="cc-meta-form"><label>رابط التطبيق<input name="url" type="url" placeholder="https://" value="${esc(p.url)}"></label><label>رابط المستودع<input name="repo" type="url" placeholder="https://" value="${esc(p.repo)}"></label><div class="cc-fields"><label>آخر نسخة معتمدة أو SHA<input name="version" maxlength="120" value="${esc(p.version)}"></label><label>حالة الإصدار<input name="release" maxlength="160" value="${esc(p.release)}" placeholder="اختبار / انتظار قرار طلال"></label></div><div class="cc-toolbar"><button class="cc-btn primary" type="submit">حفظ الإعدادات</button><button class="cc-btn" type="button" data-cc-action="cancel">إلغاء</button></div></form>`;
 }
-function ccItemForm(i={}){
-  return `<form class="cc-form" id="cc-item-form"><h3>${i.id?'تعديل السجل':'إضافة سجل للمشروع'}</h3><label>العنوان<input name="title" required maxlength="200" value="${esc(i.title||'')}"></label><div class="cc-fields"><label>النوع<select name="cat">${ccSelectOptions(CC_CATS,i.cat||'task')}</select></label><label>الحالة<select name="status">${ccSelectOptions(CC_STATUS,i.status||'pending')}</select></label><label>المسؤول<select name="person">${ccSelectOptions(CC_PEOPLE,i.person||'unassigned')}</select></label><label>الأولوية<select name="priority">${ccSelectOptions(CC_PRIORITY,i.priority||'normal')}</select></label><label>الموعد<input name="due" type="date" value="${esc(i.due||'')}"></label></div><label>التفاصيل<textarea name="details" maxlength="4000">${esc(i.details||'')}</textarea></label><label>الدليل / نتيجة الاختبار / الرابط<textarea name="evidence" maxlength="2000" placeholder="سجل النتيجة الفعلية قبل إعلان الاكتمال">${esc(i.evidence||'')}</textarea></label><div class="cc-toolbar"><button type="submit" class="cc-btn primary">حفظ السجل</button><button type="button" class="cc-btn" data-cc-action="cancel">إلغاء</button></div></form>`;
+function ccItemForm(i={},items=[]){
+  return `<form class="cc-form" id="cc-item-form"><h3>${i.id?'تعديل السجل':'إضافة سجل للمشروع'}</h3><label>العنوان<input name="title" required maxlength="200" value="${esc(i.title||'')}"></label><div class="cc-fields"><label>النوع<select name="cat">${ccSelectOptions(CC_CATS,i.cat||'task')}</select></label><label>الحالة<select name="status">${ccSelectOptions(CC_STATUS,i.status||'pending')}</select></label><label>المسؤول<select name="person">${ccSelectOptions(CC_PEOPLE,i.person||'unassigned')}</select></label><label>الأولوية<select name="priority">${ccSelectOptions(CC_PRIORITY,i.priority||'normal')}</select></label><label>الموعد<input name="due" type="date" value="${esc(i.due||'')}"></label></div><label>التفاصيل<textarea name="details" maxlength="4000">${esc(i.details||'')}</textarea></label><label>الدليل / نتيجة الاختبار / الرابط<textarea name="evidence" maxlength="2000" placeholder="سجل النتيجة الفعلية قبل إعلان الاكتمال">${esc(i.evidence||'')}</textarea></label>${ccWorkflowForm(i,items)}<div class="cc-toolbar"><button type="submit" class="cc-btn primary">حفظ السجل</button><button type="button" class="cc-btn" data-cc-action="cancel">إلغاء</button></div></form>`;
 }
 function ccItems(items){
-  return items.length?`<div class="cc-log">${items.map(i=>`<article class="cc-item"><div class="cc-head"><b>${esc(i.title)}</b><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></div><small>${esc(CC_CATS[i.cat]||i.cat)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)} · ${esc(CC_PRIORITY[i.priority]||CC_PRIORITY.normal)}${i.due?' · '+esc(i.due):''}</small>${i.details?`<p>${esc(i.details)}</p>`:''}${i.evidence?`<p><strong>الدليل:</strong> ${esc(i.evidence)}</p>`:''}${ccWebUrl(i.evidence)?`<a href="${esc(ccWebUrl(i.evidence))}" target="_blank" rel="noopener noreferrer">فتح الدليل</a>`:''}<div class="cc-toolbar"><button type="button" class="cc-btn" data-cc-edit="${esc(i.id)}">تعديل</button><button type="button" class="cc-btn danger" data-cc-delete="${esc(i.id)}">حذف</button></div></article>`).join('')}</div>`:'<div class="cc-empty">لا توجد سجلات مطابقة.</div>';
+  return items.length?`<div class="cc-log">${items.map(i=>`<article class="cc-item"><div class="cc-head"><b>${esc(i.title)}</b><span class="cc-status">${esc(CC_STATUS[i.status]||'غير محدد')}</span></div><small>${esc(CC_CATS[i.cat]||i.cat)} · ${esc(CC_PEOPLE[i.person]||CC_PEOPLE.unassigned)} · ${esc(CC_PRIORITY[i.priority]||CC_PRIORITY.normal)}${i.due?' · '+esc(i.due):''}</small>${i.details?`<p>${esc(i.details)}</p>`:''}${i.evidence?`<p><strong>الدليل:</strong> ${esc(i.evidence)}</p>`:''}${i.workflow?.checkpoint?`<p><strong>التسليم:</strong> ${esc(i.workflow.checkpoint)}</p>`:''}${ccWebUrl(i.evidence)?`<a href="${esc(ccWebUrl(i.evidence))}" target="_blank" rel="noopener noreferrer">فتح الدليل</a>`:''}<div class="cc-toolbar"><button type="button" class="cc-btn" data-cc-edit="${esc(i.id)}">تعديل</button><button type="button" class="cc-btn danger" data-cc-delete="${esc(i.id)}">حذف</button></div></article>`).join('')}</div>`:'<div class="cc-empty">لا توجد سجلات مطابقة.</div>';
 }
 function ccRefresh(){
   const old=document.getElementById('commandCenter');if(!old||!DATA)return;
@@ -223,6 +316,19 @@ function ccBind(){
   root.querySelector('#subHome').onclick=openSubscriptions;
   // Queue/filter controls change view state only; no encrypted write.
   const opsRefresh=(key,value,focusId)=>{if(ccBusy)return;ccOpsView[key]=value;ccRefresh();if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});else document.querySelector('[data-cc-ops-queue="'+value+'"]')?.focus({preventScroll:true});};
+  root.querySelectorAll('[data-cc-continuity]').forEach(b=>b.onclick=()=>{if(ccBusy)return;ccOpsView.continuity=b.dataset.ccContinuity;ccRefresh();document.querySelector('[data-cc-continuity="'+b.dataset.ccContinuity+'"]')?.focus({preventScroll:true});});
+  const availabilityForm=root.querySelector('#cc-team-form');
+  availabilityForm.onsubmit=async e=>{
+    e.preventDefault();if(ccBusy||!KEY||!DATA)return;
+    const f=new FormData(availabilityForm),member=String(f.get('member')),state=String(f.get('availability'));
+    if(!CC_TEAM.includes(member)||!Object.hasOwn(CC_AVAILABILITY,state))return;
+    const owner=DATA,original=DATA.commandCenter.teamAvailability;ccBusy=true;
+    try{
+      DATA.commandCenter.teamAvailability={...original,[member]:{state,at:new Date().toISOString()}};
+      await save();if(DATA===owner){ccRefresh();document.getElementById('cc-team-status').textContent='تم تسجيل الحالة يدوياً.';}
+    }catch{if(DATA===owner){if(original===undefined)delete DATA.commandCenter.teamAvailability;else DATA.commandCenter.teamAvailability=original;document.getElementById('cc-team-status').textContent='تعذر الحفظ؛ لم تُحدّث الحالة.';}}
+    finally{ccBusy=false;}
+  };
   root.querySelectorAll('[data-cc-ops-queue]').forEach(b=>b.onclick=()=>opsRefresh('queue',b.dataset.ccOpsQueue));
   for(const [key,id] of [['group','cc-ops-group'],['person','cc-ops-person'],['status','cc-ops-status']]){
     root.querySelector('#'+id).onchange=e=>opsRefresh(key,e.target.value,id);
@@ -266,7 +372,7 @@ function ccBind(){
   function updateRecords(){const target=root.querySelector('#cc-records');target.innerHTML=ccItems(p.items.filter(i=>(ccView.category==='all'||i.cat===ccView.category)&&(ccView.status==='all'||i.status===ccView.status)&&[i.title,i.details,i.evidence,CC_PEOPLE[i.person]].join(' ').toLowerCase().includes(ccView.search.toLowerCase())));bindItems();}
   function bindItems(){
     root.querySelectorAll('[data-cc-edit]').forEach(b=>b.onclick=()=>{if(ccBusy)return;ccView.form='item';ccView.edit=b.dataset.ccEdit;ccView.message='';ccRefresh();});
-    root.querySelectorAll('[data-cc-delete]').forEach(b=>b.onclick=()=>{const i=p.items.find(x=>x.id===b.dataset.ccDelete);if(i&&!ccBusy&&confirmBox('حذف هذا السجل فقط؟'))ccPersist(p,()=>{p.items=p.items.filter(x=>x.id!==i.id);ccLog(p,'حذف: '+i.title);},'تم حذف السجل.');});
+    root.querySelectorAll('[data-cc-delete]').forEach(b=>b.onclick=()=>{const i=p.items.find(x=>x.id===b.dataset.ccDelete);if(i&&p.items.some(x=>x!==i&&(ccDepIds(x)||[]).includes(i.id))){ccView.message='هذا السجل تبعية لسجل آخر؛ أزل الربط أولاً.';root.querySelector('.cc-message').textContent=ccView.message;return;}if(i&&!ccBusy&&confirmBox('حذف هذا السجل فقط؟'))ccPersist(p,()=>{p.items=p.items.filter(x=>x.id!==i.id);ccLog(p,'حذف: '+i.title);},'تم حذف السجل.');});
   }
   bindItems();
   root.querySelector('#cc-category').onchange=e=>{ccView.category=e.target.value;updateRecords();};
@@ -275,5 +381,12 @@ function ccBind(){
   const meta=root.querySelector('#cc-meta-form');
   if(meta)meta.onsubmit=e=>{e.preventDefault();const f=new FormData(meta);const url=String(f.get('url')).trim(),repo=String(f.get('repo')).trim();if((url&&!ccWebUrl(url))||(repo&&!ccWebUrl(repo))){ccView.message='أدخل رابط HTTP أو HTTPS صالحاً.';root.querySelector('.cc-message').textContent=ccView.message;return;}ccPersist(p,()=>{Object.assign(p,{url:ccWebUrl(url),repo:ccWebUrl(repo),version:String(f.get('version')).trim(),release:String(f.get('release')).trim()});ccLog(p,'تحديث إعدادات المشروع');},'تم حفظ الإعدادات.');};
   const form=root.querySelector('#cc-item-form');
-  if(form)form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),get=k=>String(f.get(k)||'').trim();const i={id:ccView.edit||ccNewId(),title:get('title'),cat:get('cat'),status:get('status'),person:get('person'),priority:get('priority'),due:get('due'),details:get('details'),evidence:get('evidence'),updatedAt:new Date().toISOString()}; if(!i.title||!Object.hasOwn(CC_CATS,i.cat)||!Object.hasOwn(CC_STATUS,i.status)||!Object.hasOwn(CC_PEOPLE,i.person)||!Object.hasOwn(CC_PRIORITY,i.priority))return; if(i.status==='done'&&['task','test','issue','decision','next'].includes(i.cat)&&!i.evidence){ccView.message='أضف دليلاً أو نتيجة أو مرجع القرار قبل تسجيل الاكتمال.';root.querySelector('.cc-message').textContent=ccView.message;form.querySelector('[name="evidence"]').focus();return;}ccPersist(p,()=>{const at=p.items.findIndex(x=>x.id===i.id);if(at<0)p.items.unshift(i);else p.items[at]=i;ccLog(p,(at<0?'إضافة: ':'تعديل: ')+i.title);},'تم حفظ السجل.');};
+  if(form)form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),get=k=>String(f.get(k)||'').trim();const i={id:ccView.edit||ccNewId(),title:get('title'),cat:get('cat'),status:get('status'),person:get('person'),priority:get('priority'),due:get('due'),details:get('details'),evidence:get('evidence'),updatedAt:new Date().toISOString()}; if(!i.title||!Object.hasOwn(CC_CATS,i.cat)||!Object.hasOwn(CC_STATUS,i.status)||!Object.hasOwn(CC_PEOPLE,i.person)||!Object.hasOwn(CC_PRIORITY,i.priority))return; if(i.status==='done'&&['task','test','issue','decision','next'].includes(i.cat)&&!i.evidence){ccView.message='أضف دليلاً أو نتيجة أو مرجع القرار قبل تسجيل الاكتمال.';root.querySelector('.cc-message').textContent=ccView.message;form.querySelector('[name="evidence"]').focus();return;}const old=p.items.find(x=>x.id===i.id),dependsOn=f.getAll('dependsOn').map(String),checkpoint=get('checkpoint');let mode=get('workflowMode');
+    if(mode==='unclassified'){if(i.cat==='decision'||(old&&ccEffectiveMode(old)==='owner'))mode='owner';else if(i.cat==='test'||i.status==='review'||(old&&ccEffectiveMode(old)==='review'))mode='review';}
+    if(!Object.hasOwn(CC_WORK_MODE,mode)||dependsOn.length>12||checkpoint.length>2000)return;
+    if(mode!=='unclassified'||dependsOn.length||checkpoint||old?.workflow)i.workflow={mode,dependsOn,checkpoint};
+    const error=ccWorkflowError(i,old,p.items,DATA);if(error){ccView.message=error;root.querySelector('.cc-message').textContent=error;return;}
+    const transfer=old&&old.person!==i.person&&(ccEffectiveMode(old)!=='unclassified'||mode!=='unclassified');
+    if(transfer&&!confirmBox('تأكيد نقل المسؤولية إلى '+CC_PEOPLE[i.person]+'؟ تأكد من توقف العمل المكرر وأهلية العضو. هذا تسجيل محلي وليس إرسالاً.'))return;
+    ccPersist(p,()=>{const at=p.items.findIndex(x=>x.id===i.id);if(at<0)p.items.unshift(i);else p.items[at]=i;ccLog(p,transfer?'نقل مسؤولية: '+i.title+' · '+(CC_PEOPLE[old.person]||CC_PEOPLE.unassigned)+' ← '+CC_PEOPLE[i.person]+' · '+checkpoint:(at<0?'إضافة: ':'تعديل: ')+i.title);},'تم حفظ السجل.');};
 }
