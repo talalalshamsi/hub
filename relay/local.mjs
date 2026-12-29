@@ -7,10 +7,12 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHandler } from './http.mjs';
 import { transact } from './storage.mjs';
+import { ARCHIVE_SCHEMA, archiveBackend } from './archive-sql.mjs';
 
 export function openLocal(path, { config, clock = Date.now } = {}) {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS queue_state(project TEXT PRIMARY KEY, body TEXT NOT NULL)');
+  for (const sql of ARCHIVE_SCHEMA) db.exec(sql);
   const get = db.prepare('SELECT body FROM queue_state WHERE project=?');
   const put = db.prepare('INSERT INTO queue_state(project,body) VALUES(?,?) ON CONFLICT(project) DO UPDATE SET body=excluded.body');
   const handler = createHandler({
@@ -21,6 +23,7 @@ export function openLocal(path, { config, clock = Date.now } = {}) {
         try { const result = fn(); db.exec('COMMIT'); return result; }
         catch (e) { db.exec('ROLLBACK'); throw e; }
       },
+      ...archiveBackend(project, (sql,...args)=>db.prepare(sql).all(...args), (sql,...args)=>db.prepare(sql).run(...args)),
       read: () => get.get(project)?.body,
       write: value => put.run(project, value),
     }, project, actor, action, input, principals, clock()),

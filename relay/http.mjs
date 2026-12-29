@@ -1,7 +1,7 @@
 import { QueueError, ID, fields } from './queue.mjs';
 const TOKEN = /^[a-f0-9]{64}$/;
 const SCOPES = ['work', 'review', 'approval'];
-const ACTIONS = ['status', 'create', 'claim', 'ack', 'start', 'heartbeat', 'complete', 'release', 'recover'];
+const ACTIONS = ['status', 'create', 'claim', 'ack', 'start', 'heartbeat', 'complete', 'release', 'recover', 'archivepreview', 'archivecommit', 'archivelist', 'archiveget', 'snapshot'];
 const encoder = new TextEncoder();
 const bytes = hex => Uint8Array.from(hex.match(/../g), b => parseInt(b, 16));
 const deny = () => { throw new QueueError(503, 'auth_unconfigured'); };

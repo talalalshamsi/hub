@@ -25,7 +25,7 @@ waiting ten minutes. It is not a route or code bypass in the Worker.
    the account plan, account spending settings, existing Worker, DNS or
    credentials. Verify the named staging Worker does not exist, or stop.
 2. The new stage is `talal-hub-relay-staging` only. Upload exactly the modules
-   staging.mjs, worker.mjs, http.mjs, queue.mjs, storage.mjs and the metadata in
+   staging.mjs, worker.mjs, http.mjs, queue.mjs, storage.mjs, archive.mjs, archive-sql.mjs and the metadata in
    upload-metadata.json (REST multipart Worker upload). This is the *initial*
    deployment metadata, not an update; never reuse the initial migration on
    an existing script. Verify new Worker bindings point to its own DO and

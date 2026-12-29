@@ -213,3 +213,147 @@ test('unstarted repeated loss stops at bounded attempt count', async t => {
   assert.equal((await f.claim('backup')).task, null);
   assert.equal((await f.ok('owner', 'status')).tasks[0].state, 'attention');
 });
+
+const archiveInput=(preview,batchId='batch-a')=>({
+  batchId,taskIds:preview.taskIds,expectedRevision:preview.revision,completionSequences:preview.completionSequences,confirm:'archive_completed',
+});
+test('archive moves complete evidence atomically, refuses reuse, and permits independent progress during preview',async t=>{
+  const f=fixture(t);
+  await f.create();
+  const r=await f.claim('maker');await f.start('maker',r);
+  await f.error(409,'archive_requires_completed_tasks','owner','archivepreview',{taskIds:['task-a']});
+  await f.error(403,'owner_required','maker','snapshot');
+  await f.error(403,'owner_required','maker','archivelist');
+  const snapshot=await f.ok('owner','snapshot');
+  assert.equal(JSON.stringify(snapshot).includes(r.lease),false);
+  assert.equal(snapshot.tasks[0].state,'started');
+  await f.complete('maker',r);
+  const preview=await f.ok('owner','archivepreview',{taskIds:['task-a']});
+  await f.create({id:'independent'});
+  const input=archiveInput(preview);
+  await f.error(409,'archive_preview_stale','owner','archivecommit',{...input,completionSequences:[99999]});
+  await f.error(400,'archive_confirmation_required','owner','archivecommit',{...input,confirm:'no'});
+  const archived=await f.ok('owner','archivecommit',input);
+  assert.deepEqual(await f.ok('owner','archivecommit',input),archived);
+  assert.equal(archived.taskCount,1);
+  const result=await f.ok('owner','archiveget',{batchId:'batch-a'});
+  assert.equal(result.tasks[0].state,'done');
+  assert.equal(result.events.length,5);
+  assert.equal(result.receipts.length,1);
+  assert.equal(JSON.stringify(result).includes(r.lease),false);
+  assert.equal((await f.ok('owner','status')).tasks[0].id,'independent');
+  await f.error(409,'archived_task_id','owner','create',{id:'task-a',kind:'work',reference:REF,primary:'maker'});
+  await f.error(409,'archived_claim_receipt','maker','claim',{requestId:'request-a'});
+  await f.error(409,'archived_dependency','owner','create',{id:'new-task',kind:'work',reference:REF,primary:'maker',dependencies:['task-a']});
+  const next=await f.claim('maker','request-b');
+  assert.equal(next.task.id,'independent');
+  const latest=await f.ok('owner','status');
+  assert.ok(Math.min(...latest.events.map(e=>e.sequence))>Math.max(...result.events.map(e=>e.sequence)));
+});
+
+test('archive rechecks dependencies added after preview; retained completed dependencies are protected',async t=>{
+  const f=fixture(t);
+  await f.create();const r=await f.claim('maker');await f.start('maker',r);await f.complete('maker',r);
+  const preview=await f.ok('owner','archivepreview',{taskIds:['task-a']});
+  await f.create({id:'dependent',dependencies:['task-a']});
+  await f.error(409,'archive_dependency_in_use','owner','archivecommit',archiveInput(preview));
+  const dep=await f.claim('maker','request-b');await f.start('maker',dep);await f.complete('maker',dep);
+  await f.error(409,'archive_dependency_in_use','owner','archivepreview',{taskIds:['task-a']});
+  const both=await f.ok('owner','archivepreview',{taskIds:['task-a','dependent']});
+  const a=await f.ok('owner','archivecommit',archiveInput(both));
+  assert.equal(a.taskCount,2);
+  await f.error(409,'archive_batch_conflict','owner','archivecommit',{...archiveInput(both),expectedRevision:both.revision-1});
+  assert.equal((await f.ok('owner','status')).tasks.length,0);
+});
+
+test('archive survives database restart; project isolation and concurrent replay are safe',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'relay-archive-test-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const f=fixture(t,{path:join(dir,'relay.sqlite')});
+  await f.create();const r=await f.claim('maker');await f.start('maker',r);await f.complete('maker',r);
+  const input=archiveInput(await f.ok('owner','archivepreview',{taskIds:['task-a']}));
+  const results=await Promise.all([f.ok('owner','archivecommit',input),f.ok('owner','archivecommit',input)]);
+  assert.deepEqual(results[0],results[1]);
+  f.restart();
+  assert.equal((await f.ok('owner','archivelist')).batches.length,1);
+  assert.equal((await f.ok('owner','archiveget',{batchId:'batch-a'})).tasks[0].result.head,HEAD);
+  await f.error(404,'archive_not_found','owner','archiveget',{batchId:'batch-a'},'beta');
+  await f.error(403,'project_forbidden','other','archiveget',{batchId:'batch-a'});
+  const b=await f.ok('owner','create',{id:'task-a',kind:'work',reference:REF,primary:'other'},'beta');
+  assert.equal(b.id,'task-a');
+});
+
+test('archive transaction rolls back evidence and IDs if archive storage errors mid-insert',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const dir=await mkdtemp(join(tmpdir(),'relay-archive-rollback-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'relay.sqlite'),f=fixture(t,{path});
+  await f.create();const r=await f.claim('maker');await f.start('maker',r);await f.complete('maker',r);
+  const db=new DatabaseSync(path);
+  db.exec("CREATE TRIGGER fail_archive BEFORE INSERT ON relay_archive_receipt BEGIN SELECT RAISE(ABORT,'synthetic storage failure'); END");
+  const input=archiveInput(await f.ok('owner','archivepreview',{taskIds:['task-a']}));
+  await f.error(503,'service_unavailable','owner','archivecommit',input);
+  assert.equal((await f.ok('owner','archivelist')).batches.length,0);
+  assert.equal((await f.ok('owner','status')).tasks.length,1);
+  db.exec('DROP TRIGGER fail_archive');db.close();
+  assert.equal((await f.ok('owner','archivecommit',input)).taskCount,1);
+});
+
+test('archive frees a full audit without discarding evidence, read-only snapshot works at capacity',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const dir=await mkdtemp(join(tmpdir(),'relay-full-audit-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'relay.sqlite'),f=fixture(t,{path});
+  await f.create();const r=await f.claim('maker');await f.start('maker',r);await f.complete('maker',r);
+  const db=new DatabaseSync(path);
+  const state=JSON.parse(db.prepare('SELECT body FROM queue_state WHERE project=?').get('alpha').body);
+  while(state.events.length<5000) state.events.push({sequence:state.nextSequence++,taskId:'task-a',actor:'system',action:'synthetic_fixture',at:state.clock});
+  db.prepare('UPDATE queue_state SET body=? WHERE project=?').run(JSON.stringify(state),'alpha');db.close();
+  await f.error(507,'audit_capacity','owner','create',{id:'next-job',kind:'work',reference:REF,primary:'maker'});
+  const s=await f.ok('owner','snapshot');assert.equal(s.events.length,5000);
+  const preview=await f.ok('owner','archivepreview',{taskIds:['task-a']});
+  const a=await f.ok('owner','archivecommit',archiveInput(preview));assert.equal(a.eventCount,5000);
+  await f.create({id:'next-job'});
+  assert.equal((await f.ok('owner','status')).events[0].sequence,5001);
+  assert.equal((await f.ok('owner','archiveget',{batchId:'batch-a'})).events.length,5000);
+});
+
+test('hard lease ceiling prevents endless renewal and does not repeat a started task',async t=>{
+  const f=fixture(t);await f.create({fallbackSeconds:0});
+  const r=await f.claim('maker');await f.start('maker',r);
+  const deadline=r.task.leaseDeadline;
+  for(let i=0;i<26;i++){
+    f.advance(9*60*1000);
+    const ping=await f.ok('maker','heartbeat',f.lease(r));
+    assert.ok(ping.expiresAt<=deadline);
+  }
+  f.advance(6*60*1000);
+  await f.error(409,'lease_or_state_conflict','maker','heartbeat',f.lease(r));
+  assert.equal((await f.claim('backup')).task,null);
+  assert.equal((await f.ok('owner','status')).tasks[0].state,'handoff');
+  await f.create({id:'independent',primary:'backup',fallback:[]});
+  assert.equal((await f.claim('backup','request-b')).task.id,'independent');
+});
+
+test('v1 queue migrates without dropping a running lease or reusing its event sequence',async t=>{
+  const {DatabaseSync}=await import('node:sqlite');
+  const dir=await mkdtemp(join(tmpdir(),'relay-v1-migration-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const path=join(dir,'relay.sqlite'),f=fixture(t,{path});
+  await f.create();const r=await f.claim('maker');await f.start('maker',r);
+  const db=new DatabaseSync(path);
+  const state=JSON.parse(db.prepare('SELECT body FROM queue_state WHERE project=?').get('alpha').body);
+  state.version=1;delete state.revision;delete state.nextSequence;delete state.tasks[0].leaseDeadline;
+  db.prepare('UPDATE queue_state SET body=? WHERE project=?').run(JSON.stringify(state),'alpha');
+  const ping=await f.ok('maker','heartbeat',f.lease(r));
+  assert.equal(ping.task.leaseDeadline,r.task.leaseDeadline);
+  await f.complete('maker',r);
+  const updated=JSON.parse(db.prepare('SELECT body FROM queue_state WHERE project=?').get('alpha').body);
+  assert.equal(updated.version,2);
+  assert.equal(updated.events.at(-1).sequence,5);db.close();
+});
+
+test('scope narrowed after claim denies re-fetching the lease or updating it',async t=>{
+  let current=config;
+  const f=fixture(t,{config:()=>current});await f.create();const r=await f.claim('maker');
+  const parsed=JSON.parse(current);parsed.find(x=>x.id==='maker').projects.alpha=['review'];current=JSON.stringify(parsed);
+  await f.error(403,'scope_required','maker','claim',{requestId:'request-a'});
+  await f.error(403,'scope_required','maker','ack',f.lease(r));
+});

@@ -98,3 +98,5 @@ Storage is intentionally bounded (300 tasks, 1,500 claim receipts, 5,000 audit
 events, 1 MB serialized state per project); it fails closed on capacity rather
 than dropping evidence. An archive/export and operator recovery plan must be
 implemented and tested before continuous high-volume production use.
+
+V10.3 adds safe archive, evidence recovery and bounded leases; see [HUB-V10.3-ARCHIVE.md](HUB-V10.3-ARCHIVE.md) when using the newer draft.
