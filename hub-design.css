@@ -289,3 +289,13 @@ button:disabled { opacity:.55; }
 .org-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 .org-filter select { width:100%; min-width:0; max-width:100%; }
 .search,.hub-search { min-width:0; width:100%; max-width:100%; }
+
+/* V10.1 — task continuity, local handovers and declared availability. */
+.cc-continuity{display:grid;gap:10px;min-width:0;border-top:1px solid var(--sep);padding-top:12px}
+.cc-continuity-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:6px}
+.cc-team{min-width:0}.cc-team-list{list-style:none;display:grid;gap:6px;padding:0;margin:8px 0}
+.cc-team-list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;border-bottom:1px solid var(--sep);padding:6px 0;overflow-wrap:anywhere}
+.cc-team-list span{font-size:.8125rem;color:var(--ink2)}
+.cc-workflow-fields{min-width:0;border:1px solid var(--sep);border-radius:var(--control-radius);padding:10px;display:grid;gap:10px}
+.cc-workflow-fields legend{padding:0 5px;font-size:.875rem;color:var(--ink)}
+.cc-workflow-fields select[multiple]{min-height:88px;max-width:100%;overflow:auto}
