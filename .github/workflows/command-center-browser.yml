@@ -1,7 +1,7 @@
 name: Command center browser checks
 on:
   pull_request:
-    branches: [main, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center']
+    branches: [main, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center', 'talal-pro/v10-1-work-continuity']
   workflow_dispatch:
 permissions:
   contents: read
