@@ -125,6 +125,12 @@ jobs:
             fi
           fi
 
+      - name: Install pinned relay runtime QA (local only)
+        run: npm ci --prefix relay/qa --ignore-scripts --no-audit --no-fund
+
+      - name: Verify relay in Cloudflare workerd (local, no network deployment)
+        run: npm test --prefix relay/qa
+
   secret-scan:
     name: Secret Scan (Gitleaks)
     runs-on: ubuntu-latest

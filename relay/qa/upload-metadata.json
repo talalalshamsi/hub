@@ -1,0 +1,12 @@
+{
+  "main_module": "staging.mjs",
+  "compatibility_date": "2026-12-17",
+  "bindings": [
+    { "type": "durable_object_namespace", "name": "TEAM_QUEUE", "class_name": "TeamQueue" },
+    { "type": "ratelimit", "name": "STAGING_RATE_LIMIT", "namespace_id": "1202901", "simple": { "limit": 50, "period": 60 } },
+    { "type": "plain_text", "name": "STAGING_UNTIL", "text": "" }
+  ],
+  "migrations": { "new_tag": "relay-staging-v1", "new_sqlite_classes": ["TeamQueue"] },
+  "observability": { "enabled": false },
+  "logpush": false
+}

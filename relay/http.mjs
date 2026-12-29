@@ -77,7 +77,9 @@ export function createHandler({ config, compare, run }) {
       const [, project, action] = m;
       if (!Object.hasOwn(actor.projects, project)) throw new QueueError(403, 'project_forbidden');
       const input = await readJson(request);
-      const safe = principals.map(({ digest: _, ...p }) => p);
+      // Cloudflare RPC only accepts serializable plain records; the auth parser uses
+      // a null-prototype dictionary internally. Copy own fields after validation.
+      const safe = principals.map(({ digest: _, projects, ...p }) => ({ ...p, projects: { ...projects } }));
       const verified = safe.find(p => p.id === actor.id);
       const result = await run(project, verified, action, input, safe);
       return respond(200, { ok: true, result });
