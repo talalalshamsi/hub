@@ -4,6 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { createHandler } from './http.mjs';
 import { transact } from './storage.mjs';
 import { QueueError } from './queue.mjs';
+import { ARCHIVE_SCHEMA, archiveBackend } from './archive-sql.mjs';
 
 export class TeamQueue extends DurableObject {
   constructor(ctx, env) {
@@ -11,6 +12,7 @@ export class TeamQueue extends DurableObject {
     this.ctx = ctx;
     const sql = ctx.storage.sql;
     sql.exec('CREATE TABLE IF NOT EXISTS queue_state (id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL)');
+    for (const statement of ARCHIVE_SCHEMA) sql.exec(statement);
     this.backend = {
       transaction: fn => ctx.storage.transactionSync(fn),
       read: () => sql.exec('SELECT body FROM queue_state WHERE id=1').toArray()[0]?.body,
@@ -18,7 +20,9 @@ export class TeamQueue extends DurableObject {
     };
   }
   async operate(project, actor, action, input, principals) {
-    try { return { value: transact(this.backend, project, actor, action, input, principals) }; }
+    try { return { value: transact({ ...this.backend, ...archiveBackend(project,
+      (statement,...args)=>this.ctx.storage.sql.exec(statement,...args).toArray(),
+      (statement,...args)=>this.ctx.storage.sql.exec(statement,...args)) }, project, actor, action, input, principals) }; }
     catch (e) {
       if (e instanceof QueueError) return { error: e.code, status: e.status };
       throw e;

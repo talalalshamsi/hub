@@ -7,8 +7,21 @@ export const ID = /^[a-z][a-z0-9-]{0,63}$/;
 const HEAD = /^[0-9a-f]{40}$/;
 const REF = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+#\d{1,10}$/;
 const kinds = ['work', 'review', 'approval'];
-const LIMITS = { tasks: 300, receipts: 1500, events: 5000, attempts: 5, lease: 600000 };
-export const emptyState = () => ({ version: 1, tasks: [], events: [], receipts: [], contacts: {}, clock: 0 });
+const LIMITS = { tasks: 300, receipts: 1500, events: 5000, attempts: 5, lease: 600000, hardLease: 14400000 };
+export const emptyState = () => ({ version: 2, revision: 0, nextSequence: 1, tasks: [], events: [], receipts: [], contacts: {}, clock: 0 });
+export function upgradeState(s) {
+  if (s.version === 1) {
+    // Old code must reject this state after migration, not accidentally replay archived IDs.
+    s.version = 2; s.revision = 0; s.nextSequence = Math.max(0, ...s.events.map(e => e.sequence)) + 1;
+    for (const t of s.tasks) if (t.lease) {
+      const claim = s.events.findLast(e => e.taskId === t.id && e.action === 'claimed' && e.actor === t.holder);
+      t.leaseDeadline = (claim?.at ?? s.clock - LIMITS.hardLease) + LIMITS.hardLease;
+      t.expiresAt = Math.min(t.expiresAt, t.leaseDeadline);
+    }
+  }
+  if (s.version !== 2 || !Number.isSafeInteger(s.revision) || s.revision < 0 || !Number.isSafeInteger(s.nextSequence) || s.nextSequence < 1) fail(503, 'storage_version');
+  return s;
+}
 export const hasScope = (actor, project, kind) => Object.hasOwn(actor.projects, project) && actor.projects[project].includes(kind);
 export function fields(input, allowed) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
@@ -26,9 +39,9 @@ const byId = (s, value) => { const t = s.tasks.find(x => x.id === id(value)); if
 const ownerOnly = actor => { if (actor.role !== 'owner') fail(403, 'owner_required'); };
 function event(s, task, actor, action, now, details = {}) {
   if (s.events.length >= LIMITS.events) fail(507, 'audit_capacity');
-  s.events.push({ sequence: s.events.length + 1, taskId: task.id, actor, action, at: now, ...details });
+  s.events.push({ sequence: s.nextSequence++, taskId: task.id, actor, action, at: now, ...details });
 }
-function clearLease(t) { delete t.lease; delete t.holder; delete t.expiresAt; }
+function clearLease(t) { delete t.lease; delete t.holder; delete t.expiresAt; delete t.leaseDeadline; }
 function requeue(s, t, actor, now, reason) {
   clearLease(t);
   t.state = t.attempts >= LIMITS.attempts ? 'attention' : 'queued';
@@ -54,7 +67,7 @@ function readyAt(s, t) {
   }
   return at;
 }
-function safeTask(t) {
+export function safeTask(t) {
   const { lease, ...safe } = t;
   return structuredClone(safe);
 }
@@ -68,8 +81,8 @@ function owned(s, actor, input, now, states) {
 function independent(s, t, actorId) {
   return t.kind !== 'review' || t.dependencies.every(d => !byId(s, d).contributors.includes(actorId));
 }
-export function execute(s, actor, project, action, input, at, principals) {
-  if (s.version !== 1) fail(503, 'storage_version');
+export function execute(s, actor, project, action, input, at, principals, history) {
+  if (s.version !== 2) fail(503, 'storage_version');
   const now = Math.max(s.clock, at);
   s.clock = now;
   expire(s, now);
@@ -99,6 +112,8 @@ export function execute(s, actor, project, action, input, at, principals) {
       if (JSON.stringify(existing.spec) !== JSON.stringify(spec)) fail(409, 'task_id_conflict');
       return safeTask(existing);
     }
+    if (history.hasTask(taskId)) fail(409, 'archived_task_id');
+    if (dependencies.some(d => history.hasTask(d))) fail(409, 'archived_dependency');
     if (s.tasks.length >= LIMITS.tasks) fail(507, 'task_capacity');
     const deps = dependencies.map(d => byId(s, d));
     for (const member of [primary, ...fallback]) {
@@ -122,8 +137,10 @@ export function execute(s, actor, project, action, input, at, principals) {
     fields(input, ['requestId']);
     const requestId = id(input.requestId);
     const prior = s.receipts.find(r => r.actor === actor.id && r.requestId === requestId);
+    if (history.hasReceipt(actor.id, requestId)) fail(409, 'archived_claim_receipt');
     if (prior) {
       const task = byId(s, prior.taskId);
+      if (!hasScope(actor, project, task.kind) || (task.kind === 'approval') !== (actor.role === 'owner')) fail(403, 'scope_required');
       if (task.lease !== prior.lease || task.holder !== actor.id) fail(409, 'stale_claim_receipt');
       return receipt(s, task);
     }
@@ -139,7 +156,7 @@ export function execute(s, actor, project, action, input, at, principals) {
     if (!t) return { task: null };
     if (s.receipts.length >= LIMITS.receipts) fail(507, 'receipt_capacity');
     t.attempts++;
-    t.state = 'claimed'; t.holder = actor.id; t.lease = crypto.randomUUID(); t.expiresAt = now + LIMITS.lease;
+    t.state = 'claimed'; t.holder = actor.id; t.lease = crypto.randomUUID(); t.leaseDeadline = now + LIMITS.hardLease; t.expiresAt = now + LIMITS.lease;
     s.receipts.push({ actor: actor.id, requestId, taskId: t.id, lease: t.lease });
     event(s, t, actor.id, 'claimed', now);
     return receipt(s, t);
@@ -164,7 +181,7 @@ export function execute(s, actor, project, action, input, at, principals) {
     fields(input, ['taskId', 'lease']);
     const allowed = { ack: ['claimed', 'received'], start: ['received', 'started'], heartbeat: ['claimed', 'received', 'started'] };
     const t = owned(s, actor, input, now, allowed[action]);
-    if (!hasScope(actor, project, t.kind)) fail(403, 'scope_required');
+    if (!hasScope(actor, project, t.kind) || (t.kind === 'approval') !== (actor.role === 'owner')) fail(403, 'scope_required');
     if (action === 'ack' && t.state === 'claimed') {
       t.state = 'received'; event(s, t, actor.id, 'received', now);
     }
@@ -173,13 +190,13 @@ export function execute(s, actor, project, action, input, at, principals) {
       if (!t.contributors.includes(actor.id)) t.contributors.push(actor.id);
       event(s, t, actor.id, 'started', now);
     }
-    t.expiresAt = now + LIMITS.lease;
+    t.expiresAt = Math.min(now + LIMITS.lease, t.leaseDeadline);
     return receipt(s, t);
   }
   if (action === 'release' || action === 'complete') {
     fields(input, action === 'release' ? ['taskId', 'lease', 'checkpoint'] : ['taskId', 'lease', 'reference', 'head', 'verdict']);
     const t = owned(s, actor, input, now, action === 'release' ? ['claimed', 'received', 'started'] : ['started']);
-    if (!hasScope(actor, project, t.kind)) fail(403, 'scope_required');
+    if (!hasScope(actor, project, t.kind) || (t.kind === 'approval') !== (actor.role === 'owner')) fail(403, 'scope_required');
     if (action === 'release') {
       if (t.state === 'started') {
         t.lastCheckpoint = ref(input.checkpoint); t.state = 'handoff'; t.previousHolder = actor.id;

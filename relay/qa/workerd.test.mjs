@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const modules = Object.fromEntries(await Promise.all(
-  ['staging.mjs','worker.mjs','http.mjs','queue.mjs','storage.mjs'].map(async name =>
+  ['staging.mjs','worker.mjs','http.mjs','queue.mjs','storage.mjs','archive.mjs','archive-sql.mjs'].map(async name =>
     [name, { type: 'esm', contents: await readFile(join(root, name), 'utf8') }])
 ));
 const HEAD='a'.repeat(40);
@@ -120,4 +120,28 @@ test('workerd: staging expiry, misconfigured auth, and rate limiting fail closed
     await ok(capped,'owner','status');
     await denied(429,'staging_rate_limited',capped,'owner','status');
   }finally{await capped.dispose();}
+});
+
+test('workerd: archive transaction survives restart, redacts lease, isolates projects and prevents task/receipt replay',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'relay-workerd-archive-'));let mf;
+  try{
+    mf=runtime({dir});await create(mf);
+    const r=await claim(mf,'maker');await start(mf,'maker',r);await complete(mf,'maker',r);
+    await denied(403,'owner_required',mf,'maker','snapshot');
+    const pv=await ok(mf,'owner','archivepreview',{taskIds:['task-a']});
+    const input={batchId:'archive-a',taskIds:pv.taskIds,expectedRevision:pv.revision,completionSequences:pv.completionSequences,confirm:'archive_completed'};
+    await create(mf,{id:'independent'});
+    const result=await ok(mf,'owner','archivecommit',input);
+    assert.equal(result.taskCount,1);
+    await mf.dispose();mf=runtime({dir});
+    assert.deepEqual(await ok(mf,'owner','archivecommit',input),result);
+    const a=await ok(mf,'owner','archiveget',{batchId:'archive-a'});
+    assert.equal(a.tasks[0].result.head,HEAD);
+    assert.equal(JSON.stringify(a).includes(r.lease),false);
+    assert.equal((await ok(mf,'owner','archivelist')).batches.length,1);
+    await denied(404,'archive_not_found',mf,'owner','archiveget',{batchId:'archive-a'},otherProject);
+    await denied(409,'archived_task_id',mf,'owner','create',{id:'task-a',kind:'work',reference:REF,primary:'maker'});
+    await denied(409,'archived_claim_receipt',mf,'maker','claim',{requestId:'request-a'});
+    assert.equal((await claim(mf,'maker','request-b')).task.id,'independent');
+  }finally{if(mf)await mf.dispose();await rm(dir,{recursive:true,force:true});}
 });

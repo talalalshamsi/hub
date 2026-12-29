@@ -5,3 +5,6 @@
 .env*
 auth*.json
 node_modules
+
+*.recovery.enc
+*.archive.enc
