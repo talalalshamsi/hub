@@ -1,6 +1,6 @@
 // Independent cache version and asset URLs prevent a new HTML shell from
 // running older JS under a service worker that has not activated yet.
-const RELEASE = '9.8.2';
+const RELEASE = '10.1.0';
 const CACHE = 'hub-v' + RELEASE.replaceAll('.', '-');
 const VERSIONED = ['command-center.css','hub-design.css','command-center.js','hub-owner-links.js','hub-organization.js','github-live.css','github-live.js','subscriptions.js','subscriptions-ui.js','manifest.json'];
 const FILES = ['./', './index.html', ...VERSIONED.map(f => './'+f+'?v='+RELEASE), './icon-192.png', './icon-512.png'];

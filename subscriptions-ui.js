@@ -39,7 +39,11 @@ function pageSubscriptions(){
     ${unknownPayments?'<p class="foot">في '+AR(unknownPayments)+' دفعات سابقة خلال السنة بدون مبلغ مسجل، ما حسبنا قيمتها في الإجماليات.</p>':''}
     <div class="card sub-calendar">
       <div class="sub-month"><button id="subPrev" aria-label="الشهر السابق">‹</button><strong>${esc(new Intl.DateTimeFormat('ar-AE',{month:'long',year:'numeric',timeZone:'UTC'}).format(SUB.date(from)))}</strong><button id="subNext" aria-label="الشهر التالي">›</button></div>
-      <div class="sub-week">${['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'].map(d=>'<span>'+d+'</span>').join('')}</div>
+      <label class="sub-compact-day">اختيار يوم من الشهر<select id="subDayPicker">
+      <option value="" ${subDay?'':'selected'}>كل مواعيد الشهر</option>
+      ${Array.from({length:n},(_,i)=>{const d=from.slice(0,8)+String(i+1).padStart(2,'0'),count=events.filter(e=>e.date===d).length;return '<option value="'+d+'" '+(d===subDay?'selected':'')+'>'+esc(arDate(d)+(count?' · '+AR(count)+' مواعيد':''))+'</option>'}).join('')}
+    </select></label>
+    <div class="sub-week">${['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'].map(d=>'<span>'+d+'</span>').join('')}</div>
       <div class="sub-grid">${calCells}</div>
       <button class="link sub-all" id="subAll">عرض كل مواعيد الشهر</button>
     </div>
@@ -53,7 +57,8 @@ function pageSubscriptions(){
   by('subBack').onclick=()=>{TAB='accounts';render();};
   by('subAdd').onclick=()=>editSubscription();
   by('subPrev').onclick=()=>subMove(-1);by('subNext').onclick=()=>subMove(1);
-  by('subAll').onclick=()=>{subDay='';render();};
+  by('subAll').onclick=()=>{subDay='';render();document.getElementById('subAll')?.focus({preventScroll:true});};
+  by('subDayPicker').onchange=e=>{subDay=e.target.value;render();document.getElementById('subDayPicker')?.focus({preventScroll:true});};
   by('subExport').onclick=()=>{
     const e=SUB.occurrences(list,today,SUB.addDays(today,366)).filter(x=>!x.paid);
     if(!e.length)return alertSheet('ما في تجديدات للتصدير.');
@@ -61,7 +66,7 @@ function pageSubscriptions(){
     alertSheet('افتح الملف في التقويم لتفعيل التنبيهات. إذا غيّرت اشتراك، حدّث المواعيد في التقويم يدوياً أو استورد الملف في تقويم مخصص بعد حذف المواعيد القديمة. راجع الخصوصية قبل مشاركة الملف.');
   };
   $app.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{subGroup=b.dataset.subgroup;subDay='';render();});
-  $app.querySelectorAll('[data-subday]').forEach(b=>b.onclick=()=>{subDay=subDay===b.dataset.subday?'':b.dataset.subday;render();});
+  $app.querySelectorAll('[data-subday]').forEach(b=>b.onclick=()=>{const day=b.dataset.subday;subDay=subDay===day?'':day;render();$app.querySelector('[data-subday="'+day+'"]')?.focus({preventScroll:true});});
   $app.querySelectorAll('[data-subedit]').forEach(b=>b.onclick=()=>editSubscription(b.dataset.subedit));
   $app.querySelectorAll('[data-subpay]').forEach(b=>b.onclick=async()=>{
     const x=subValid().find(s=>s.id===b.dataset.subpay);if(!x)return;
