@@ -1,14 +1,14 @@
 name: Hub WebKit mobile checks
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center', 'talal-pro/v10-1-work-continuity', 'talal-pro/v10-2-durable-relay']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   webkit-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,4 +31,8 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:8765/ >/dev/null
           node tests/command-center-backup.browser.cjs
+          node tests/continuity.browser.cjs
           node tests/backup-restore.browser.cjs
+          node tests/hub-organization.browser.cjs
+          node tests/hub-design.browser.cjs
+          node tests/hub-upgrade.browser.cjs

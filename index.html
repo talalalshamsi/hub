@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101719" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الهب">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=10.1.0">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TALAL PRO | الهب</title>
-<link rel="stylesheet" href="command-center.css">
-<link rel="stylesheet" href="github-live.css">
+<link rel="stylesheet" href="command-center.css?v=10.1.0">
+<link rel="stylesheet" href="github-live.css?v=10.1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,41 +35,41 @@
 }}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","SF Pro Text",'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
-button,input,textarea{font-family:inherit;font-size:17px;color:inherit}
+button,input,textarea{font-family:inherit;font-size:1.0625rem;color:inherit}
 button{cursor:pointer}
 .page{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px;animation:fade .18s ease}
 @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* header */
 .nav{display:flex;justify-content:space-between;align-items:center;min-height:44px}
-.nav .link{background:none;border:0;color:var(--blue);font-size:17px;padding:8px 0}
+.nav .link{background:none;border:0;color:var(--blue);font-size:1.0625rem;padding:8px 0}
 .nav .link.b{font-weight:600}
 .big{display:flex;flex-direction:column;gap:2px;margin-top:-6px}
-.big small{font-size:13px;font-weight:600;color:var(--ink2)}
-.big h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.big small{font-size:0.8125rem;font-weight:600;color:var(--ink2)}
+.big h1{margin:0;font-size:2.125rem;font-weight:700;letter-spacing:-.4px;line-height:1.2}
 /* search */
 .search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:12px;height:38px;padding:0 10px;color:var(--ink2)}
 .search svg{width:17px;height:17px;flex-shrink:0}
-.search input{border:0;background:none;outline:0;flex:1;min-width:0;height:100%;font-size:17px;color:var(--ink)}
+.search input{border:0;background:none;outline:0;flex:1;min-width:0;height:100%;font-size:1.0625rem;color:var(--ink)}
 .search input::placeholder{color:var(--ink2)}
 /* groups */
 .grp{display:flex;flex-direction:column;gap:7px}
 .gh{display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px}
-.gh h2{margin:0;font-size:13px;font-weight:400;color:var(--ink2)}
+.gh h2{margin:0;font-size:0.8125rem;font-weight:400;color:var(--ink2)}
 .gh.lg{padding:0 4px}
-.gh.lg h2{font-size:22px;font-weight:700;color:var(--ink)}
-.gh .link{background:none;border:0;color:var(--blue);font-size:15px;padding:0}
+.gh.lg h2{font-size:1.375rem;font-weight:700;color:var(--ink)}
+.gh .link{background:none;border:0;color:var(--blue);font-size:0.9375rem;padding:0}
 .card{background:var(--bg2);border-radius:14px;overflow:hidden}
-.foot{margin:0;padding:0 16px;font-size:13px;color:var(--ink2);line-height:1.5}
+.foot{margin:0;padding:0 16px;font-size:0.8125rem;color:var(--ink2);line-height:1.5}
 .row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0 16px;min-height:52px;text-align:right;position:relative}
 .row:active{background:var(--bg3)}
 .row .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:9px 0;border-bottom:.5px solid var(--sep);min-height:52px;align-self:stretch}
 .row:last-child .tx{border-bottom:0}
-.row .tx b{font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .tx small{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx b{font-size:1.0625rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx small{font-size:0.8125rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .end{display:flex;align-items:center;gap:6px;color:var(--ink3);align-self:stretch;border-bottom:.5px solid var(--sep);margin-right:-12px;padding-right:12px}
 .row:last-child .end{border-bottom:0}
 .row .end svg{width:14px;height:14px}
-.row .end .val{color:var(--ink2);font-size:15px}
+.row .end .val{color:var(--ink2);font-size:0.9375rem}
 .row.act .tx b{color:var(--blue)}
 .row.danger .tx b{color:var(--red)}
 .row.center .tx{align-items:center}
@@ -79,26 +79,26 @@ button{cursor:pointer}
 .ico.lg svg{width:22px;height:22px}
 .soon{color:var(--orange)!important}
 .exp{color:var(--red)!important}
-.badge{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--ink2)}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:0.8125rem;color:var(--ink2)}
 .badge svg{width:15px!important;height:15px!important}
-.empty{padding:22px 16px;font-size:15px;color:var(--ink2);text-align:center}
+.empty{padding:22px 16px;font-size:0.9375rem;color:var(--ink2);text-align:center}
 /* widgets */
 .widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .wd{background:var(--bg2);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;border:0;text-align:right;min-height:132px;box-shadow:var(--shadow)}
-.wd .wt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.wd .wt{display:flex;align-items:center;gap:6px;font-size:0.8125rem;font-weight:600}
 .wd .wt svg{width:16px;height:16px}
-.wd b{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.3px}
-.wd span{font-size:13px;color:var(--ink2);line-height:1.35}
+.wd b{font-size:1.75rem;font-weight:700;line-height:1.1;letter-spacing:-.3px}
+.wd span{font-size:0.8125rem;color:var(--ink2);line-height:1.35}
 .wd.full{grid-column:span 2;min-height:0;flex-direction:row;align-items:center;gap:12px}
 .wd.full .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.wd.full b{font-size:17px;font-weight:600}
+.wd.full b{font-size:1.0625rem;font-weight:600}
 /* apps grid */
 .apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;background:var(--bg2);border-radius:20px;padding:18px 10px 14px;box-shadow:var(--shadow)}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;min-width:0;position:relative}
 .app .ai{width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .app .ai svg{width:30px;height:30px}
-.app .al{font-size:12px;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.app .dotb{position:absolute;top:-4px;left:calc(50% - 36px);min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg2)}
+.app .al{font-size:0.75rem;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app .dotb{position:absolute;top:-4px;left:calc(50% - 36px);min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:0.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg2)}
 .app.plus .ai{background:var(--fill);color:var(--blue);box-shadow:none}
 .jig .app .ai{animation:jig .3s infinite alternate ease-in-out}
 .jig .app:nth-child(2n) .ai{animation-delay:-.15s}
@@ -106,41 +106,41 @@ button{cursor:pointer}
 /* segmented members */
 .seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .seg::-webkit-scrollbar{display:none}
-.seg button{flex-shrink:0;height:34px;padding:0 16px;border-radius:17px;border:0;background:var(--fill);font-size:15px;font-weight:500}
+.seg button{flex-shrink:0;height:34px;padding:0 16px;border-radius:17px;border:0;background:var(--fill);font-size:0.9375rem;font-weight:500}
 .seg button.on{background:var(--blue);color:#fff}
 .seg button.add{color:var(--blue);background:transparent;border:1px dashed var(--ink3)}
 /* notes */
 .notes{background:var(--bg2);border-radius:14px;padding:4px}
-.notes textarea{width:100%;min-height:55vh;border:0;background:none;padding:12px;outline:0;resize:none;line-height:1.6;font-size:17px}
+.notes textarea{width:100%;min-height:55vh;border:0;background:none;padding:12px;outline:0;resize:none;line-height:1.6;font-size:1.0625rem}
 /* tab bar */
 .tabs{position:fixed;bottom:0;inset-inline:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);display:flex;justify-content:center;padding:6px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
 .tabs div{display:flex;width:100%;max-width:560px}
-.tabs button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--gray);font-size:10.5px;font-weight:500;padding:2px 0;position:relative}
+.tabs button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--gray);font-size:0.65625rem;font-weight:500;padding:2px 0;position:relative}
 .tabs button svg{width:26px;height:26px}
 .tabs button.on{color:var(--blue)}
-.tabs button i{position:absolute;top:-1px;left:calc(50% - 18px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-style:normal;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.tabs button i{position:absolute;top:-1px;left:calc(50% - 18px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:0.6875rem;font-style:normal;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
 /* lock */
 .lock{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center}
 .lock .logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(160deg,#0A84FF,#5E5CE6);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(10,132,255,.3)}
 .lock .logo svg{width:32px;height:32px}
-.lock h1{margin:4px 0 0;font-size:22px;font-weight:600}
-.lock p{margin:0;color:var(--ink2);font-size:15px;line-height:1.6;max-width:320px}
+.lock h1{margin:4px 0 0;font-size:1.375rem;font-weight:600}
+.lock p{margin:0;color:var(--ink2);font-size:0.9375rem;line-height:1.6;max-width:320px}
 .dots{display:flex;gap:16px;direction:ltr;margin:10px 0 2px;height:16px}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink);display:block}
 .dots i.f{background:var(--ink)}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.err{color:var(--red);font-size:15px;min-height:22px}
+.err{color:var(--red);font-size:0.9375rem;min-height:22px}
 .pad{display:grid;grid-template-columns:repeat(3,78px);gap:14px 26px;direction:ltr}
-.pad button{width:78px;height:78px;border-radius:50%;border:0;background:var(--fill);font-size:32px;font-weight:400;display:flex;align-items:center;justify-content:center}
+.pad button{width:78px;height:78px;border-radius:50%;border:0;background:var(--fill);font-size:2rem;font-weight:400;display:flex;align-items:center;justify-content:center}
 .pad button:active{background:var(--ink3)}
-.pad button.clear{background:none;font-size:16px}
+.pad button.clear{background:none;font-size:1rem}
 .pad button.clear svg{width:30px;height:30px}
 .pad .sp{visibility:hidden}
-.btn{height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:17px;min-width:220px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn{height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:1.0625rem;min-width:220px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:disabled{opacity:.35}
 .btn.plain{background:none;color:var(--blue);font-weight:400;height:40px}
-.ver{font-size:12px;color:var(--ink3)}
+.ver{font-size:0.75rem;color:var(--ink3)}
 /* sheets */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:dim .2s}
 @keyframes dim{from{background:rgba(0,0,0,0)}}
@@ -149,54 +149,54 @@ button{cursor:pointer}
 @keyframes up{from{transform:translateY(100%)}}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);align-self:center;margin-top:2px}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
-.sbar h3{margin:0;font-size:17px;font-weight:600;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbar button{background:none;border:0;color:var(--blue);font-size:17px;padding:4px 0;min-width:56px}
+.sbar h3{margin:0;font-size:1.0625rem;font-weight:600;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar button{background:none;border:0;color:var(--blue);font-size:1.0625rem;padding:4px 0;min-width:56px}
 .sbar button.b{font-weight:600}
 .sbar button:first-child{text-align:right}
 .sbar button:last-child{text-align:left}
 .field{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:48px;border-bottom:.5px solid var(--sep)}
 .field:last-child{border-bottom:0}
-.field label{font-size:17px;flex-shrink:0;min-width:84px}
-.field input{flex:1;min-width:0;border:0;background:none;outline:0;height:46px;font-size:17px;text-align:right}
+.field label{font-size:1.0625rem;flex-shrink:0;min-width:84px}
+.field input{flex:1;min-width:0;border:0;background:none;outline:0;height:46px;font-size:1.0625rem;text-align:right}
 .field input[dir=ltr]{text-align:left}
 .field input[type=date]{-webkit-appearance:none;appearance:none;color:var(--blue);min-height:46px}
 .field input[type=password]{letter-spacing:4px}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px}
-.th{width:82px;height:82px;border-radius:12px;background:var(--fill);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);border:0;padding:0}
+.th{width:82px;height:82px;border-radius:12px;background:var(--fill);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:0.8125rem;color:var(--ink2);border:0;padding:0}
 .th img{width:100%;height:100%;object-fit:cover}
-.th .x{position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:22px;padding:0}
+.th .x{position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:0.875rem;line-height:22px;padding:0}
 .th.addp{flex-direction:column;gap:4px;color:var(--blue)}
 .th.addp svg{width:24px;height:24px}
 .view{display:flex;flex-direction:column;gap:14px}
 .view figure{margin:0;display:flex;flex-direction:column;gap:8px}
 .view img{width:100%;border-radius:14px;background:var(--bg2)}
 .view .pdf{height:110px;border-radius:14px;background:var(--bg2);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--blue)}
-.pill{height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--blue);font-size:17px;width:100%}
-.msg{background:var(--bg2);border-radius:14px;padding:18px 16px;font-size:17px;line-height:1.6;text-align:center}
+.pill{height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--blue);font-size:1.0625rem;width:100%}
+.msg{background:var(--bg2);border-radius:14px;padding:18px 16px;font-size:1.0625rem;line-height:1.6;text-align:center}
 .switch{position:relative;width:51px;height:31px;flex-shrink:0;border-radius:16px;background:var(--fill);border:0;padding:0;transition:background .2s}
 .switch::after{content:'';position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:right .2s}
 .switch.on{background:var(--green)}
 .switch.on::after{right:22px}
 .banner{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:14px;padding:12px 14px}
 .banner .tx{flex:1;display:flex;flex-direction:column}
-.banner b{font-size:15px;font-weight:600}
-.banner small{font-size:13px;color:var(--ink2)}
+.banner b{font-size:0.9375rem;font-weight:600}
+.banner small{font-size:0.8125rem;color:var(--ink2)}
 /* office floor (home) */
 .hq{border-radius:20px;overflow:hidden;background:var(--bg2);box-shadow:var(--shadow)}
 .hqbar{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#6b2d5c,#4a1f40);color:#fff;padding:10px 14px}
 .hqclock{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap}
-.hqclock b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.hqclock small{font-size:11.5px;opacity:.8}
-.hqtick{flex:1;min-width:0;font-size:14px;border-right:1px solid rgba(255,255,255,.3);padding-right:12px;min-height:20px;overflow:hidden}
+.hqclock b{font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums}
+.hqclock small{font-size:0.71875rem;opacity:.8}
+.hqtick{flex:1;min-width:0;font-size:0.875rem;border-right:1px solid rgba(255,255,255,.3);padding-right:12px;min-height:20px;overflow:hidden}
 .hqtick div{animation:tin .45s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:repeating-linear-gradient(90deg,transparent 0 63px,var(--sep) 63px 64px),var(--bg)}
 .rm{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--sep);border-radius:16px;padding:12px 8px 10px;text-align:center;transition:transform .18s,border-color .18s;min-width:0}
 .rm:active{transform:scale(.96)}
 .rm .art{position:relative;width:86px;height:56px;margin-bottom:2px}
-.rm b{font-size:15px;font-weight:600}
-.rm small{font-size:12px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rm .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.rm b{font-size:0.9375rem;font-weight:600}
+.rm small{font-size:0.75rem;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rm .st{display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;font-weight:600}
 .rm .st i{width:8px;height:8px;border-radius:50%;background:var(--gray)}
 .rm.ok .st{color:var(--green)}.rm.ok .st i{background:var(--green)}
 .rm.warn .st{color:var(--orange)}.rm.warn .st i{background:var(--orange)}
@@ -241,71 +241,102 @@ button{cursor:pointer}
 @media (prefers-reduced-motion: reduce){.rooms *,.hqtick div{animation:none!important}}
 
 /* subscription calendar */
-.sub-caption{margin:0;color:var(--ink2);font-size:14px}
+.sub-caption{margin:0;color:var(--ink2);font-size:0.875rem}
 .sub-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sub-stat{background:var(--bg2);border-radius:14px;padding:14px;min-width:0}
-.sub-stat small{color:var(--ink2);font-size:12px}
-.sub-stat strong{display:grid;gap:3px;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+.sub-stat small{color:var(--ink2);font-size:0.75rem}
+.sub-stat strong{display:grid;gap:3px;font-size:1.125rem;margin-top:6px;overflow-wrap:anywhere}
 .sub-calendar{padding:12px}
 .sub-month{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.sub-month button{border:none;background:var(--fill);color:var(--blue);border-radius:10px;width:44px;height:44px;font-size:26px}
+.sub-month button{border:none;background:var(--fill);color:var(--blue);border-radius:10px;width:44px;height:44px;font-size:1.625rem}
 .sub-week,.sub-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;direction:rtl}
-.sub-week{font-size:11px;color:var(--ink2);margin-bottom:7px}
+.sub-week{font-size:0.6875rem;color:var(--ink2);margin-bottom:7px}
 .sub-day,.sub-blank{min-width:0;min-height:48px;border:0;border-radius:10px;background:transparent;position:relative;display:grid;place-items:center;align-content:center;gap:2px}
-.sub-day b{font-size:14px;font-weight:500}.sub-day.today{outline:1px solid var(--blue)}.sub-day.picked{background:var(--blue);color:white}
-.sub-dot{font-size:10px;line-height:1.2;min-width:18px;padding:2px 4px;border-radius:8px;background:var(--purple);color:#fff}.sub-dot.paid{background:var(--green)}
-.sub-all{margin-top:12px;border:0;background:none;color:var(--blue);font-size:13px;min-height:44px;width:100%}
+.sub-day b{font-size:0.875rem;font-weight:500}.sub-day.today{outline:1px solid var(--blue)}.sub-day.picked{background:var(--blue);color:white}
+.sub-dot{font-size:0.625rem;line-height:1.2;min-width:18px;padding:2px 4px;border-radius:8px;background:var(--purple);color:#fff}.sub-dot.paid{background:var(--green)}
+.sub-all{margin-top:12px;border:0;background:none;color:var(--blue);font-size:0.8125rem;min-height:44px;width:100%}
 .sub-event{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:.5px solid var(--sep)}.sub-event:last-child{border:0}
-.sub-event-main{min-width:0;flex:1;display:grid;gap:3px;text-align:right;border:0;background:transparent;overflow-wrap:anywhere}.sub-event-main small{color:var(--ink2);font-size:12px}
-.sub-pay{min-height:44px;flex-shrink:0;border:0;border-radius:10px;padding:6px 9px;background:var(--fill);color:var(--blue);font-size:12px}.sub-pay.done{color:var(--green)}
+.sub-event-main{min-width:0;flex:1;display:grid;gap:3px;text-align:right;border:0;background:transparent;overflow-wrap:anywhere}.sub-event-main small{color:var(--ink2);font-size:0.75rem}
+.sub-pay{min-height:44px;flex-shrink:0;border:0;border-radius:10px;padding:6px 9px;background:var(--fill);color:var(--blue);font-size:0.75rem}.sub-pay.done{color:var(--green)}
 .sub-form select{flex:1;min-width:0;border:0;background:var(--bg2);color:var(--ink);font:inherit;height:46px}
-.sub-error{color:var(--red);font-size:14px;padding:0 16px}
+.sub-error{color:var(--red);font-size:0.875rem;padding:0 16px}
 
 
 /* V9.4 project-first shell. Existing vault and business functions are unchanged. */
 .hub-home{max-width:1060px;gap:16px;padding-top:calc(18px + env(safe-area-inset-top))}
 .hub-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hub-brand{font-size:12px;font-weight:750;letter-spacing:.14em;color:var(--ink2);direction:ltr;display:inline-block}
-.hub-header h1{font-size:30px;line-height:1.15;margin:5px 0 3px;letter-spacing:-.5px}
-.hub-header p{margin:0;font-size:14px;color:var(--ink2)}
+.hub-brand{font-size:0.75rem;font-weight:750;letter-spacing:.14em;color:var(--ink2);direction:ltr;display:inline-block}
+.hub-header h1{font-size:1.875rem;line-height:1.15;margin:5px 0 3px;letter-spacing:-.5px}
+.hub-header p{margin:0;font-size:0.875rem;color:var(--ink2)}
 .hub-header-lock{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--sep);border-radius:15px;background:var(--bg2);color:var(--ink)}
 .hub-header-lock svg{width:21px;height:21px}
 .hub-search{height:46px;background:var(--bg2);border:1px solid var(--sep);border-radius:15px;padding:0 13px}
-.hub-search input{font-size:16px}
+.hub-search input{font-size:1rem}
 .hub-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
-.hub-section-heading h2{font-size:20px;margin:0;font-weight:700}
+.hub-section-heading h2{font-size:1.25rem;margin:0;font-weight:700}
 .hub-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hub-quick{background:var(--bg2);color:var(--ink);border:1px solid var(--sep);border-radius:14px;display:flex;align-items:center;gap:9px;padding:11px 9px;text-align:right;min-height:72px;min-width:0}
 .hub-quick>span:last-child{min-width:0;display:grid;gap:3px}
-.hub-quick b{font-size:15px;font-weight:650;overflow-wrap:anywhere}
-.hub-quick small{font-size:13px;color:var(--ink2);line-height:1.3;overflow-wrap:anywhere}
+.hub-quick b{font-size:0.9375rem;font-weight:650;overflow-wrap:anywhere}
+.hub-quick small{font-size:0.8125rem;color:var(--ink2);line-height:1.3;overflow-wrap:anywhere}
 .hub-quick-icon{display:grid;place-items:center;color:#13776d;background:#e1f1ec;border-radius:10px;flex:none;width:33px;height:33px}
 .hub-quick-icon svg{width:19px;height:19px}
 .hub-extra{background:var(--bg2);border:1px solid var(--sep);border-radius:14px;padding:0 12px}
-.hub-extra>summary{padding:13px 2px;min-height:46px;font-weight:600;font-size:15px;cursor:pointer}
+.hub-extra>summary{padding:13px 2px;min-height:46px;font-weight:600;font-size:0.9375rem;cursor:pointer}
 .hub-extra[open]{padding-bottom:12px}
 .hub-extra .hub-section-heading{margin-top:8px}
-.hub-extra .link{border:0;background:none;color:var(--blue);padding:8px;min-height:44px;font-size:15px}
+.hub-extra .link{border:0;background:none;color:var(--blue);padding:8px;min-height:44px;font-size:0.9375rem}
 .tabs[hidden]{display:none!important}
-.tabs button{min-height:48px;font-size:11.5px}
+.tabs button{min-height:48px;font-size:0.71875rem}
 .tabs button.on{font-weight:700}
 @media(min-width:800px){.hub-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.page,.jig .app .ai{animation:none}}
+/* V9.7 compact workspace layout */
+.organized-page{gap:14px;padding-top:calc(14px + env(safe-area-inset-top))}
+.organized-page .nav{min-height:0}
+.organized-page .nav:has(>span:only-child){display:none}
+.organized-page .big{margin:0}
+.organized-page .big h1{font-size:1.8125rem}
+.organized-page .row{min-height:54px;padding:0 12px;gap:10px}
+.organized-page .row .tx b{font-size:1rem}
+.organized-page .row .tx small{font-size:0.8125rem}
+.organized-page .row .end{margin-right:-10px;padding-right:10px}
+.org-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.org-title h1{font-size:1.8125rem;margin:0;line-height:1.2}
+.org-action{border:0;border-radius:11px;background:#17675e;color:white;padding:10px 15px;min-height:44px;font-size:0.9375rem;font-weight:600;white-space:nowrap}
+.org-controls{display:grid;gap:8px}
+.org-filter{display:flex;gap:8px;flex-wrap:wrap}
+.org-filter select,.field select{font:inherit;max-width:100%;min-width:0;color:var(--ink);background:var(--bg2);border:1px solid var(--sep);border-radius:9px;padding:8px;font-size:0.9375rem;min-height:44px;flex:1}
+.org-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.org-stat{background:var(--bg2);border-radius:12px;border:1px solid var(--sep);padding:9px 5px;text-align:center;min-width:0}
+.org-stat b{display:block;font-size:1.25rem;line-height:1.25}
+.org-stat small{color:var(--ink2);font-size:0.75rem;overflow-wrap:anywhere}
+.org-list .row .tx b,.org-list .row .tx small{white-space:normal;overflow-wrap:anywhere}
+.org-note-row .tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notes textarea{min-height:110px;max-height:40vh;resize:vertical}
+.org-editor textarea{box-sizing:border-box;width:100%;min-height:160px;border:0;border-radius:12px;background:var(--bg2);padding:12px;font:inherit;resize:vertical;outline-color:var(--blue)}
+.org-note-caption{font-size:0.8125rem;color:var(--ink2);margin:0}
+.org-danger{border:1px solid var(--sep);border-radius:14px;padding:0 12px;background:var(--bg2)}
+.org-danger summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--ink2);font-size:0.875rem}
+.org-danger[open]{padding-bottom:8px}
+@media(min-width:800px){.organized-page{max-width:760px}}
 </style>
+<link rel="stylesheet" href="hub-design.css?v=10.1.0">
 </head>
 <body>
-<div id="app"></div>
-<div class="tabs" id="tabs" hidden></div>
+<main id="app"></main>
+<nav class="tabs" id="tabs" aria-label="التنقل الرئيسي" hidden></nav>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="photoFile" accept="image/*,application/pdf" multiple hidden>
-<script src="github-live.js"></script>
-<script src="hub-owner-links.js"></script>
-<script src="command-center.js"></script>
-<script src="subscriptions.js"></script>
-<script src="subscriptions-ui.js"></script>
+<script src="github-live.js?v=10.1.0"></script>
+<script src="hub-owner-links.js?v=10.1.0"></script>
+<script src="command-center.js?v=10.1.0"></script>
+<script src="subscriptions.js?v=10.1.0"></script>
+<script src="subscriptions-ui.js?v=10.1.0"></script>
+<script src="hub-organization.js?v=10.1.0"></script>
 <script>
 'use strict';
-const VERSION = '٩.٦';
+const VERSION = '١٠.١.٠';
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 const LS_SALT = 'hub.salt', LS_DATA = 'hub.data', LS_FAIL = 'hub.fail', LS_WRAP = 'hub.wrap', LS_BIO = 'hub.bio';
 function lockoutLeft(){ const f = JSON.parse(localStorage.getItem(LS_FAIL) || '{"n":0,"t":0}'); return Math.max(0, Math.ceil((f.t - Date.now()) / 1000)); }
@@ -315,6 +346,8 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let KEY = null, DEKRAW = null, DATA = null, editMode = false, member = 0, lockTimer = null, query = '', URLS = [], TAB = 'home';
+let docQuery='',docCategory='all',docState='all',accountQuery='',noteQuery='',noteCategory='all';
+const orgOptions=(categories,current,all=true)=>(all?'<option value="all">كل التصنيفات</option>':'')+Object.entries(categories).map(([k,v])=>`<option value="${k}"${k===current?' selected':''}>${esc(v)}</option>`).join('');
 
 const DEFAULT = {
   sections: {
@@ -324,12 +357,9 @@ const DEFAULT = {
       {t:'تقويم الإمارات', s:'الإجازات والفعاليات', u:'https://talalalshamsi.github.io/UAE-calendar/'}
     ],
     taraf: [
-      {t:'الموقع', s:'talalalshamsi.github.io/taraf', u:'https://talalalshamsi.github.io/taraf/'},
-      {t:'إنستغرام', s:'@tarafdesign9', u:'https://www.instagram.com/tarafdesign9/'},
-      {t:'تيك توك', s:'@tarafdesign9', u:'https://www.tiktok.com/@tarafdesign9'},
-      {t:'إعلانات تيك توك', s:'', u:'https://ads.tiktok.com'}
+      ...HubOrganization.INCIRA_DEFAULTS.map(x=>({...x}))
     ],
-    social: [],
+    social: HubOrganization.SOCIAL_DEFAULTS.map(x=>({...x})),
     accounts: [
       {t:'البنك', s:'', u:''},
       {t:'UAE PASS', s:'', u:''},
@@ -350,10 +380,10 @@ const DEFAULT = {
       {t:'الرخصة التجارية · ترف', d:'', u:''}
     ]}
   ],
-  notes: ''
+  notes: '', noteCards: []
 };
 const SECTION_NAMES = {projects:'روابط التطبيقات', taraf:'INCIRA', social:'حساباتي في التواصل', accounts:'حساباتي', quick:'روابط سريعة'};
-const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
+const SECTION_WORDS = {'مشاريعي':'projects','مشاريع':'projects','تطبيقاتي':'projects','ترف':'taraf','انسيرا':'taraf','إنسيرا':'taraf','incira':'taraf','التواصل':'social','تواصل':'social','حساباتي في التواصل':'social','حساباتي':'accounts','حسابات':'accounts','روابط':'quick','روابط سريعة':'quick'};
 function migrate(){
   if(!Array.isArray(DATA.subscriptions)) DATA.subscriptions = [];
   DATA.sections = DATA.sections || {};
@@ -362,6 +392,7 @@ function migrate(){
   DATA.members.forEach(m => { if(!Array.isArray(m.docs)) m.docs = []; m.name = String(m.name ?? ''); m.docs.forEach(d => { if(!Array.isArray(d.p)) d.p = []; d.t = String(d.t ?? ''); d.d = typeof d.d === 'string' ? d.d : ''; d.u = String(d.u ?? ''); }); });
   for(const k in SECTION_NAMES) DATA.sections[k].forEach(it => { it.t = String(it.t ?? ''); it.s = String(it.s ?? ''); it.u = String(it.u ?? ''); });
   if(typeof DATA.notes !== 'string') DATA.notes = '';
+  HubOrganization.migrate(DATA);
   ccMigrate(DATA);
   if(!DATA.added2){
     const P = DATA.sections.projects, has = t => P.some(x => x.t === t);
@@ -617,6 +648,7 @@ function daysTo(d){ return Math.ceil((new Date(d+'T00:00:00') - new Date(new Dat
 function arDate(d){ const [y,m,dd] = d.split('-'); return `${AR(+dd)}/${AR(+m)}/${AR(y)}`; }
 function docStatus(d){
   if(!d) return {txt:'بدون تاريخ انتهاء', cls:''};
+  if(!HubOrganization.dateValid(d)) return {txt:'تاريخ غير صالح — راجعه', cls:'', flag:false};
   const days = daysTo(d);
   if(days < 0) return {txt:`منتهية من ${AR(-days)} يوم`, cls:'exp', flag:true};
   if(days <= 60) return {txt:`تنتهي بعد ${AR(days)} يوم، في ${arDate(d)}`, cls:'soon', flag:true};
@@ -641,8 +673,8 @@ function renderLock(){
     <div class="logo">${svg('lock', 2)}</div>
     <h1 id="lt">${titleFor()}</h1>
     <p id="lp">${first ? 'من ٦ إلى ٨ أرقام. بياناتك تنحفظ مشفّرة على هذا الجهاز بس. إذا نسيت الرقم ما في طريقة لاسترجاعها إلا من نسخة احتياطية.' : 'الهب مقفل'}</p>
-    <div class="dots" id="dots"></div>
-    <div class="err" id="err"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="err" id="err" role="alert"></div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${AR(n)}</button>`).join('')}
       ${bio ? `<button class="clear" id="bio" aria-label="Face ID">${svg('face', 1.6)}</button>` : '<span class="sp"></span>'}
       <button data-k="0">${AR(0)}</button>
@@ -691,9 +723,11 @@ function renderLock(){
   document.getElementById('del').onclick = () => { entry = entry.slice(0, -1); draw(); };
   goB.onclick = go;
   lockKeys = e => {
-    if(/^[0-9٠-٩]$/.test(e.key)){ key(String('٠١٢٣٤٥٦٧٨٩'.indexOf(e.key) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(e.key) : e.key)); }
-    else if(e.key === 'Backspace'){ entry = entry.slice(0, -1); draw(); }
-    else if(e.key === 'Enter' && !goB.disabled) go();
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(/^[0-9٠-٩]$/.test(e.key)){ e.preventDefault(); key(String('٠١٢٣٤٥٦٧٨٩'.indexOf(e.key) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(e.key) : e.key)); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); entry = entry.slice(0, -1); draw(); }
+    // Let a focused keypad or submit button use its native keyboard activation.
+    else if(e.key === 'Enter' && !goB.disabled && !e.target.closest?.('button')){e.preventDefault();go();}
   };
   const imp = document.getElementById('imp'); if(imp) imp.onclick = () => document.getElementById('importFile').click();
   const bb = document.getElementById('bio');
@@ -718,10 +752,10 @@ const TABS = [
 function renderTabs(){
   const fl = flaggedDocs().length;
   $tabs.hidden = false;
-  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
+  $tabs.innerHTML = '<div>' + TABS.map(([k, n, ic]) => `<button class="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'on':''}" data-tab="${k}" aria-current="${(k===TAB||(k==='accounts'&&TAB==='subscriptions'))?'page':'false'}">${svg(ic, 1.7)}<span>${n}</span>${k==='docs'&&fl?`<i>${AR(fl)}</i>`:''}</button>`).join('') + '</div>';
   $tabs.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     if(TAB === b.dataset.tab){ window.scrollTo({top:0, behavior:'smooth'}); return; }
-    TAB = b.dataset.tab; editMode = false; query = ''; render(); window.scrollTo(0, 0);
+    TAB = b.dataset.tab; editMode = false; query = ''; render(); window.scrollTo(0, 0); $tabs.querySelector('[data-tab="'+TAB+'"]')?.focus({preventScroll:true});
   });
 }
 function render(){
@@ -731,6 +765,8 @@ function render(){
   ({home:pageHome, docs:pageDocs, accounts:pageAccounts, notes:pageNotes, settings:pageSettings, subscriptions:pageSubscriptions})[TAB]();
   renderTabs();
 }
+// Shared title anatomy for every workspace; action markup contains only trusted UI controls.
+const pageHeader = (title, action='', subtitle='', back='') => `<header class="hub-page-head">${back?`<div class="hub-breadcrumb">${back}</div>`:''}<div class="hub-title-line"><div class="hub-title-copy"><h1>${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div>${action}</div></header>`;
 const navBar = (editable) => `<div class="nav"><span></span>${editable ? `<button class="link ${editMode?'b':''}" id="editBtn">${editMode ? 'تم' : 'تعديل'}</button>` : ''}</div>`;
 function bindEdit(){ const e = document.getElementById('editBtn'); if(e) e.onclick = () => { editMode = !editMode; render(); }; }
 const rowItem = (sec, it, i) => {
@@ -758,7 +794,7 @@ function pageHome(){
     : {c: bkDays > 30 ? 'var(--orange)' : 'var(--blue)', b: bkDays === 0 ? 'اليوم' : `${AR(bkDays)} يوم`, s: bkDays > 30 ? 'من آخر نسخة. اضغط وخذ وحدة' : 'من آخر نسخة احتياطية'};
   const quick=(id,ic,title,sub)=>`<button class="hub-quick" id="${id}" type="button"><span class="hub-quick-icon">${svg(ic,1.8)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
   $app.innerHTML = `<div class="page hub-home">
-    <div class="hub-header"><div><small class="hub-brand">TALAL HUB</small><h1>${greet()} طلال</h1><p>${esc(date)}</p></div><button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button></div>
+    ${pageHeader('المشاريع',`<button class="hub-header-lock" id="homeLock" type="button" aria-label="قفل الهب">${svg('lock',1.8)}</button>`,greet()+' طلال · '+date)}
     <label class="search hub-search">${svg('search', 2.2)}<input id="q" type="search" placeholder="بحث في المشاريع، السجلات والروابط" aria-label="بحث" value="${esc(query)}"></label>
     ${query ? searchResults() : `
     ${ccRender()}
@@ -766,8 +802,7 @@ function pageHome(){
       <div class="hub-quick-grid">
         ${quick('wRenew','docsF','الأوراق',fl.length?`${AR(fl.length)} تحتاج تجديد`:`${AR(docsN)} ورقة`)}
         ${quick('rAcc','at','الحسابات',`${AR(S.taraf.length+S.social.length+S.accounts.length)} حساب`)}
-        ${quick('subHome','repeat','الاشتراكات','التجديدات والمصاريف')}
-        ${quick('rNotes','note','الملاحظات',DATA.notes?'ملاحظة محفوظة':'إضافة ملاحظة')}
+        ${quick('rNotes','note','الملاحظات',DATA.noteCards.length||DATA.notes?AR(HubOrganization.notes(DATA).length+(DATA.notes?1:0))+' ملاحظات':'إضافة ملاحظة')}
         ${quick('rOffice','wallet','مكتبي الشخصي','المصاريف والتقارير')}
         ${quick('wBk','cloud','النسخة الاحتياطية',wBk.s)}
       </div>
@@ -789,14 +824,14 @@ function pageHome(){
       if(h.record){ccView.edit=h.record;ccView.form='item';}
       query='';render();document.getElementById('cc-detail')?.scrollIntoView({block:'start'});return;
     }
-    if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; render(); openDoc(+h.d); return; }
+    if(h.m !== undefined){ member = +h.m; query = ''; TAB = 'docs'; docQuery='';docCategory='all';docState='all';render(); openDoc(+h.d); return; }
+    if(h.note !== undefined){query='';TAB='notes';noteQuery='';noteCategory='all';render();editNote(h.note);return;}
     if(h.hit) openUrl(h.hit); else { const [sec, i] = h.si.split(':'); query = ''; render(); editItem(sec, +i); }
   });
   const wr = document.getElementById('wRenew'); if(wr) wr.onclick = () => { if(fl.length) member = fl[0].mi; TAB = 'docs'; render(); window.scrollTo(0,0); };
   const wb = document.getElementById('wBk'); if(wb) wb.onclick = downloadBackup;
   const go = (id, f) => { const e = document.getElementById(id); if(e) e.onclick = f; };
   go('homeLock', lock);
-  go('subHome', openSubscriptions);
   go('rOffice', () => openUrl(OFFICE_URL));
   go('rAcc', () => { TAB = 'accounts'; render(); window.scrollTo(0,0); });
   go('rNotes', () => { TAB = 'notes'; render(); window.scrollTo(0,0); });
@@ -811,38 +846,47 @@ function searchResults(){
     for(const i of ccGroupItems(group)){if([i.title,i.details,i.evidence].join(' ').toLowerCase().includes(q))hits.push(`<button class="row" data-hit="" data-project="${esc(i.project)}" data-record="${esc(i.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(i.title)}</b><small>${esc(i.projectName)} · ${esc(CC_STATUS[i.status]||'غير محدد')}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);}
   }
   for(const k in SECTION_NAMES) DATA.sections[k].forEach((it, i) => { if(k==='projects'&&ccIsExcluded(it))return; if((it.t + ' ' + it.s + ' ' + it.u).toLowerCase().includes(q)) hits.push(`<button class="row" data-hit="${esc(it.u)}" data-si="${k}:${i}">${tile(iconFor(it.t, it.u, i))}<span class="tx"><b>${esc(it.t)}</b><small>${esc(SECTION_NAMES[k])}${it.u?'':'، بدون رابط'}</small></span><span class="end">${svg('chev', 2.2)}</span></button>`); });
-  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if((d.t + ' ' + m.name).toLowerCase().includes(q)){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
+  for(const n of HubOrganization.notes(DATA,q))hits.push(`<button class="row" data-hit="" data-note="${esc(n.id)}">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>${esc(n.title)}</b><small>${esc(HubOrganization.NOTE_CATEGORIES[n.category])}</small></span><span class="end">${svg('chev',2.2)}</span></button>`);
+  if(DATA.notes&&HubOrganization.match(q,DATA.notes))hits.push(`<button class="row" data-hit="" data-note="legacy">${tile({k:'note',c:'#0e766e'})}<span class="tx"><b>ملاحظة سريعة</b></span><span class="end">${svg('chev',2.2)}</span></button>`);
+  DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => { if(HubOrganization.match(q,d.t,m.name,HubOrganization.DOC_CATEGORIES[d.category])){ const st = docStatus(d.d); hits.push(`<button class="row" data-hit="" data-m="${mi}" data-d="${di}">${tile(docIcon(d.t, di))}<span class="tx"><b>${esc(d.t)}، ${esc(m.name)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${svg('chev', 2.2)}</span></button>`); } }));
   return `<div class="grp"><div class="gh"><h2>النتائج</h2></div><div class="card">${hits.join('') || '<div class="empty">ما لقيت شي</div>'}</div></div>`;
 }
 
 /* ---------- docs ---------- */
 function pageDocs(){
   const M = DATA.members[member];
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><h1>الأوراق</h1></div>
+  const all=M.docs;
+  const due=all.filter(d=>docStatus(d.d).flag).length;
+  const undated=all.filter(d=>!HubOrganization.dateValid(d.d)).length;
+  $app.innerHTML = `<div class="page organized-page">
+    ${pageHeader('الأوراق','<button class="org-action" id="addDoc">+ ورقة</button>')}
     <div class="seg">${DATA.members.map((m,i) => `<button class="${i===member?'on':''}" data-member="${i}">${esc(m.name)}</button>`).join('')}<button class="add" id="addMember">+ فرد</button></div>
-    <div class="grp">
-      <div class="card">
-        ${M.docs.map((d,i) => { const st = docStatus(d.d); return `<button class="row" data-doc="${i}">${tile(docIcon(d.t, i), true)}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam', 2)}${AR(d.p.length)}</span>`:''}${editMode?'<span class="val">تعديل</span>':''}${svg('chev', 2.2)}</span></button>`; }).join('')}
-        <button class="row act" id="addDoc"><span class="ico lg" style="background:var(--fill);color:var(--blue)">${svg('plus', 2.4)}</span><span class="tx"><b>إضافة ورقة</b></span></button>
-      </div>
-      <p class="foot">صور الأوراق والتواريخ محفوظة مشفّرة على جهازك. الهب ينبّهك قبل الانتهاء بشهرين.</p>
+    <div class="org-summary"><div class="org-stat"><b>${AR(all.length)}</b><small>الأوراق</small></div><div class="org-stat"><b class="${due?'soon':''}">${AR(due)}</b><small>تحتاج تجديد</small></div><div class="org-stat"><b>${AR(undated)}</b><small>بدون تاريخ صالح</small></div></div>
+    <div class="org-controls">
+      <label class="search">${svg('search',2)}<input id="docsQuery" type="search" aria-label="بحث في الأوراق" placeholder="بحث في الأوراق" value="${esc(docQuery)}"></label>
+      <div class="org-filter"><select id="docsCategory" aria-label="تصنيف الأوراق">${orgOptions(HubOrganization.DOC_CATEGORIES,docCategory)}</select><select id="docsState" aria-label="حالة التجديد"><option value="all">كل الحالات</option><option value="due">تحتاج تجديد</option><option value="undated">بدون تاريخ صالح</option></select></div>
     </div>
+    <div class="grp"><div class="gh"><h2>${esc(M.name)}</h2><button id="editBtn" class="link">${editMode?'تم':'تعديل'}</button></div><div class="card org-list" id="docsList"></div><p class="foot">الأوراق مشفّرة على جهازك. تظهر تنبيهات التجديد هنا قبل الانتهاء بستين يومًا.</p></div>
     <div class="grp"><div class="card">
-      <button class="row" id="toCal">${tile({k:'cal', c:'#FF3B30'})}<span class="tx"><b>إضافة التجديدات للتقويم</b><small>تنبيه قبل شهر وقبل أسبوع</small></span><span class="end">${svg('chev', 2.2)}</span></button>
-      ${editMode ? `<button class="row" id="renameMember">${tile({k:'users', c:'#8E8E93'})}<span class="tx"><b>تعديل اسم "${esc(M.name)}"</b></span></button>
-      ${DATA.members.length > 1 ? `<button class="row danger" id="delMember">${tile({k:'trash', c:'#FF3B30'})}<span class="tx"><b>حذف "${esc(M.name)}" وأوراقه</b></span></button>` : ''}` : ''}
+      <button class="row" id="toCal">${tile({k:'cal', c:'#FF3B30'})}<span class="tx"><b>تصدير مواعيد التجديد</b><small>ملف تقويم · تنبيه قبل شهر وأسبوع</small></span><span class="end">${svg('chev',2.2)}</span></button>
+      ${editMode ? `<button class="row" id="renameMember">${tile({k:'users',c:'#8E8E93'})}<span class="tx"><b>تعديل اسم "${esc(M.name)}"</b></span></button>
+      ${DATA.members.length>1?`<button class="row danger" id="delMember">${tile({k:'trash',c:'#FF3B30'})}<span class="tx"><b>حذف "${esc(M.name)}" وأوراقه</b></span></button>`:''}`:''}
     </div></div>
   </div>`;
-  bindEdit();
-  $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member; render(); });
-  document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n, docs:[]}); member = DATA.members.length-1; await save(); render(); });
-  const rn = document.getElementById('renameMember'); if(rn) rn.onclick = () => nameForm(M.name, async n => { M.name = n; await save(); render(); });
-  const dm = document.getElementById('delMember'); if(dm) dm.onclick = async () => { if(confirmBox(`حذف "${M.name}" وكل أوراقه وصورها؟`)){ await delFiles(M.docs.flatMap(d => d.p)); DATA.members.splice(member,1); member = 0; await save(); render(); } };
-  $app.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => openDoc(+b.dataset.doc));
-  document.getElementById('addDoc').onclick = () => editDoc(-1);
-  document.getElementById('toCal').onclick = exportCalendar;
+  const draw=()=>{
+    const rows=HubOrganization.documents(M,docQuery,docCategory,docState,docStatus);
+    document.getElementById('docsList').innerHTML=rows.map(({d,i,st})=>`<button class="row" data-doc="${i}">${tile(docIcon(d.t,i),true)}<span class="tx"><b>${esc(d.t)}</b><small class="${st.cls}">${esc(HubOrganization.DOC_CATEGORIES[d.category])} · ${esc(st.txt)}</small></span><span class="end">${d.p.length?`<span class="badge">${svg('cam',2)}${AR(d.p.length)}</span>`:''}${editMode?'<span class="val">تعديل</span>':''}${svg('chev',2.2)}</span></button>`).join('')||'<div class="empty">لا توجد أوراق مطابقة.</div>';
+    $app.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>openDoc(+b.dataset.doc));
+  };
+  bindEdit();draw();
+  const dq=document.getElementById('docsQuery'),dc=document.getElementById('docsCategory'),ds=document.getElementById('docsState');
+  dc.value=docCategory;ds.value=docState;dq.oninput=()=>{docQuery=dq.value;draw()};dc.onchange=()=>{docCategory=dc.value;draw()};ds.onchange=()=>{docState=ds.value;draw()};
+  $app.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { member = +b.dataset.member;docQuery='';docCategory='all';docState='all';render(); });
+  document.getElementById('addMember').onclick = () => nameForm('', async n => { DATA.members.push({name:n,docs:[]});member=DATA.members.length-1;docCategory='all';docQuery='';docState='all';await save();render(); });
+  const rn=document.getElementById('renameMember');if(rn)rn.onclick=()=>nameForm(M.name,async n=>{M.name=n;await save();render()});
+  const dm=document.getElementById('delMember');if(dm)dm.onclick=async()=>{if(confirmBox(`حذف "${M.name}" وكل أوراقه وصورها؟`)){await delFiles(M.docs.flatMap(d=>d.p));DATA.members.splice(member,1);member=0;await save();render()}};
+  document.getElementById('addDoc').onclick=()=>editDoc(-1);
+  document.getElementById('toCal').onclick=exportCalendar;
 }
 function openDoc(i){
   const d = DATA.members[member].docs[i];
@@ -854,29 +898,72 @@ function openDoc(i){
 
 /* ---------- accounts ---------- */
 function pageAccounts(){
-  const S = DATA.sections;
-  const grp = (sec) => `<div class="grp"><div class="gh"><h2>${SECTION_NAMES[sec]}</h2></div>
-    <div class="card">${S[sec].map((it,i) => rowItem(sec, it, i)).join('') || (editMode ? '' : '<div class="empty">فاضي. اضغط تعديل وضيف</div>')}${addRow(sec)}</div></div>`;
-  $app.innerHTML = `<div class="page">
-    ${navBar(true)}
-    <div class="big"><h1>الحسابات</h1></div>
+  const S=DATA.sections;
+  const sections=['taraf','social','accounts'];
+  const renderGroups=()=>sections.map(sec=>{
+    const rows=S[sec].map((it,i)=>({it,i})).filter(({it})=>HubOrganization.match(accountQuery,it.t,it.s,it.u,SECTION_NAMES[sec])&&
+      (editMode||!(sec==='accounts'&&it.t==='الاشتراكات'&&!it.u)));
+    if(accountQuery&&!rows.length)return '';
+    return `<div class="grp"><div class="gh"><h2>${SECTION_NAMES[sec]}</h2></div><div class="card org-list">${rows.map(({it,i})=>rowItem(sec,it,i)).join('')||(editMode?'':'<div class="empty">لا توجد حسابات</div>')}${addRow(sec)}</div></div>`;
+  }).join('');
+  $app.innerHTML=`<div class="page organized-page">
+    ${pageHeader('الحسابات',`<button id="editBtn" class="org-action">${editMode?'تم':'تعديل'}</button>`)}
+    <label class="search">${svg('search',2)}<input id="accountQuery" type="search" aria-label="بحث في الحسابات" placeholder="بحث في الحسابات والروابط" value="${esc(accountQuery)}"></label>
     <div class="card"><button class="row" id="subEntry">${tile({k:'repeat',c:'var(--purple)'})}<span class="tx"><b>اشتراكاتي</b><small>التقويم والتجديدات والمصاريف</small></span><span class="end">${svg('chev',2.2)}</span></button></div>
-    ${grp('taraf')}${grp('social')}${grp('accounts')}
-    ${!editMode ? '<p class="foot">عندك روابط كثيرة؟ من الإعدادات اختر "إضافة روابط بالجملة".</p>' : ''}
-  </div>`;
-  bindEdit(); bindRows();
-  document.getElementById("subEntry").onclick=openSubscriptions;
+    <div id="accountGroups" class="org-controls"></div>
+    ${!editMode?'<p class="foot">للروابط فقط، لا تحفظ كلمات المرور في الهب.</p>':''}
+    </div>`;
+  const draw=()=>{document.getElementById('accountGroups').innerHTML=renderGroups()||'<div class="card empty">لا توجد حسابات مطابقة.</div>';bindRows()};
+  draw();bindEdit();document.getElementById('subEntry').onclick=openSubscriptions;
+  const aq=document.getElementById('accountQuery');aq.oninput=()=>{accountQuery=aq.value;draw()};
 }
 
 /* ---------- notes ---------- */
 function pageNotes(){
-  $app.innerHTML = `<div class="page">
-    ${navBar(false)}
-    <div class="big"><h1>الملاحظات</h1></div>
-    <div class="notes"><textarea id="notes" aria-label="ملاحظات" placeholder="اكتب أي شي تبي تتذكره">${esc(DATA.notes)}</textarea></div>
-    <p class="foot">تنحفظ تلقائياً ومشفّرة.</p>
+  $app.innerHTML=`<div class="page organized-page">
+    ${pageHeader('الملاحظات','<button id="newNote" class="org-action">+ ملاحظة</button>')}
+    <label class="search">${svg('search',2)}<input id="noteQuery" type="search" aria-label="بحث في الملاحظات" placeholder="بحث في الملاحظات" value="${esc(noteQuery)}"></label>
+    <div class="org-filter"><select id="noteCategory" aria-label="تصنيف الملاحظات">${orgOptions(HubOrganization.NOTE_CATEGORIES,noteCategory)}</select></div>
+    <div class="card org-list" id="noteList"></div>
+    <div class="grp"><div class="gh"><h2>ملاحظة سريعة</h2></div><div class="notes"><textarea id="notes" aria-label="ملاحظة سريعة" placeholder="اكتب هنا تذكيرًا سريعًا">${esc(DATA.notes)}</textarea></div><p class="foot">تحفظ تلقائيًا في الخزنة المشفّرة.</p></div>
   </div>`;
-  let t; const owner=DATA; document.getElementById('notes').oninput = e => { clearTimeout(t); const value=e.target.value; t = setTimeout(() => { if(DATA===owner && !vaultQuiescing){ DATA.notes = value; save().catch(()=>alertSheet('تعذّر حفظ الملاحظة.')); } }, 400); };
+  const draw=()=>{const notes=HubOrganization.notes(DATA,noteQuery,noteCategory);
+    document.getElementById('noteList').innerHTML=notes.map(n=>`<button class="row org-note-row" data-note-id="${esc(n.id)}">${tile({k:'note',c:'#17776a'})}<span class="tx"><b>${esc(n.title)}</b><small>${esc(HubOrganization.NOTE_CATEGORIES[n.category])}${n.body?' · '+esc(n.body):''}</small></span><span class="end">${svg('chev',2.2)}</span></button>`).join('')||'<div class="empty">لا توجد ملاحظات مطابقة.</div>';
+    $app.querySelectorAll('[data-note-id]').forEach(b=>b.onclick=()=>editNote(b.dataset.noteId));
+  };
+  const nq=document.getElementById('noteQuery'),nc=document.getElementById('noteCategory');nc.value=noteCategory;nq.oninput=()=>{noteQuery=nq.value;draw()};nc.onchange=()=>{noteCategory=nc.value;draw()};draw();
+  document.getElementById('newNote').onclick=()=>editNote('');
+  let t=null,pending=false;const owner=DATA;const quick=document.getElementById('notes');
+  const persist=()=>{clearTimeout(t);t=null;if(!pending)return;pending=false;if(DATA===owner&&!vaultQuiescing)save().catch(()=>{if(DATA===owner)alertSheet('تعذّر حفظ الملاحظة.')})};
+  quick.oninput=e=>{if(DATA!==owner||vaultQuiescing||owner.notes===e.target.value)return;owner.notes=e.target.value;pending=true;clearTimeout(t);t=setTimeout(persist,350)};
+  quick.onchange=persist;
+}
+function editNote(id){
+  if(id==='legacy'){document.getElementById('notes')?.focus();return;}
+  const owner=DATA;
+  const prior=id?owner.noteCards.find(n=>n.id===id&&HubOrganization.validNote(n)):null;
+  if(id&&!prior)return;
+  const s=sheet(sbar('إلغاء',prior?'تعديل الملاحظة':'ملاحظة جديدة','حفظ')+
+    `<div class="card"><div class="field"><label for="noteTitle">العنوان</label><input id="noteTitle" maxlength="120" value="${esc(prior?.title||'')}" placeholder="عنوان الملاحظة"></div><div class="field"><label for="noteType">التصنيف</label><select id="noteType">${orgOptions(HubOrganization.NOTE_CATEGORIES,prior?.category||'personal',false)}</select></div></div>
+      <div class="org-editor"><textarea id="noteBody" aria-label="نص الملاحظة" placeholder="اكتب الملاحظة…" maxlength="20000">${esc(prior?.body||'')}</textarea></div><p id="noteError" class="err" role="status"></p>
+      ${prior?'<button class="row danger center card" id="deleteNote"><span class="tx"><b>حذف الملاحظة</b></span></button>':''}`);
+  s.querySelector('#sNo').onclick=closeSheet;
+  let busy=false;
+  const commit=async next=>{
+    if(busy||DATA!==owner||vaultQuiescing)return;
+    busy=true;s.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const old=owner.noteCards;owner.noteCards=next;
+    try{await save();if(DATA===owner){closeSheet();render()}}
+    catch(_){if(DATA===owner){owner.noteCards=old;s.querySelector('#noteError').textContent='تعذّر الحفظ؛ الملاحظات السابقة محفوظة.';s.querySelectorAll('button').forEach(b=>b.disabled=false);busy=false}}
+  };
+  s.querySelector('#sOk').onclick=()=>{
+    const title=s.querySelector('#noteTitle').value.trim(),body=s.querySelector('#noteBody').value,category=s.querySelector('#noteType').value;
+    if(!title){s.querySelector('#noteError').textContent='اكتب عنوان الملاحظة.';s.querySelector('#noteTitle').focus();return;}
+    const n={id:prior?.id||crypto.randomUUID(),title,body,category,updatedAt:Date.now()};
+    if(!HubOrganization.validNote(n))return;
+    commit(prior?owner.noteCards.map(x=>x===prior?n:x):[...owner.noteCards,n]);
+  };
+  const del=s.querySelector('#deleteNote');if(del)del.onclick=()=>{if(confirmBox('حذف هذه الملاحظة؟'))commit(owner.noteCards.filter(n=>n!==prior))};
 }
 
 /* ---------- settings ---------- */
@@ -884,9 +971,8 @@ async function pageSettings(){
   const bioOn = !!localStorage.getItem(LS_BIO);
   const bkDays = DATA.lastBackup ? Math.floor((Date.now() - DATA.lastBackup) / 86400000) : null;
   const r = (id, ic, c, t, sub, cls = '') => `<button class="row ${cls}" id="${id}">${tile({k:ic, c})}<span class="tx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${cls?'':`<span class="end">${svg('chev', 2.2)}</span>`}</button>`;
-  $app.innerHTML = `<div class="page">
-    ${navBar(false)}
-    <div class="big"><h1>الإعدادات</h1></div>
+  $app.innerHTML = `<div class="page organized-page">
+    ${pageHeader('الإعدادات')}
     <div class="grp"><div class="gh"><h2>الأمان</h2></div><div class="card">
       <div class="row" style="cursor:default">${tile({k:'face', c:'#34C759'})}<span class="tx"><b>Face ID</b><small id="bioSub">${bioOn ? 'مفعّل' : 'افتح الهب بوجهك'}</small></span><span class="end" style="margin-right:0;padding-right:0"><button class="switch ${bioOn?'on':''}" id="bioT" role="switch" aria-checked="${bioOn}" aria-label="Face ID"></button></span></div>
       ${r('pinc', 'key', '#8E8E93', 'تغيير الرقم السري')}
@@ -900,9 +986,7 @@ async function pageSettings(){
       ${r('cal', 'cal', '#FF3B30', 'إضافة التجديدات للتقويم')}
       ${r('bulk', 'list', '#FF9500', 'إضافة روابط بالجملة')}
     </div></div>
-    <div class="grp"><div class="card">
-      <button class="row danger center" id="wipe"><span class="tx"><b>مسح كل البيانات من هذا الجهاز</b></span></button>
-    </div><p class="foot" style="text-align:center">الهب، الإصدار ${VERSION}. بياناتك على هذا الجهاز بس، وما تنرفع لأي مكان.</p></div>
+    <details class="org-danger"><summary>إدارة بيانات الجهاز</summary><div class="card"><button class="row danger center" id="wipe"><span class="tx"><b>مسح كل البيانات من هذا الجهاز</b></span></button></div></details><p class="foot" style="text-align:center">TALAL HUB · الإصدار ${VERSION}. بيانات الخزنة على جهازك.</p>
   </div>`;
   const bt = document.getElementById('bioT');
   bt.onclick = async () => {
@@ -921,7 +1005,7 @@ async function pageSettings(){
   document.getElementById('pinc').onclick = () => {
     const p = sheet(sbar('إلغاء', 'رقم سري جديد', 'حفظ') + `<div class="card">
       <div class="field"><label for="f1">الجديد</label><input id="f1" type="password" inputmode="numeric" maxlength="8" placeholder="٦ إلى ٨ أرقام"></div>
-      <div class="field"><label for="f2">تأكيد</label><input id="f2" type="password" inputmode="numeric" maxlength="8"></div></div><div class="err" id="err" style="text-align:center"></div>`);
+      <div class="field"><label for="f2">تأكيد</label><input id="f2" type="password" inputmode="numeric" maxlength="8"></div></div><div class="err" id="err" role="alert" style="text-align:center"></div>`);
     p.querySelector('#sNo').onclick = closeSheet;
     p.querySelector('#sOk').onclick = async () => {
       const a = p.querySelector('#f1').value.trim(), b = p.querySelector('#f2').value.trim();
@@ -936,21 +1020,62 @@ async function pageSettings(){
 
 /* ---------- sheets ---------- */
 let onSheetClose = null;
-const sbar = (no, title, ok) => `<div class="sbar"><button id="sNo">${no}</button><h3>${title}</h3>${ok ? `<button class="b" id="sOk">${ok}</button>` : '<span style="min-width:56px"></span>'}</div>`;
+const sbar = (no, title, ok) => `<div class="sbar"><button id="sNo">${no}</button><h3 id="hub-dialog-title">${title}</h3>${ok ? `<button class="b" id="sOk">${ok}</button>` : '<span style="min-width:56px"></span>'}</div>`;
+// A single modal lifecycle; keep vault cleanup and file-picker handlers intact.
+let sheetOpener = null, sheetBackground = [];
+function sheetFocusable(panel){
+  return [...panel.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"]')]
+    .filter(el => !el.disabled && el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && el.getClientRects().length);
+}
+function sheetBusy(s){ return !!s.querySelector('#sOk:disabled'); }
+function focusSheet(s){ const panel=s.querySelector('.panel'); (sheetFocusable(panel)[0] || panel).focus({preventScroll:true}); }
 function sheet(html){
-  closeSheet();
+  // Replacement dialogs inherit the opener of the original sheet.
+  const previous=document.getElementById('sheet');
+  const opener=previous?sheetOpener:document.activeElement;
+  closeSheet({restoreFocus:false});
   const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet';
-  s.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
-  s.onclick = e => { if(e.target === s) closeSheet(); };
+  s.innerHTML = `<div class="panel" role="dialog" aria-modal="true" tabindex="-1"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  const panel=s.querySelector('.panel');
+  if(s.querySelector('#hub-dialog-title'))panel.setAttribute('aria-labelledby','hub-dialog-title');
+  else panel.setAttribute('aria-label','تنبيه');
+  if(s.querySelector('#hub-dialog-message'))panel.setAttribute('aria-describedby','hub-dialog-message');
+  s.onclick = e => { if(e.target === s && !sheetBusy(s)) closeSheet(); };
+  s.onkeydown = e => {
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!sheetBusy(s))closeSheet();return;}
+    if(e.key!=='Tab')return;
+    const controls=sheetFocusable(panel),first=controls[0],last=controls.at(-1),active=document.activeElement;
+    if(!first){e.preventDefault();panel.focus();return;}
+    if(e.shiftKey&&(active===first||!controls.includes(active))){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&(active===last||!controls.includes(active))){e.preventDefault();first.focus();}
+  };
+  // Native inert keeps keyboard, pointer and accessibility focus out of the background.
+  sheetOpener=opener;
+  sheetBackground=[$app,$tabs].map(el=>[el,el.inert]);
+  sheetBackground.forEach(([el])=>{el.inert=true;});
   document.body.appendChild(s);
+  focusSheet(s);
   return s;
 }
-function closeSheet(){
+function closeSheet(options={}){
   const s = document.getElementById('sheet'); if(!s) return;
-  s.remove(); freeUrls();
+  const opener=sheetOpener, background=sheetBackground;
+  sheetOpener=null;sheetBackground=[];
+  s.remove(); background.forEach(([el,wasInert])=>{el.inert=wasInert;}); freeUrls();
   const cb = onSheetClose; onSheetClose = null; if(cb) cb();
+  if(options.restoreFocus===false)return;
+  if(opener?.isConnected && !opener.disabled && !opener.closest('[hidden], [inert]'))opener.focus({preventScroll:true});
+  // Save handlers may render a new page immediately after close. Never steal
+  // focus from a replacement dialog, a focused input, or the lock screen.
+  requestAnimationFrame(()=>{
+    if(document.getElementById('sheet')||document.activeElement!==document.body)return;
+    const replacement=opener?.id?document.getElementById(opener.id):null;
+    const target=(replacement?.getClientRects().length&&!replacement.disabled)?replacement:$app.querySelector('h1');
+    if(target){if(target.tagName==='H1')target.tabIndex=-1;target.focus({preventScroll:true});}
+  });
 }
-function alertSheet(msg){ const s = sheet(`<div class="msg">${esc(msg)}</div><button class="btn" id="sOk" style="width:100%">تمام</button>`); s.querySelector('#sOk').onclick = closeSheet; }
+document.addEventListener('focusin',e=>{const s=document.getElementById('sheet');if(s&&!s.contains(e.target))focusSheet(s);});
+function alertSheet(msg){ const s = sheet(`<div class="msg" id="hub-dialog-message">${esc(msg)}</div><button class="btn" id="sOk" style="width:100%">تمام</button>`); s.querySelector('#sOk').onclick = closeSheet; }
 
 function editItem(sec, i){
   const it = i >= 0 ? DATA.sections[sec][i] : {t:'', s:'', u:''};
@@ -979,20 +1104,20 @@ async function fillThumb(el, id){
 }
 function editDoc(i){
   const M = DATA.members[member];
-  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:'', p:[]};
+  const d = i >= 0 ? M.docs[i] : {t:'', d:'', u:'', p:[],category:docCategory==='all'?(member===0?'personal':'family'):docCategory};
   let photos = d.p.slice();
   const added = [], removed = [];
   let saved = false;
   const s = sheet(sbar('إلغاء', i>=0 ? 'تعديل ورقة' : `ورقة جديدة: ${esc(M.name)}`, 'حفظ') + `<div class="card">
     <div class="field"><label for="f1">الاسم</label><input id="f1" value="${esc(d.t)}" placeholder="مثلاً: جواز السفر"></div>
-    <div class="field"><label for="f2">تنتهي في</label><input id="f2" type="date" value="${esc(d.d)}"></div></div>
-    <div class="grp"><div class="gh"><h2>الصور والملفات</h2></div><div class="card"><div class="thumbs" id="th"></div></div><div class="err" id="perr" style="padding:0 16px;min-height:0"></div></div>
-    <div class="grp"><div class="gh"><h2>رابط (اختياري)</h2></div><div class="card"><div class="field"><input id="f3" dir="ltr" inputmode="url" autocapitalize="off" placeholder="https:// من UAE PASS أو Drive" value="${esc(d.u)}"></div></div></div>
+    <div class="field"><label for="f2">تنتهي في</label><input id="f2" type="date" value="${esc(d.d)}"></div><div class="field"><label for="docCategoryEdit">التصنيف</label><select id="docCategoryEdit">${orgOptions(HubOrganization.DOC_CATEGORIES,d.category,false)}</select></div></div>
+    <div class="grp"><div class="gh"><h2>الصور والملفات</h2></div><div class="card"><div class="thumbs" id="th"></div></div><div class="err" id="perr" role="alert" style="padding:0 16px;min-height:0"></div></div>
+    <div class="grp"><div class="gh"><h2>رابط (اختياري)</h2></div><div class="card"><div class="field"><input id="f3" aria-label="رابط الورقة (اختياري)" dir="ltr" inputmode="url" autocapitalize="off" placeholder="https:// من UAE PASS أو Drive" value="${esc(d.u)}"></div></div></div>
     ${i>=0 ? '<div class="card"><button class="row danger center" id="del"><span class="tx"><b>حذف الورقة</b></span></button></div>' : ''}`);
   if(!d.t) setTimeout(() => s.querySelector('#f1').focus(), 300);
   const th = s.querySelector('#th'), perr = s.querySelector('#perr');
   const drawThumbs = () => {
-    th.innerHTML = photos.map(id => `<div class="th" data-id="${esc(id)}"><button class="x" data-x="${esc(id)}" aria-label="حذف">×</button></div>`).join('') +
+    th.innerHTML = photos.map(id => `<div class="th" data-id="${esc(id)}"><button class="x" data-x="${esc(id)}" aria-label="حذف المرفق">×</button></div>`).join('') +
       `<button class="th addp" id="addP">${svg('cam', 1.8)}<span>إضافة</span></button>`;
     th.querySelectorAll('.th[data-id]').forEach(el => fillThumb(el, el.dataset.id));
     th.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const id = b.dataset.x; photos = photos.filter(x => x !== id); const k = added.indexOf(id); if(k >= 0){ added.splice(k, 1); delFiles([id]); } else removed.push(id); drawThumbs(); });
@@ -1022,7 +1147,7 @@ function editDoc(i){
   onSheetClose = () => { if(!saved) delFiles(added); };
   s.querySelector('#sNo').onclick = closeSheet;
   s.querySelector('#sOk').onclick = async () => {
-    const n = {t:s.querySelector('#f1').value.trim(), d:s.querySelector('#f2').value, u:fixUrl(s.querySelector('#f3').value), p:photos};
+    const n = {...d,t:s.querySelector('#f1').value.trim(),d:s.querySelector('#f2').value,u:fixUrl(s.querySelector('#f3').value),p:photos,category:s.querySelector('#docCategoryEdit').value};
     if(!n.t) return s.querySelector('#f1').focus();
     if(i>=0) M.docs[i] = n; else M.docs.push(n);
     saved = true;
@@ -1069,7 +1194,7 @@ function nameForm(val, cb){
 function bulkAdd(){
   const s = sheet(sbar('إلغاء', 'روابط بالجملة', 'إضافة') + `
     <p class="foot">كل رابط في سطر بهذا الشكل:<br><span dir="ltr">القسم | الاسم | الرابط</span><br>الأقسام: تطبيقاتي، ترف، التواصل، حساباتي، روابط. المكرر ما ينضاف.</p>
-    <div class="card"><textarea id="bt" dir="auto" style="width:100%;min-height:220px;border:0;background:none;outline:0;padding:12px 16px;line-height:1.7;resize:vertical"></textarea></div>`);
+    <div class="card"><textarea id="bt" aria-label="الروابط بالجملة" dir="auto" style="width:100%;min-height:220px;border:0;background:none;outline:0;padding:12px 16px;line-height:1.7;resize:vertical"></textarea></div>`);
   s.querySelector('#sNo').onclick = closeSheet;
   s.querySelector('#sOk').onclick = async () => {
     let added = 0, bad = 0, dup = 0;
@@ -1105,9 +1230,9 @@ async function downloadBackup(){
 function exportCalendar(){
   const ev = [];
   const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z';
-  const icsEsc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g,' ');
+  const icsEsc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/[\r\n]/g,' ');
   DATA.members.forEach((m, mi) => m.docs.forEach((d, di) => {
-    if(!d.d) return;
+    if(!HubOrganization.dateValid(d.d)) return;
     const day = d.d.replace(/-/g,'');
     const next = new Date(d.d + 'T00:00:00'); next.setDate(next.getDate() + 1);
     const end = next.getFullYear() + String(next.getMonth()+1).padStart(2,'0') + String(next.getDate()).padStart(2,'0');
@@ -1123,7 +1248,7 @@ function exportCalendar(){
   downloadFile('tajdeed.ics', ics, 'text/calendar');
   alertSheet(`جهّزت ${AR(ev.length)} موعد تجديد مع تنبيه قبل شهر وقبل أسبوع. افتح الملف واختر "إضافة الكل". إذا غيّرت تاريخ، سوّها مرة ثانية.`);
 }
-function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; TAB = 'home'; closeSheet(); renderLock(); }
+function lock(){ ghSuspend(); ccReset(); if(DEKRAW) DEKRAW.fill(0); KEY = null; DEKRAW = null; DATA = null; editMode = false; query = ''; docQuery=accountQuery=noteQuery=''; docCategory=docState=noteCategory='all'; TAB = 'home'; closeSheet(); renderLock(); }
 
 /* ---------- authenticated backup restore (validate before any mutation) ---------- */
 const RESTORE_MARKER = '__hub_restore_transaction__';
@@ -1156,6 +1281,7 @@ async function verifyBackup(j, pin){
     if(!backupObject(plain) || !backupObject(plain.sections) ||
       !Array.isArray(plain.members) || !plain.members.every(m => backupObject(m) &&
         Array.isArray(m.docs) && m.docs.every(d => backupObject(d)))) throw new Error('invalid data');
+    if(plain.noteCards!==undefined&&(!Array.isArray(plain.noteCards)||!plain.noteCards.every(HubOrganization.validNote)||new Set(plain.noteCards.map(n=>n.id)).size!==plain.noteCards.length))throw new Error('invalid notes');
     for(const section of Object.values(plain.sections)){
       if(!Array.isArray(section) || !section.every(backupObject)) throw new Error('invalid section');
     }
@@ -1288,7 +1414,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function showVaultUnavailable(message){
-  $tabs.hidden=true; $app.innerHTML='<div class="page"><div class="big"><h1>الهب مقفل</h1></div><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
+  $tabs.hidden=true; $app.innerHTML='<div class="page"><header class="hub-page-head"><div class="hub-title-line"><h1>الهب مقفل</h1></div></header><div class="card"><p class="msg">'+esc(message)+'</p><button class="btn" id="vaultRetry">إعادة المحاولة</button></div></div>';
   document.getElementById('vaultRetry').onclick=startVault;
 }
 async function openVaultAfterRecovery(){
@@ -1322,7 +1448,7 @@ async function startVault(){
     await new Promise(()=>{});
   }).catch(()=>{vaultBooting=false; showVaultUnavailable('تعذّر فتح الخزنة بأمان. أعد المحاولة.');});
 }
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 startVault();
 </script>
 </body>

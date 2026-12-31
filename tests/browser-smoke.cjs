@@ -7,7 +7,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
-  const allowed=['index.html','subscriptions.js','subscriptions-ui.js','command-center.js','command-center.css','github-live.js','github-live.css','sw.js','manifest.json','icon-192.png','icon-512.png'];
+  const allowed=['index.html','subscriptions.js','subscriptions-ui.js','command-center.js','command-center.css','hub-design.css','github-live.js','github-live.css','hub-owner-links.js','hub-organization.js','sw.js','manifest.json','icon-192.png','icon-512.png'];
   if(!allowed.includes(name)){res.writeHead(404);return res.end();}
   const ext=path.extname(name),mime={'.js':'application/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.png':'image/png'};
   res.writeHead(200,{'Content-Type':mime[ext]});res.end(fs.readFileSync(path.join(root,name)));

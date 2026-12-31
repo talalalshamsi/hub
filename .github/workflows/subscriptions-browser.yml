@@ -1,9 +1,10 @@
 name: Subscriptions browser checks
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center', 'talal-pro/v10-1-work-continuity', 'talal-pro/v10-2-durable-relay']
     paths:
       - index.html
+      - hub-design.css
       - sw.js
       - subscriptions.js
       - subscriptions-ui.js

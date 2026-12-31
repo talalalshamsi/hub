@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, master ]
   pull_request:
-    branches: [ main, master, 'talal-pro/command-center-v9' ]
+    branches: [ main, master, 'talal-pro/command-center-v9', 'talal-pro/v97-organization-54ab56b', 'talal-pro/v98-tree-design', 'talal-pro/v10-command-center', 'talal-pro/v10-1-work-continuity', 'talal-pro/v10-2-durable-relay' ]
   workflow_dispatch:        # manual run: Gitleaks scans the full history
   schedule:
     - cron: '17 3 * * 0'    # weekly (Sunday) full-history secret scan
@@ -124,6 +124,12 @@ jobs:
               echo "No test suite found; skipping."
             fi
           fi
+
+      - name: Install pinned relay runtime QA (local only)
+        run: npm ci --prefix relay/qa --ignore-scripts --no-audit --no-fund
+
+      - name: Verify relay in Cloudflare workerd (local, no network deployment)
+        run: npm test --prefix relay/qa
 
   secret-scan:
     name: Secret Scan (Gitleaks)
