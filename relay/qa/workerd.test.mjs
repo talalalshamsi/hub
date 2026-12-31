@@ -1,4 +1,5 @@
 import { Miniflare } from 'miniflare';
+import { runStagingSmoke, REQUEST_BUDGET } from './staging-smoke.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomBytes, createHash } from 'node:crypto';
@@ -144,4 +145,15 @@ test('workerd: archive transaction survives restart, redacts lease, isolates pro
     await denied(409,'archived_claim_receipt',mf,'maker','claim',{requestId:'request-a'});
     assert.equal((await claim(mf,'maker','request-b')).task.id,'independent');
   }finally{if(mf)await mf.dispose();await rm(dir,{recursive:true,force:true});}
+});
+
+test('workerd: deployment smoke exercises real staging wrapper and isolated synthetic end-to-end handoff',async()=>{
+  const mf=runtime();
+  try{
+    const report=await runStagingSmoke({tokens,request:(path,init)=>mf.dispatchFetch('http://localhost'+path,init)});
+    assert.equal(report.ok,true);
+    assert.equal(report.completedTasks,4);
+    assert.equal(report.archivedTasks,3);
+    assert.ok(report.calls<=REQUEST_BUDGET);
+  }finally{await mf.dispose();}
 });

@@ -49,3 +49,44 @@ waiting ten minutes. It is not a route or code bypass in the Worker.
 
 Reference: Cloudflare Workers multipart upload metadata, Durable Objects
 SQLite migration, Miniflare local testing and Workers pricing.
+
+## Bounded staging smoke runner
+
+`staging-smoke.mjs` is an operator-run test client, **not an agent
+integration**, deployment script or scheduled job. It sends at most 48 calls
+within a three-minute start-of-request budget (each call has a ten-second
+timeout), and never retries a failed request automatically. The target must be
+the isolated `https://talal-hub-relay-staging.<account-subdomain>.workers.dev`
+origin; production, lookalikes, HTTP, path/query credentials and redirects are
+rejected. The live CLI fails closed unless its operator explicitly sets
+`TEAM_RELAY_QA_CONFIRM=run-synthetic-only` and the staging origin
+`TEAM_RELAY_QA_ORIGIN`. Prepare `TEAM_RELAY_QA_TOKENS` securely in the process
+environment: JSON with exactly five distinct, disposable 64-hex tokens under
+owner, maker, backup, reviewer, other. Use the scopes described by
+`newFixture()` in the source; provision the corresponding SHA-256 digests,
+not the raw tokens, in the separately approved staging Worker secret.
+Do not paste credentials into terminal arguments, chat, PRs, or logs.
+
+After verifying the separate Worker, endpoint, short expiry, billing and
+authorization, run from the repo root:
+
+`node relay/qa/staging-smoke.mjs`
+
+The smoke first checks the staging-only path guard, authentication and project
+scope. Owner snapshots (which do not write or expire leases) must show clean
+synthetic namespaces before any new task is created. It then verifies competing
+claims, repeat receipt, required acknowledgment, heartbeat, guarded handoff,
+continued independent work in the second project, exact-head review and owner
+approval, archive redaction, project isolation and archived receipt rejection.
+All references and Git heads are synthetic. The result only reports numeric
+counts; it does not print response bodies, raw tokens or leases. On failure,
+the synthetic state remains as evidence. **Never clear or retry blindly**:
+inspect the dedicated test data and close the endpoint; a second run refuses
+existing evidence. Closing the stage endpoint and verifying its closure remain
+separate operator actions; this script cannot change Cloudflare settings, reset
+data, prove zero charges, run real agents, or touch production.
+
+The Node suite exercises actual HTTP/SQLite locally (staging path guard emulated);
+the pinned workerd suite runs the same smoke against the real staging wrapper,
+Durable Object and rate limit binding locally. Neither proves a live Cloudflare
+deployment.
